@@ -63,6 +63,7 @@ function debugAPI() {
         PreviewRenamePath: mock({ success: true, updated_links: [] }),
         RenamePathWithLinkUpdates: mock({ success: true }),
         MovePath: mock({ success: true }),
+        MovePathKeepingBoth: mock({ success: true }),
         MergeDirectory: mock({ success: true }),
         MergeExternalPaths: mock({ success: true, paths: [] }),
         SearchFiles: mock([]),

@@ -1,6 +1,7 @@
 import {
     directoryPathsForReveal,
     dirtyFilePaths,
+    dragAutoScrollStep,
     fileTreeTabMarkersChanged,
     fileTreeActionPaths,
     fileTreeFilePresentation,
@@ -21,6 +22,7 @@ import {
     visibleFileTreeRows,
 } from '../frontend/js/core/fileTreeModel.js';
 import {
+    moveConflictPrompt,
     normalizeTransferEntries,
     planFileTreeTransfer,
     transferTargetDirectory,
@@ -291,4 +293,59 @@ test('tree marker invalidation ignores cursor/order metadata and follows dirty p
     expect(fileTreeTabMarkersChanged([a], [{ ...a, path: 'renamed.md' }])).toBe(true);
     expect(fileTreeTabMarkersChanged([a], [])).toBe(true);
     expect(fileTreeTabMarkersChanged([], [b])).toBe(false);
+});
+
+describe('move conflict prompt', () => {
+    test('offers keep both, merge contents, or cancel for a same-named note', () => {
+        const prompt = moveConflictPrompt({
+            success: false,
+            path: 'Archive/Plan.md',
+            keep_both_available: true,
+            keep_both_path: 'Archive/Plan (copy).md',
+            note_merge_available: true,
+        }, 'Inbox/Plan.md', 'Archive');
+
+        expect(prompt.merge).toBe('note');
+        expect(prompt.title).toBe('“Plan.md” is already in “Archive”');
+        expect(prompt.message).toContain('renames the moved note to “Plan (copy).md”');
+        expect(prompt.message).toContain('Recently deleted');
+        expect(prompt.options).toEqual(expect.objectContaining({ confirmLabel: 'Keep both', extraLabel: 'Merge contents' }));
+    });
+
+    test('offers a folder merge for same-named folders and only keep both otherwise', () => {
+        const folder = moveConflictPrompt({ keep_both_available: true, merge_available: true, keep_both_path: 'Drafts (copy)' }, 'Projects/Drafts', '');
+        expect(folder.merge).toBe('directory');
+        expect(folder.title).toBe('“Drafts” is already in the vault root');
+        expect(folder.message).toContain('renames the moved folder to “Drafts (copy)”');
+        expect(folder.message).toContain('“name (copy).ext”');
+
+        const image = moveConflictPrompt({ keep_both_available: true }, 'Inbox/photo.png', 'Archive');
+        expect(image.merge).toBeNull();
+        expect(image.message).toContain('renames the moved item to “photo.png (copy)”');
+        expect(image.options.extraLabel).toBe('');
+    });
+
+    test('offers nothing for a completed move or a refusal without choices', () => {
+        expect(moveConflictPrompt({ success: true }, 'a.md', 'Archive')).toBeNull();
+        expect(moveConflictPrompt({ success: false, error: 'The file is already in this location' }, 'a.md', '')).toBeNull();
+        expect(moveConflictPrompt(null, 'a.md', '')).toBeNull();
+    });
+});
+
+describe('drag auto-scroll step', () => {
+    test('scrolls up near the top edge and down near the bottom, faster closer to the edge', () => {
+        expect(dragAutoScrollStep(300, 100, 500)).toBe(0);
+        expect(dragAutoScrollStep(100, 100, 500)).toBe(-16);
+        expect(dragAutoScrollStep(118, 100, 500)).toBe(-8);
+        expect(dragAutoScrollStep(499, 100, 500)).toBeGreaterThan(14);
+        expect(dragAutoScrollStep(482, 100, 500)).toBe(8);
+        expect(dragAutoScrollStep(520, 100, 500)).toBe(16);
+    });
+
+    test('narrows the edge band for a short list and ignores unusable geometry', () => {
+        expect(dragAutoScrollStep(130, 100, 160)).toBe(0);
+        expect(dragAutoScrollStep(105, 100, 160)).toBeLessThan(0);
+        expect(dragAutoScrollStep(Number.NaN, 100, 500)).toBe(0);
+        expect(dragAutoScrollStep(100, 100, 100)).toBe(0);
+    });
 });

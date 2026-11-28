@@ -6,16 +6,16 @@ import (
 )
 
 func TestPlanMoveOffersMergeForSameNamedDirectories(t *testing.T) {
-	plan := PlanMove("drafts/Notes", "archive", true, true, true, false)
+	plan := PlanMove("drafts/Notes", "archive", MoveFacts{SourceIsDirectory: true, DestinationExists: true, DestinationIsDirectory: true})
 	if plan.Destination != filepath.Join("archive", "Notes") ||
 		plan.Error != "Destination directory already exists" ||
-		!plan.MergeAvailable {
+		!plan.MergeAvailable || !plan.KeepBothAvailable || plan.NoteMergeAvailable {
 		t.Fatalf("unexpected plan: %+v", plan)
 	}
 }
 
 func TestPlanMoveRejectsDirectoryDescendant(t *testing.T) {
-	plan := PlanMove("Notes", filepath.Join("Notes", "nested"), true, false, false, false)
+	plan := PlanMove("Notes", filepath.Join("Notes", "nested"), MoveFacts{SourceIsDirectory: true})
 	if plan.Error != "Cannot move a directory into itself" {
 		t.Fatalf("unexpected plan: %+v", plan)
 	}
@@ -87,18 +87,55 @@ func TestPlanMoveDoesNotOfferToMergeAFolderWithItself(t *testing.T) {
 		{name: "top-level folder dropped on the vault root", source: "Drafts", target: "."},
 		{name: "parent written in another case", source: filepath.Join("Projects", "Drafts"), target: "projects", caseInsensitive: true},
 	} {
-		plan := PlanMove(test.source, test.target, true, true, true, test.caseInsensitive)
-		if plan.Error != SameFolderError || plan.MergeAvailable {
+		plan := PlanMove(test.source, test.target, MoveFacts{SourceIsDirectory: true, DestinationExists: true, DestinationIsDirectory: true, CaseInsensitive: test.caseInsensitive})
+		if plan.Error != SameFolderError || plan.MergeAvailable || plan.KeepBothAvailable {
 			t.Errorf("%s: PlanMove = %+v, want the folder reported as already there with no merge offer", test.name, plan)
 		}
 	}
-	// A different folder of the same name still offers the merge, and a file
-	// dropped on its own folder keeps the ordinary collision.
-	if plan := PlanMove(filepath.Join("Projects", "Drafts"), "projects", true, true, true, false); !plan.MergeAvailable {
+	// A different folder of the same name still offers the merge.
+	if plan := PlanMove(filepath.Join("Projects", "Drafts"), "projects", MoveFacts{SourceIsDirectory: true, DestinationExists: true, DestinationIsDirectory: true}); !plan.MergeAvailable {
 		t.Errorf("case-sensitive namesake = %+v, want a merge offer", plan)
 	}
-	if plan := PlanMove(filepath.Join("Projects", "note.md"), "Projects", false, true, false, false); plan.Error != "Destination exists" || plan.MergeAvailable {
-		t.Errorf("file dropped on its own folder = %+v, want Destination exists", plan)
+}
+
+func TestPlanMoveOffersNoChoiceForAFileDroppedOnItsOwnFolder(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		target string
+		facts  MoveFacts
+	}{
+		{name: "same spelling", target: "Projects", facts: MoveFacts{DestinationExists: true}},
+		{name: "folder reached by another spelling", target: "projects", facts: MoveFacts{DestinationExists: true, TargetIsSourceParent: true}},
+	} {
+		plan := PlanMove(filepath.Join("Projects", "note.md"), test.target, test.facts)
+		if plan.Error != SameFileError || plan.KeepBothAvailable || plan.NoteMergeAvailable || plan.MergeAvailable {
+			t.Errorf("%s: PlanMove = %+v, want the file reported as already there with no choices", test.name, plan)
+		}
+	}
+}
+
+func TestPlanMoveOffersCollisionChoicesByKind(t *testing.T) {
+	for _, test := range []struct {
+		name                          string
+		source                        string
+		facts                         MoveFacts
+		wantMerge, wantNote, wantBoth bool
+	}{
+		{name: "note onto a note", source: filepath.Join("Inbox", "Plan.md"), facts: MoveFacts{DestinationExists: true}, wantNote: true, wantBoth: true},
+		{name: "note with an upper-case extension", source: filepath.Join("Inbox", "Plan.MD"), facts: MoveFacts{DestinationExists: true}, wantNote: true, wantBoth: true},
+		{name: "image onto an image", source: filepath.Join("Inbox", "photo.png"), facts: MoveFacts{DestinationExists: true}, wantBoth: true},
+		{name: "note onto a folder of that name", source: filepath.Join("Inbox", "Plan.md"), facts: MoveFacts{DestinationExists: true, DestinationIsDirectory: true}, wantBoth: true},
+		{name: "folder onto a file of that name", source: filepath.Join("Inbox", "Plan"), facts: MoveFacts{SourceIsDirectory: true, DestinationExists: true}, wantBoth: true},
+		{name: "folder onto a folder", source: filepath.Join("Inbox", "Plan"), facts: MoveFacts{SourceIsDirectory: true, DestinationExists: true, DestinationIsDirectory: true}, wantMerge: true, wantBoth: true},
+		{name: "free destination", source: filepath.Join("Inbox", "Plan.md")},
+	} {
+		plan := PlanMove(test.source, "Archive", test.facts)
+		if plan.MergeAvailable != test.wantMerge || plan.NoteMergeAvailable != test.wantNote || plan.KeepBothAvailable != test.wantBoth {
+			t.Errorf("%s: PlanMove = %+v, want merge=%v note=%v keepBoth=%v", test.name, plan, test.wantMerge, test.wantNote, test.wantBoth)
+		}
+		if (plan.Error == "") == test.facts.DestinationExists {
+			t.Errorf("%s: PlanMove error = %q with destination exists = %v", test.name, plan.Error, test.facts.DestinationExists)
+		}
 	}
 }
 

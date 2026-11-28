@@ -24,6 +24,7 @@ import { focusEditor, getEditorView, insertTextAtCursor } from './editor.js';
 import {
     directoryPathsForReveal,
     dirtyFilePaths,
+    dragAutoScrollStep,
     fileTreeTabMarkersChanged,
     fileTreeActionPaths,
     fileTreeFilePresentation,
@@ -56,6 +57,7 @@ import {
 } from './core/pathRenameReferenceModel.js';
 import { restoreRecentlyDeletedItem } from './recentlyDeleted.js';
 import {
+    moveConflictPrompt,
     normalizeTransferEntries,
     planFileTreeTransfer,
     transferTargetDirectory,
@@ -67,6 +69,8 @@ import { createNoteMerge } from './usecases/noteMerge.js';
 
 
 let dragSourceNode = null;
+// The edge auto-scroll of a drag in progress: { container, step, lastSeen, frame }.
+let dragAutoScroll = null;
 let contextMenu = null;
 let workspacePorts = null;
 
@@ -987,6 +991,9 @@ function renderFileTreeWindow(container, { anchorIndex = 0, selectedIndex = -1 }
     parts.push('</ul><div class="file-tree-root-dropzone" aria-label="Vault root actions"></div>');
     container.innerHTML = parts.join('');
     container.scrollTop = scrollTop;
+    if (dragSourceNode) {
+        mountedTreeNodeForPath(container, dragSourceNode.dataset.path)?.closest('.file-tree-item')?.classList.add('dragging');
+    }
     const focusTarget = synchronizeTreeRovingTabIndex(container, state.restoreFocusPath);
     if (protectedIndex >= range.start && protectedIndex < range.end) {
         const protectedNode = mountedTreeNodeForPath(container, state.rows[protectedIndex].path);
@@ -1667,21 +1674,79 @@ function handleDragStart(e) {
     
     dragSourceNode = item;
     item.classList.add('dragging');
+    // Scrolling a long tree re-renders its rows, which can detach this one;
+    // dragend then no longer bubbles to the tree.
+    item.addEventListener('dragend', handleDragEnd, { once: true });
     
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', item.dataset.path);
 }
 
 function handleDragEnd(_e) {
+    stopDragAutoScroll();
     if (dragSourceNode) {
         dragSourceNode.classList.remove('dragging');
         dragSourceNode = null;
     }
     
-    // Remove drag-over from all items
-    document.querySelectorAll('.file-tree-item.drag-over').forEach(el => {
-        el.classList.remove('drag-over');
+    // Remove drag-over and dragging marks from all items, including re-rendered rows
+    document.querySelectorAll('.file-tree-item.drag-over, .file-tree-item.dragging').forEach(el => {
+        el.classList.remove('drag-over', 'dragging');
     });
+}
+
+/** Whether a tree item is the one being dragged, even after a re-render. */
+function isDragSourceItem(item) {
+    return Boolean(dragSourceNode) && (item === dragSourceNode || item.dataset.path === dragSourceNode.dataset.path);
+}
+
+const DRAG_AUTO_SCROLL_IDLE_MS = 1000;
+
+function scheduleFrame(callback) {
+    return typeof requestAnimationFrame === 'function' ? requestAnimationFrame(callback) : setTimeout(callback, 16);
+}
+
+function cancelFrame(frame) {
+    if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+    else clearTimeout(frame);
+}
+
+/**
+ * Scroll the tree while a drag hovers near its top or bottom edge. Each
+ * dragover refreshes the speed; the loop stops when the pointer leaves the
+ * edge, the drag ends, or no dragover arrives for a second.
+ */
+function updateDragAutoScroll(container, pointerY) {
+    const rect = container.getBoundingClientRect();
+    const step = dragAutoScrollStep(pointerY, rect.top, rect.bottom);
+    if (!step) {
+        stopDragAutoScroll();
+        return;
+    }
+    if (dragAutoScroll?.container === container) {
+        dragAutoScroll.step = step;
+        dragAutoScroll.lastSeen = Date.now();
+        return;
+    }
+    stopDragAutoScroll();
+    dragAutoScroll = { container, step, lastSeen: Date.now(), frame: 0 };
+    const tick = () => {
+        const active = dragAutoScroll;
+        if (!active || active.container !== container) return;
+        if (Date.now() - active.lastSeen > DRAG_AUTO_SCROLL_IDLE_MS) {
+            stopDragAutoScroll();
+            return;
+        }
+        container.scrollTop += active.step;
+        active.frame = scheduleFrame(tick);
+    };
+    dragAutoScroll.frame = scheduleFrame(tick);
+}
+
+function stopDragAutoScroll() {
+    if (!dragAutoScroll) return;
+    cancelFrame(dragAutoScroll.frame);
+    dragAutoScroll = null;
 }
 
 /**
@@ -1698,12 +1763,13 @@ function handleDragOver(e) {
     e.preventDefault();
     const externalFiles = Array.from(e.dataTransfer?.types || []).includes('Files') && !dragSourceNode;
     e.dataTransfer.dropEffect = externalFiles ? 'copy' : 'move';
+    if (e.currentTarget instanceof Element) updateDragAutoScroll(e.currentTarget, e.clientY);
     
     const node = e.target.closest('.file-tree-node');
     if (!node) return;
     
     const item = node.closest('.file-tree-item');
-    if (!item || item === dragSourceNode) return;
+    if (!item || isDragSourceItem(item)) return;
     
     // Only allow dropping on directories
     if (item.dataset.type === 'directory') {
@@ -1712,7 +1778,13 @@ function handleDragOver(e) {
 }
 
 function handleDragLeave(e) {
-    const node = e.target.closest('.file-tree-node');
+    const container = e.currentTarget;
+    if (container instanceof Element) {
+        const rect = container.getBoundingClientRect();
+        const outside = e.clientX < rect.left || e.clientX >= rect.right || e.clientY < rect.top || e.clientY >= rect.bottom;
+        if (outside) stopDragAutoScroll();
+    }
+    const node = e.target.closest?.('.file-tree-node');
     if (!node) return;
     
     const item = node.closest('.file-tree-item');
@@ -1723,6 +1795,7 @@ function handleDragLeave(e) {
 
 async function handleDrop(e) {
     e.preventDefault();
+    stopDragAutoScroll();
     // Wails resolves native absolute paths at the window level. Do not feed an
     // Explorer/Nautilus/Finder drop through the internal vault move handler.
     if (!dragSourceNode || Array.from(e.dataTransfer?.types || []).includes('Files')) {
@@ -1734,7 +1807,7 @@ async function handleDrop(e) {
     if (!node) return;
     
     const targetItem = node.closest('.file-tree-item');
-    if (!targetItem || targetItem === dragSourceNode) return;
+    if (!targetItem || isDragSourceItem(targetItem)) return;
     
     targetItem.classList.remove('drag-over');
     
@@ -1745,6 +1818,9 @@ async function handleDrop(e) {
     // Determine target directory
     const targetDir = targetType === 'directory' ? targetPath : targetPath.substring(0, targetPath.lastIndexOf('/'));
     
+    // Dropping beside itself leaves the item where it is.
+    if (sourcePath.substring(0, sourcePath.lastIndexOf('/')) === targetDir) return;
+
     // Prevent dropping into self or children
     if (isInvalidMoveDestination(sourcePath, targetDir)) {
         await messageDialog('Move not available', 'An item cannot be moved into itself or one of its descendants.', { tone: 'warning' });
@@ -1754,7 +1830,10 @@ async function handleDrop(e) {
     await moveInternalPath(sourcePath, targetDir);
 }
 
-/** Move one tree item, offering a non-destructive directory merge on conflict. */
+/**
+ * Move one tree item. When the folder already holds an item of that name,
+ * ask whether to keep both (rename the moved item), merge, or cancel.
+ */
 export async function moveInternalPath(sourcePath, targetDir) {
     if (internalMoveInProgress) return false;
     internalMoveInProgress = true;
@@ -1772,27 +1851,29 @@ export async function moveInternalPath(sourcePath, targetDir) {
         statusBar.set(`Moving “${itemName}”…`);
         let result = await moveWritingPaths(() => backend().MovePath(sourcePath, targetDir));
         let merged = false;
-        if (!result?.success && result?.merge_available) {
+        const conflict = moveConflictPrompt(result, sourcePath, targetDir);
+        if (conflict) {
             finishActivity();
             finishActivity = null;
-            const directoryName = String(sourcePath || '').replaceAll('\\', '/').split('/').pop();
-            const confirmed = await confirmDialog(
-                'Destination directory already exists',
-                `A directory named “${directoryName}” already exists in the destination. Merge the moved directory into it instead? Existing files will be kept; filename collisions will be added as “name (copy).ext”, “name (copy 2).ext”, and so on.`,
-                false,
-                false,
-                { confirmLabel: 'Merge contents', tone: 'warning', icon: 'merge' }
-            );
-            if (!confirmed) {
+            const choice = await confirmDialog(conflict.title, conflict.message, false, false, conflict.options);
+            if (!choice) {
                 const message = 'Move cancelled';
                 statusBar.set(message);
                 statusBar.clearAfter(1800, message);
                 return false;
             }
-            statusBar.set(`Merging “${directoryName}”…`);
+            if (choice === 'extra' && conflict.merge === 'note') {
+                return await mergeMovedNote(sourcePath, result.path);
+            }
             finishActivity = beginFileTreeActivity();
-            result = await moveWritingPaths(() => backend().MergeDirectory(sourcePath, targetDir));
-            merged = true;
+            if (choice === 'extra') {
+                statusBar.set(`Merging “${itemName}”…`);
+                result = await moveWritingPaths(() => backend().MergeDirectory(sourcePath, targetDir));
+                merged = true;
+            } else {
+                statusBar.set(`Moving “${itemName}”…`);
+                result = await moveWritingPaths(() => backend().MovePathKeepingBoth(sourcePath, targetDir));
+            }
         }
         if (!result?.success) {
             finishActivity?.();
@@ -1845,6 +1926,36 @@ export async function moveInternalPath(sourcePath, targetDir) {
     } finally {
         finishActivity?.();
         internalMoveInProgress = false;
+    }
+}
+
+/** Append a moved note to the same-named note in the target folder. */
+async function mergeMovedNote(sourcePath, destinationPath) {
+    const name = String(destinationPath || '').split('/').pop();
+    statusBar.set(`Merging “${name}”…`);
+    const finishActivity = beginFileTreeActivity();
+    try {
+        const result = await createNoteMerge({
+            prepareTabs: paths => workspace().prepareTabsForNoteMerge(paths),
+            merge: paths => backend().MergeNotes(paths),
+            closeDeletedTabs: path => closeTabsForDeletedPath(path),
+            reloadTabs: paths => refreshTabsForUpdatedLinks(paths),
+        })([destinationPath, sourcePath]);
+        if (!result.success) {
+            finishActivity();
+            statusBar.set('Merge failed');
+            await errorDialog('Couldn’t merge notes', result.error, 'The notes could not be merged.');
+            return false;
+        }
+        await refreshFileTree();
+        setState('selectedTreePath', destinationPath);
+        setState('selectedTreePaths', [destinationPath]);
+        const message = `Merged into “${name}”`;
+        statusBar.set(message);
+        statusBar.clearAfter(2500, message);
+        return true;
+    } finally {
+        finishActivity();
     }
 }
 

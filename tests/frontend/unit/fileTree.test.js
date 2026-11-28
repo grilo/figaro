@@ -2151,6 +2151,94 @@ describe('File Tree', () => {
         });
     });
 
+    describe('dragging tree items', () => {
+        let frames;
+        beforeEach(() => {
+            frames = [];
+            jest.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => frames.push(callback));
+            jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => { frames = []; });
+        });
+        afterEach(() => {
+            window.requestAnimationFrame.mockRestore();
+            window.cancelAnimationFrame.mockRestore();
+        });
+        const runFrames = count => {
+            for (let index = 0; index < count && frames.length; index += 1) frames.shift()();
+        };
+        const dragEvent = (type, target, init = {}) => {
+            const event = new Event(type, { bubbles: true, cancelable: true });
+            Object.assign(event, { clientX: init.clientX ?? 50, clientY: init.clientY ?? 0 });
+            Object.defineProperty(event, 'dataTransfer', {
+                value: { types: [], dropEffect: '', effectAllowed: '', setData: jest.fn() },
+            });
+            target.dispatchEvent(event);
+            return event;
+        };
+        const mountTree = () => {
+            state.fileTreeData = [
+                { name: 'Archive', path: 'Archive', type: 'directory', children: [
+                    { name: 'Plan.md', path: 'Archive/Plan.md', type: 'file', mtime: 1 },
+                    { name: 'todo.md', path: 'Archive/todo.md', type: 'file', mtime: 1 },
+                ] },
+            ];
+            state.expandedDirs = new Set(['Archive']);
+            initFileTree();
+            renderFileTree();
+            const tree = document.getElementById('file-tree');
+            tree.getBoundingClientRect = () => ({ top: 100, bottom: 500, left: 0, right: 200, width: 200, height: 400 });
+            return tree;
+        };
+
+        test('scrolls the tree while a dragged item hovers near its bottom or top edge', () => {
+            const tree = mountTree();
+            const source = document.querySelector('[data-path="Archive/Plan.md"] > .file-tree-node');
+            dragEvent('dragstart', source);
+
+            dragEvent('dragover', source, { clientY: 495 });
+            runFrames(3);
+            expect(tree.scrollTop).toBeGreaterThan(0);
+            const scrolledDown = tree.scrollTop;
+
+            dragEvent('dragover', source, { clientY: 300 });
+            runFrames(3);
+            expect(tree.scrollTop).toBe(scrolledDown);
+            expect(frames).toHaveLength(0);
+
+            dragEvent('dragover', source, { clientY: 101 });
+            runFrames(1);
+            expect(tree.scrollTop).toBeLessThan(scrolledDown);
+
+            dragEvent('dragend', source);
+            expect(frames).toHaveLength(0);
+        });
+
+        test('stops scrolling when the dragged row was re-rendered away before the drag ended', () => {
+            const tree = mountTree();
+            const source = document.querySelector('[data-path="Archive/Plan.md"]');
+            dragEvent('dragstart', source.querySelector('.file-tree-node'));
+            dragEvent('dragover', tree, { clientY: 495 });
+            expect(frames).toHaveLength(1);
+
+            renderFileTree();
+            expect(source.isConnected).toBe(false);
+            dragEvent('dragend', source);
+
+            expect(frames).toHaveLength(0);
+            expect(document.querySelectorAll('.file-tree-item.dragging')).toHaveLength(0);
+        });
+
+        test('leaves an item dropped beside itself where it is', async () => {
+            mountTree();
+            const source = document.querySelector('[data-path="Archive/Plan.md"] > .file-tree-node');
+            dragEvent('dragstart', source);
+            dragEvent('drop', document.querySelector('[data-path="Archive/todo.md"] > .file-tree-node'));
+            await Promise.resolve();
+
+            expect(window.go.desktop.App.MovePath).not.toHaveBeenCalled();
+            expect(errorDialog).not.toHaveBeenCalled();
+        });
+    });
+
     describe('move validation', () => {
         test('rejects moving a directory into itself or a descendant', () => {
             expect(isInvalidMoveDestination('projects', 'projects')).toBe(true);
@@ -2163,11 +2251,13 @@ describe('File Tree', () => {
             expect(isInvalidMoveDestination('projects\\note.md', 'archive')).toBe(false);
         });
 
-        test('warns before merging an existing destination directory and remaps collision copies', async () => {
+        test('offers to merge an existing destination directory and remaps collision copies', async () => {
             window.go.desktop.App.MovePath.mockResolvedValueOnce({
                 success: false,
                 error: 'Destination directory already exists',
                 merge_available: true,
+                keep_both_available: true,
+                keep_both_path: 'Archive/Drafts (copy)',
                 old_path: 'Drafts',
                 path: 'Archive/Drafts',
             });
@@ -2180,18 +2270,20 @@ describe('File Tree', () => {
                 },
                 updated_links: ['index.md'],
             });
+            confirmDialog.mockResolvedValueOnce('extra');
 
             await expect(moveInternalPath('Drafts', 'Archive')).resolves.toBe(true);
             expect(moveWritingPaths).toHaveBeenCalledTimes(2);
 
             expect(confirmDialog).toHaveBeenCalledWith(
-                'Destination directory already exists',
-                expect.stringContaining('Merge the moved directory into it instead?'),
+                '“Drafts” is already in “Archive”',
+                expect.stringContaining('Merge contents combines the folders'),
                 false,
                 false,
-                expect.objectContaining({ confirmLabel: 'Merge contents', tone: 'warning' })
+                expect.objectContaining({ confirmLabel: 'Keep both', extraLabel: 'Merge contents', tone: 'warning' })
             );
             expect(window.go.desktop.App.MergeDirectory).toHaveBeenCalledWith('Drafts', 'Archive');
+            expect(window.go.desktop.App.MovePathKeepingBoth).not.toHaveBeenCalled();
             expect(updateTabsForMovedPath).toHaveBeenNthCalledWith(
                 1,
                 'Drafts/report.md',
@@ -2201,16 +2293,83 @@ describe('File Tree', () => {
             expect(refreshTabsForUpdatedLinks).toHaveBeenCalledWith(['index.md']);
         });
 
-        test('leaves both directories untouched when the merge warning is cancelled', async () => {
+        test('keeps both items by moving a same-named note under its copy name', async () => {
+            window.go.desktop.App.MovePath.mockResolvedValueOnce({
+                success: false,
+                error: 'Destination exists',
+                note_merge_available: true,
+                keep_both_available: true,
+                keep_both_path: 'Archive/Plan (copy).md',
+                old_path: 'Inbox/Plan.md',
+                path: 'Archive/Plan.md',
+            });
+            window.go.desktop.App.MovePathKeepingBoth.mockResolvedValueOnce({
+                success: true,
+                old_path: 'Inbox/Plan.md',
+                path: 'Archive/Plan (copy).md',
+                updated_links: [],
+            });
+            confirmDialog.mockResolvedValueOnce('confirm');
+
+            await expect(moveInternalPath('Inbox/Plan.md', 'Archive')).resolves.toBe(true);
+
+            expect(confirmDialog.mock.calls[0][4]).toEqual(expect.objectContaining({ confirmLabel: 'Keep both', extraLabel: 'Merge contents' }));
+            expect(window.go.desktop.App.MovePathKeepingBoth).toHaveBeenCalledWith('Inbox/Plan.md', 'Archive');
+            expect(window.go.desktop.App.MergeNotes).not.toHaveBeenCalled();
+            expect(updateTabsForMovedPath).toHaveBeenCalledWith('Inbox/Plan.md', 'Archive/Plan (copy).md');
+            expect(statusBar.set).toHaveBeenCalledWith('Moved “Plan (copy).md”');
+        });
+
+        test('merges a moved note into the same-named note and closes its tab', async () => {
+            window.go.desktop.App.MovePath.mockResolvedValueOnce({
+                success: false,
+                note_merge_available: true,
+                keep_both_available: true,
+                keep_both_path: 'Archive/Plan (copy).md',
+                path: 'Archive/Plan.md',
+            });
+            window.go.desktop.App.MergeNotes.mockResolvedValueOnce({ success: true, master: 'Archive/Plan.md', deleted: ['Inbox/Plan.md'] });
+            confirmDialog.mockResolvedValueOnce('extra');
+
+            await expect(moveInternalPath('Inbox/Plan.md', 'Archive')).resolves.toBe(true);
+
+            expect(prepareTabsForNoteMerge).toHaveBeenCalledWith(['Archive/Plan.md', 'Inbox/Plan.md']);
+            expect(window.go.desktop.App.MergeNotes).toHaveBeenCalledWith(['Archive/Plan.md', 'Inbox/Plan.md']);
+            expect(closeTabsForDeletedPath).toHaveBeenCalledWith('Inbox/Plan.md');
+            expect(refreshTabsForUpdatedLinks).toHaveBeenCalledWith(['Archive/Plan.md']);
+            expect(window.go.desktop.App.MovePathKeepingBoth).not.toHaveBeenCalled();
+            expect(state.selectedTreePath).toBe('Archive/Plan.md');
+            expect(statusBar.set).toHaveBeenCalledWith('Merged into “Plan.md”');
+            expect(document.getElementById('file-tree').getAttribute('aria-busy')).toBe('false');
+        });
+
+        test('offers only keep both for a same-named file that is not a note', async () => {
+            window.go.desktop.App.MovePath.mockResolvedValueOnce({
+                success: false,
+                keep_both_available: true,
+                keep_both_path: 'Archive/photo (copy).png',
+            });
+            confirmDialog.mockResolvedValueOnce(false);
+
+            await expect(moveInternalPath('Inbox/photo.png', 'Archive')).resolves.toBe(false);
+
+            expect(confirmDialog.mock.calls[0][4]).toEqual(expect.objectContaining({ confirmLabel: 'Keep both', extraLabel: '' }));
+            expect(statusBar.set).toHaveBeenCalledWith('Move cancelled');
+        });
+
+        test('leaves both items untouched when the collision prompt is cancelled', async () => {
             window.go.desktop.App.MovePath.mockResolvedValueOnce({
                 success: false,
                 merge_available: true,
+                keep_both_available: true,
             });
             confirmDialog.mockResolvedValueOnce(false);
 
             await expect(moveInternalPath('Drafts', 'Archive')).resolves.toBe(false);
 
             expect(window.go.desktop.App.MergeDirectory).not.toHaveBeenCalled();
+            expect(window.go.desktop.App.MovePathKeepingBoth).not.toHaveBeenCalled();
+            expect(window.go.desktop.App.MergeNotes).not.toHaveBeenCalled();
             expect(updateTabsForMovedPath).not.toHaveBeenCalled();
         });
 

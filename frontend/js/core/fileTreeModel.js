@@ -356,3 +356,20 @@ export function fileTreeKeyCommand(input = {}) {
     if (navigationCommand) return navigationCommand;
     return fileTreeClipboardKeyCommand(input);
 }
+
+/**
+ * How many pixels to scroll a list while something is dragged near its top or
+ * bottom edge: 0 away from the edges, growing to `maxStep` at the edge, and
+ * negative to scroll up. The edge band shrinks for a short list so its middle
+ * never scrolls.
+ */
+export function dragAutoScrollStep(pointerY, top, bottom, { edge = 36, maxStep = 16 } = {}) {
+    if (![pointerY, top, bottom].every(Number.isFinite) || bottom <= top) return 0;
+    const band = Math.min(edge, (bottom - top) / 3);
+    if (band <= 0) return 0;
+    const depth = pointerY < top + band
+        ? -(top + band - pointerY)
+        : pointerY > bottom - band ? pointerY - (bottom - band) : 0;
+    if (!depth) return 0;
+    return Math.sign(depth) * Math.ceil(maxStep * Math.min(1, Math.abs(depth) / band));
+}

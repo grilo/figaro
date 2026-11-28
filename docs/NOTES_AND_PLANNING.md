@@ -51,9 +51,12 @@ which notes to append to the destination, then **Merge and delete sources**.
 Figaro saves unsaved edits in those notes first and reloads the merged note.
 The notes merged away go to **Recently deleted**, where you can restore them.
 
-Dropping a folder onto a folder that already holds one of the same name offers
-to merge the two without replacing files. A folder dropped where it already is
-stays as it is.
+Drag a file or folder onto a folder to move it; hold it near the top or bottom
+of the tree to scroll. If the folder already has an item of that name, choose
+**Keep both** to move yours in as “name (copy)”, **Merge contents** to combine
+two folders or append one note to the other, or **Cancel**. Nothing is
+replaced; a merged-away note goes to **Recently deleted**. An item dropped
+where it already is stays as it is.
 
 **Settings → Vault care** offers checks for similar notes and repeated
 filenames. Its **Recently deleted** list restores archived items without

@@ -1075,6 +1075,7 @@
     "sources": [
       "frontend/js/fileTree.js",
       "frontend/js/usecases/fileTreeTransfer.js",
+      "frontend/js/core/fileTreeTransferModel.js",
       "internal/desktop/app_vault_mutations.go",
       "frontend/js/core/fileTreeModel.js",
       "frontend/js/recentlyDeleted.js",
@@ -1125,14 +1126,15 @@
     "extraChecks": [
       "Run go test ./internal/desktop for backend changes, retaining real os.Root containment, collision, rollback, and CSS rename coverage. For Windows rename hangs, capture the packaged app's last progress stage and storage location; Linux checks do not establish native Windows completion. Include slow_history_test.go for save/path-lock ordering.",
       "Run tests/e2e/desktopStartup.spec.js for the outside-the-vault notice position and a Markdown drop in the assembled app; native drops themselves need the packaged app.",
-      "Merge Notes archiving and refusals are in app_test.go (go test ./internal/desktop -run MergeNotes); folder-merge plans need go test ./internal/mutations and app_vaultfs_test.go (-run MergeDirectory); dropped-path grants are in external_path_grants_test.go (-run 'ExternalPathGrant|ExternalImport')."
+      "Merge Notes archiving and refusals are in app_test.go (go test ./internal/desktop -run MergeNotes); folder-merge and move-collision plans need go test ./internal/mutations and app_vaultfs_test.go (-run 'MergeDirectory|MovePath'); dropped-path grants are in external_path_grants_test.go (-run 'ExternalPathGrant|ExternalImport')."
     ],
     "symbols": {
       "frontend/js/core/fileTreeModel.js": [
         "fileTreeTabMarkersChanged",
         "dirtyFilePaths",
         "vaultItemNameError",
-        "remapExpandedDirectories"
+        "remapExpandedDirectories",
+        "dragAutoScrollStep"
       ],
       "frontend/js/recentlyDeleted.js": [
         "restoreRecentlyDeletedItem",
@@ -1161,6 +1163,10 @@
       ],
       "frontend/js/core/htmlEscape.js": [
         "escapeHtml"
+      ],
+      "frontend/js/core/fileTreeTransferModel.js": [
+        "planFileTreeTransfer",
+        "moveConflictPrompt"
       ]
     }
   },

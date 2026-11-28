@@ -68,4 +68,41 @@ export function planFileTreeTransfer(entries, targetDirectory, operation) {
     return { valid: true, reason: null, entries: sources, pending, skipped };
 }
 
+function baseName(path) {
+    return normalizePath(path).split('/').pop() || '';
+}
+
+/**
+ * Describe how a move whose destination name is taken may be resolved, or
+ * return null when the backend offered no choice. `result` is MovePath's
+ * refusal. Keeping both is the primary choice because it changes nothing
+ * already in the folder; `merge` names the merge the extra action runs.
+ */
+export function moveConflictPrompt(result, sourcePath, targetDirectory) {
+    if (!result || result.success || !result.keep_both_available) return null;
+    const name = baseName(sourcePath) || 'item';
+    const keptName = baseName(result.keep_both_path) || `${name} (copy)`;
+    const folder = baseName(targetDirectory);
+    const place = folder ? `“${folder}”` : 'the vault root';
+    const merge = result.merge_available ? 'directory' : result.note_merge_available ? 'note' : null;
+    const noun = merge === 'directory' ? 'folder' : merge === 'note' ? 'note' : 'item';
+    const sentences = [`Keep both renames the moved ${noun} to “${keptName}”.`];
+    if (merge === 'directory') {
+        sentences.push('Merge contents combines the folders; files with the same name are added as “name (copy).ext”.');
+    } else if (merge === 'note') {
+        sentences.push('Merge contents appends its text to the existing note; the moved note can be restored from Recently deleted.');
+    }
+    return {
+        merge,
+        title: `“${name}” is already in ${place}`,
+        message: sentences.join(' '),
+        options: {
+            confirmLabel: 'Keep both',
+            extraLabel: merge ? 'Merge contents' : '',
+            tone: 'warning',
+            icon: merge ? 'merge' : 'warning',
+        },
+    };
+}
+
 export { normalizePath as normalizeTransferPath };

@@ -338,13 +338,31 @@ func rootNamesShareOneEntry(root *os.Root, oldPath string, newPath string) (bool
 	return !slices.Contains(names, filepath.Base(newPath)), nil
 }
 
-// MovePath moves a file or directory into a target directory.
+// MovePath moves a file or directory into a target directory. When the
+// destination name is taken it changes nothing and reports which collision
+// choices the frontend may offer: MergeDirectory for two folders, MergeNotes
+// for two Markdown notes, and MovePathKeepingBoth for any item.
 func (a *App) MovePath(sourceRel string, targetDirRel string) (*SaveFileResult, error) {
 	a.vaultPathMu.Lock()
 	defer a.vaultPathMu.Unlock()
 	a.vaultMu.Lock()
 	defer a.vaultMu.Unlock()
+	return a.movePathLocked(sourceRel, targetDirRel, false)
+}
 
+// MovePathKeepingBoth moves an item into a target directory that already
+// holds an item of the same name, giving the moved item the first free
+// " (copy)", " (copy 2)", … name. Links to it are rewritten as for any move.
+// The frontend calls this only after the user chose to keep both items.
+func (a *App) MovePathKeepingBoth(sourceRel string, targetDirRel string) (*SaveFileResult, error) {
+	a.vaultPathMu.Lock()
+	defer a.vaultPathMu.Unlock()
+	a.vaultMu.Lock()
+	defer a.vaultMu.Unlock()
+	return a.movePathLocked(sourceRel, targetDirRel, true)
+}
+
+func (a *App) movePathLocked(sourceRel string, targetDirRel string, keepBoth bool) (*SaveFileResult, error) {
 	sourceClean, err := vaultRelativePath(sourceRel)
 	if err != nil {
 		return nil, err
@@ -377,22 +395,22 @@ func (a *App) MovePath(sourceRel string, targetDirRel string) (*SaveFileResult, 
 	}
 
 	newRel := mutations.Destination(sourceClean, targetClean)
-	destinationExists := false
-	destinationIsDirectory := false
+	facts := mutations.MoveFacts{
+		SourceIsDirectory: sourceInfo.IsDir(),
+		CaseInsensitive:   goruntime.GOOS == "windows",
+	}
 	if destinationInfo, destinationErr := root.Lstat(newRel); destinationErr == nil {
-		destinationExists = true
-		destinationIsDirectory = destinationInfo.IsDir()
+		facts.DestinationExists = true
+		facts.DestinationIsDirectory = destinationInfo.IsDir()
 	} else if !os.IsNotExist(destinationErr) {
 		return nil, destinationErr
 	}
-	plan := mutations.PlanMove(
-		sourceClean,
-		targetClean,
-		sourceInfo.IsDir(),
-		destinationExists,
-		destinationIsDirectory,
-		goruntime.GOOS == "windows",
-	)
+	if facts.DestinationExists {
+		parentInfo, parentErr := root.Lstat(filepath.Dir(sourceClean))
+		targetInfo, targetErr := root.Lstat(targetClean)
+		facts.TargetIsSourceParent = parentErr == nil && targetErr == nil && os.SameFile(parentInfo, targetInfo)
+	}
+	plan := mutations.PlanMove(sourceClean, targetClean, facts)
 	if plan.MergeAvailable {
 		// Offer the merge only when MergeDirectory would accept it: a folder
 		// is not merged with itself or onto itself.
@@ -401,18 +419,37 @@ func (a *App) MovePath(sourceRel string, targetDirRel string) (*SaveFileResult, 
 			return nil, err
 		}
 		if mergePlan.Error != "" {
+			// Keeping both stays possible unless the folder is already here.
 			plan.Error = mergePlan.Error
 			plan.MergeAvailable = false
+			plan.KeepBothAvailable = mergePlan.Error != mutations.SameFolderError
 		}
 	}
+	if keepBoth && plan.KeepBothAvailable {
+		keptRel, err := nextParenthesizedDestination(root, newRel, sourceInfo.IsDir())
+		if err != nil {
+			return nil, err
+		}
+		return a.renamePathLocked(sourceClean, keptRel, true)
+	}
 	if plan.Error != "" {
-		return &SaveFileResult{
-			Success:        false,
-			Error:          plan.Error,
-			OldPath:        filepath.ToSlash(sourceClean),
-			Path:           filepath.ToSlash(plan.Destination),
-			MergeAvailable: plan.MergeAvailable,
-		}, nil
+		result := &SaveFileResult{
+			Success:            false,
+			Error:              plan.Error,
+			OldPath:            filepath.ToSlash(sourceClean),
+			Path:               filepath.ToSlash(plan.Destination),
+			MergeAvailable:     plan.MergeAvailable,
+			NoteMergeAvailable: plan.NoteMergeAvailable,
+			KeepBothAvailable:  plan.KeepBothAvailable,
+		}
+		if plan.KeepBothAvailable {
+			keptRel, err := nextParenthesizedDestination(root, newRel, sourceInfo.IsDir())
+			if err != nil {
+				return nil, err
+			}
+			result.KeepBothPath = filepath.ToSlash(keptRel)
+		}
+		return result, nil
 	}
 	return a.renamePathLocked(sourceClean, newRel, true)
 }

@@ -226,6 +226,90 @@ func TestMovePathOffersAndPerformsNonDestructiveDirectoryMerge(t *testing.T) {
 	}
 }
 
+func TestMovePathOffersCollisionChoicesAndKeepsBothItems(t *testing.T) {
+	app, vaultPath := newTestApp(t)
+	defer os.RemoveAll(vaultPath)
+
+	writeTestFile(t, vaultPath, "Inbox/Plan.md", "moved plan")
+	writeTestFile(t, vaultPath, "Inbox/photo.png", "moved photo")
+	writeTestFile(t, vaultPath, "Archive/Plan.md", "kept plan")
+	writeTestFile(t, vaultPath, "Archive/Plan (copy).md", "older copy")
+	writeTestFile(t, vaultPath, "Archive/photo.png", "kept photo")
+	writeTestFile(t, vaultPath, "index.md", "[Plan](Inbox/Plan.md)\n")
+	before := vaultUserFiles(t, vaultPath)
+
+	note, err := app.MovePath("Inbox/Plan.md", "Archive")
+	if err != nil {
+		t.Fatalf("MovePath note: %v", err)
+	}
+	if note.Success || !note.NoteMergeAvailable || !note.KeepBothAvailable || note.MergeAvailable ||
+		note.KeepBothPath != "Archive/Plan (copy 2).md" {
+		t.Fatalf("note collision = %+v, want merge-note and keep-both offers naming Plan (copy 2).md", note)
+	}
+	image, err := app.MovePath("Inbox/photo.png", "Archive")
+	if err != nil {
+		t.Fatalf("MovePath image: %v", err)
+	}
+	if image.Success || image.NoteMergeAvailable || !image.KeepBothAvailable || image.KeepBothPath != "Archive/photo (copy).png" {
+		t.Fatalf("image collision = %+v, want only a keep-both offer", image)
+	}
+	if after := vaultUserFiles(t, vaultPath); !reflect.DeepEqual(after, before) {
+		t.Fatalf("refused moves changed the vault:\n got %v\nwant %v", after, before)
+	}
+
+	kept, err := app.MovePathKeepingBoth("Inbox/Plan.md", "Archive")
+	if err != nil {
+		t.Fatalf("MovePathKeepingBoth: %v", err)
+	}
+	if !kept.Success || kept.Path != "Archive/Plan (copy 2).md" || !slices.Contains(kept.UpdatedLinks, "index.md") {
+		t.Fatalf("keep both = %+v, want the note moved to Plan (copy 2).md with index.md relinked", kept)
+	}
+	for path, want := range map[string]string{
+		"Archive/Plan.md":          "kept plan",
+		"Archive/Plan (copy).md":   "older copy",
+		"Archive/Plan (copy 2).md": "moved plan",
+		"index.md":                 "[Plan](Archive/Plan%20%28copy%202%29.md)\n",
+	} {
+		if got := readTestFile(t, vaultPath, path); got != want {
+			t.Fatalf("%s = %q, want %q", path, got, want)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(vaultPath, "Inbox", "Plan.md")); !os.IsNotExist(err) {
+		t.Fatalf("keep both left the source behind: %v", err)
+	}
+}
+
+func TestMovePathKeepingBothRefusesAnItemAlreadyInTheFolder(t *testing.T) {
+	app, vaultPath := newTestApp(t)
+	defer os.RemoveAll(vaultPath)
+	writeTestFile(t, vaultPath, "Archive/Plan.md", "plan")
+	writeTestFile(t, vaultPath, "Archive/Drafts/a.md", "a")
+	before := vaultUserFiles(t, vaultPath)
+
+	for _, move := range []struct{ source, want string }{
+		{"Archive/Plan.md", mutations.SameFileError},
+		{"Archive/Drafts", mutations.SameFolderError},
+	} {
+		preflight, err := app.MovePath(move.source, "Archive")
+		if err != nil {
+			t.Fatalf("MovePath(%q): %v", move.source, err)
+		}
+		if preflight.Success || preflight.KeepBothAvailable || preflight.NoteMergeAvailable || preflight.Error != move.want {
+			t.Fatalf("MovePath(%q) = %+v, want %q with no choices", move.source, preflight, move.want)
+		}
+		kept, err := app.MovePathKeepingBoth(move.source, "Archive")
+		if err != nil {
+			t.Fatalf("MovePathKeepingBoth(%q): %v", move.source, err)
+		}
+		if kept.Success || kept.Error != move.want {
+			t.Fatalf("MovePathKeepingBoth(%q) = %+v, want it refused", move.source, kept)
+		}
+	}
+	if after := vaultUserFiles(t, vaultPath); !reflect.DeepEqual(after, before) {
+		t.Fatalf("refused moves changed the vault:\n got %v\nwant %v", after, before)
+	}
+}
+
 func TestParenthesizedCopyCollisionNamePreservesExtensions(t *testing.T) {
 	for _, test := range []struct {
 		name        string

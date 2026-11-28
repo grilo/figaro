@@ -552,9 +552,10 @@ npm run test:unit -- --runTestsByPath \
   tests/frontend/unit/tabManager.test.js
 ```
 
-Directory drag/drop merges are separately non-destructive. An existing
-same-named destination directory must produce a merge warning; cancellation
-must write nothing. Confirmation recursively merges folders, retains existing
+Directory drag/drop merges are separately non-destructive. An internal move
+onto an existing same-named item must ask to keep both, merge, or cancel (see
+File-tree merge and name regressions); a native drop onto an existing directory
+must produce a merge warning. Cancellation must write nothing. Confirmation recursively merges folders, retains existing
 files, gives colliding moved/imported entries parenthesized names such as
 `report (copy).md` and `report (copy 2).md`, and keeps open tabs plus backlinks
 on the resulting paths. Retain Go coverage for internal and native-drop merges
@@ -574,6 +575,21 @@ not require a browser or a second filesystem matrix.
 - `internal/desktop/app_vaultfs_test.go` (`TestMergeDirectory…`) owns the same
   outcomes on a real vault, including flattening a folder into its ancestor
   and folder identity on case-folding volumes.
+- Move collisions: `plan_test.go` (`TestPlanMoveOffersCollisionChoicesByKind`,
+  `…NoChoiceForAFileDroppedOnItsOwnFolder`) owns which of keep both, folder
+  merge and note merge each collision offers; `app_vaultfs_test.go`
+  (`TestMovePathOffersCollisionChoicesAndKeepsBothItems`,
+  `TestMovePathKeepingBothRefuses…`) owns the offered copy name, the relinked
+  rename and the same-folder refusal on a real vault;
+  `fileTreeModel.test.js` owns the prompt wording and labels; and
+  `fileTree.test.js` (`move validation`) owns that each choice calls the
+  matching backend, merges a note through the Merge Notes ports, and that
+  cancelling writes nothing.
+- Drag auto-scroll: `fileTreeModel.test.js` owns the edge-band speed rule and
+  `fileTree.test.js` (`dragging tree items`) owns scrolling near each edge,
+  stopping when the drag ends after its row was re-rendered away, and a drop
+  beside itself doing nothing. Real pointer drags in the packaged app are not
+  covered.
 - `noteMerge.test.js` owns the Merge Notes order (save, merge, close, reload)
   and that a failed save or refused merge changes nothing;
   `tabManager.test.js` owns that only the notes being merged are saved first,

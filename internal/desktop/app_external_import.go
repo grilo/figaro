@@ -339,7 +339,7 @@ func copyExternalTreeMerged(root *os.Root, source string, destination string, cr
 	}
 	actualDestination := destination
 	if destinationErr == nil {
-		actualDestination, err = nextParenthesizedExternalDestination(root, destination, sourceInfo.IsDir())
+		actualDestination, err = nextParenthesizedDestination(root, destination, sourceInfo.IsDir())
 		if err != nil {
 			return "", err
 		}
@@ -353,7 +353,9 @@ func copyExternalTreeMerged(root *os.Root, source string, destination string, cr
 	return actualDestination, err
 }
 
-func nextParenthesizedExternalDestination(root *os.Root, destination string, isDirectory bool) (string, error) {
+// nextParenthesizedDestination returns the first free " (copy)", " (copy 2)",
+// … variant of destination in its folder.
+func nextParenthesizedDestination(root *os.Root, destination string, isDirectory bool) (string, error) {
 	directory := filepath.Dir(destination)
 	name := filepath.Base(destination)
 	for index := 1; index < 10000; index++ {

@@ -8,7 +8,19 @@ remain as originally published.
 
 ## [Unreleased]
 
-_No changes yet._
+### Added
+
+- Moving a file or folder into a folder that already has an item of the same
+  name now asks what to do: keep both, which renames the moved item to
+  “name (copy)”, merge the contents, or cancel. Two notes merge by appending
+  the moved note to the existing one; the moved note can be restored from
+  Recently deleted. Two folders merge as before.
+
+### Fixed
+
+- Dragging a file or folder in the file tree now scrolls the tree when you hold
+  it near the top or bottom edge, so you can drop it on a folder that was out
+  of view.
 
 ## [1.47.1] - 2026-11-19
 

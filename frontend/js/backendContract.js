@@ -61,6 +61,7 @@ export const BACKEND_METHODS = Object.freeze([
     'MergeExternalPaths',
     'MergeNotes',
     'MovePath',
+    'MovePathKeepingBoth',
     'OpenDroppedMarkdownFiles',
     'OpenLaunchExternalFile',
     'OpenStartupLogs',

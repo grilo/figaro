@@ -247,15 +247,21 @@ func isBinaryFileContent(data []byte) bool {
 
 // SaveFileResult is the return value of SaveFile.
 type SaveFileResult struct {
-	Success        bool              `json:"success"`
-	Error          string            `json:"error,omitempty"`
-	Mtime          float64           `json:"mtime,omitempty"`
-	Path           string            `json:"path,omitempty"`
-	OldPath        string            `json:"old_path,omitempty"`
-	UpdatedLinks   []string          `json:"updated_links,omitempty"`
-	MergeAvailable bool              `json:"merge_available,omitempty"`
-	MovedPaths     map[string]string `json:"moved_paths,omitempty"`
-	DeletedID      string            `json:"deleted_id,omitempty"`
+	Success        bool     `json:"success"`
+	Error          string   `json:"error,omitempty"`
+	Mtime          float64  `json:"mtime,omitempty"`
+	Path           string   `json:"path,omitempty"`
+	OldPath        string   `json:"old_path,omitempty"`
+	UpdatedLinks   []string `json:"updated_links,omitempty"`
+	MergeAvailable bool     `json:"merge_available,omitempty"`
+	// NoteMergeAvailable and KeepBothAvailable list the other ways MovePath
+	// may resolve a taken destination; KeepBothPath is the name keeping both
+	// would give the moved item.
+	NoteMergeAvailable bool              `json:"note_merge_available,omitempty"`
+	KeepBothAvailable  bool              `json:"keep_both_available,omitempty"`
+	KeepBothPath       string            `json:"keep_both_path,omitempty"`
+	MovedPaths         map[string]string `json:"moved_paths,omitempty"`
+	DeletedID          string            `json:"deleted_id,omitempty"`
 }
 
 const maxClipboardImageBytes = 25 << 20

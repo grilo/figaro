@@ -8,10 +8,31 @@ import (
 
 const RecursiveCopyError = "A folder cannot be copied into itself or one of its descendants because that would cause a recursive copy. Select its parent folder to create a sibling copy instead."
 
+// MovePlan is the decision for moving one vault item into a folder. When the
+// destination name is taken, Error says so and the Available flags list the
+// ways the user may resolve the collision instead of cancelling.
 type MovePlan struct {
-	Destination    string
-	Error          string
+	Destination string
+	Error       string
+	// MergeAvailable offers to merge a folder into the same-named folder.
 	MergeAvailable bool
+	// NoteMergeAvailable offers to append a Markdown note to the same-named
+	// note already in the target folder.
+	NoteMergeAvailable bool
+	// KeepBothAvailable offers to move the item under a " (copy)" name.
+	KeepBothAvailable bool
+}
+
+// MoveFacts is what the adapter established on disk about a move.
+type MoveFacts struct {
+	SourceIsDirectory      bool
+	DestinationExists      bool
+	DestinationIsDirectory bool
+	// TargetIsSourceParent is true when the target folder is the folder that
+	// already holds the source, compared by directory entry so another
+	// spelling of it on a case-folding volume is recognized.
+	TargetIsSourceParent bool
+	CaseInsensitive      bool
 }
 
 func Destination(source, targetDirectory string) string {
@@ -22,35 +43,41 @@ func Destination(source, targetDirectory string) string {
 	return filepath.Join(filepath.Clean(targetDirectory), name)
 }
 
-func PlanMove(
-	source string,
-	targetDirectory string,
-	sourceIsDirectory bool,
-	destinationExists bool,
-	destinationIsDirectory bool,
-	caseInsensitive bool,
-) MovePlan {
+func PlanMove(source string, targetDirectory string, facts MoveFacts) MovePlan {
 	destination := Destination(source, targetDirectory)
-	if sourceIsDirectory && IsSameOrDescendant(source, targetDirectory, caseInsensitive) {
+	if facts.SourceIsDirectory && IsSameOrDescendant(source, targetDirectory, facts.CaseInsensitive) {
 		return MovePlan{Destination: destination, Error: "Cannot move a directory into itself"}
 	}
-	if destinationExists {
-		// A folder dropped on its own parent finds itself at the destination.
-		// That is not a second folder to merge with.
-		if sourceIsDirectory && samePath(source, destination, caseInsensitive) {
+	if !facts.DestinationExists {
+		return MovePlan{Destination: destination}
+	}
+	// An item dropped on its own parent finds itself at the destination.
+	// That is not a second item to merge with or to keep beside it.
+	if facts.TargetIsSourceParent || samePath(source, destination, facts.CaseInsensitive) {
+		if facts.SourceIsDirectory {
 			return MovePlan{Destination: destination, Error: SameFolderError}
 		}
-		if sourceIsDirectory && destinationIsDirectory {
-			return MovePlan{
-				Destination:    destination,
-				Error:          "Destination directory already exists",
-				MergeAvailable: true,
-			}
-		}
-		return MovePlan{Destination: destination, Error: "Destination exists"}
+		return MovePlan{Destination: destination, Error: SameFileError}
 	}
-	return MovePlan{Destination: destination}
+	plan := MovePlan{Destination: destination, Error: "Destination exists", KeepBothAvailable: true}
+	switch {
+	case facts.SourceIsDirectory && facts.DestinationIsDirectory:
+		plan.Error = "Destination directory already exists"
+		plan.MergeAvailable = true
+	case !facts.SourceIsDirectory && !facts.DestinationIsDirectory && IsMarkdownName(source):
+		plan.NoteMergeAvailable = true
+	}
+	return plan
 }
+
+// IsMarkdownName reports whether name is a Markdown note.
+func IsMarkdownName(name string) bool {
+	return strings.HasSuffix(strings.ToLower(name), ".md")
+}
+
+// SameFileError tells the user that a file was moved onto the place it
+// already occupies.
+const SameFileError = "The file is already in this location"
 
 // SameFolderError tells the user that a folder was moved or merged onto the
 // place it already occupies.
