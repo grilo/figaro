@@ -8,6 +8,10 @@ remain as originally published.
 
 ## [Unreleased]
 
+_No changes yet._
+
+## [1.48.0] - 2026-11-28
+
 ### Added
 
 - Moving a file or folder into a folder that already has an item of the same
@@ -2804,7 +2808,8 @@ remain as originally published.
   remains.
 - Legacy workspace-tab keys are removed from `settings.json`.
 
-[Unreleased]: https://github.com/grilo/figaro/compare/v1.47.1...HEAD
+[Unreleased]: https://github.com/grilo/figaro/compare/v1.48.0...HEAD
+[1.48.0]: https://github.com/grilo/figaro/compare/v1.47.1...v1.48.0
 [1.47.1]: https://github.com/grilo/figaro/compare/v1.47.0...v1.47.1
 [1.47.0]: https://github.com/grilo/figaro/compare/v1.46.3...v1.47.0
 [1.46.3]: https://github.com/grilo/figaro/compare/v1.46.2...v1.46.3
