@@ -261,7 +261,7 @@ func TestMovePathOffersCollisionChoicesAndKeepsBothItems(t *testing.T) {
 	if err != nil {
 		t.Fatalf("MovePathKeepingBoth: %v", err)
 	}
-	if !kept.Success || kept.Path != "Archive/Plan (copy 2).md" || !slices.Contains(kept.UpdatedLinks, "index.md") {
+	if !kept.Success || filepath.ToSlash(kept.Path) != "Archive/Plan (copy 2).md" || !slices.Contains(kept.UpdatedLinks, "index.md") {
 		t.Fatalf("keep both = %+v, want the note moved to Plan (copy 2).md with index.md relinked", kept)
 	}
 	for path, want := range map[string]string{
