@@ -530,24 +530,28 @@ test('moves up one visual row within an expanded long Markdown link in Vim Norma
 });
 
 test('keeps long documents mounted while reversing line-by-line navigation in normal and Vim modes', async ({ page }) => {
+    // About 850 single key presses: the budget covers the browser round trip
+    // per key on a loaded machine, not the editor's own work.
+    test.setTimeout(2 * 60 * 1000);
     const source = longWrappedMarkdown();
     await openWelcomeEditor(page);
     await setEditorSource(page, source);
 
     const content = page.locator('.cm-content');
+    await content.focus();
     for (let index = 0; index < 260; index += 1) {
-        await content.press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
         if (index % 40 === 0) await page.waitForTimeout(6);
     }
     await page.waitForTimeout(100);
     await expectStableLongDocumentViewport(page);
 
-    for (let index = 0; index < 24; index += 1) await content.press('ArrowUp');
+    for (let index = 0; index < 24; index += 1) await page.keyboard.press('ArrowUp');
     await page.waitForTimeout(100);
     await expectStableLongDocumentViewport(page);
 
     for (let index = 0; index < 140; index += 1) {
-        await content.press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
         if (index % 40 === 0) await page.waitForTimeout(6);
     }
     await page.waitForTimeout(100);
@@ -563,20 +567,21 @@ test('keeps long documents mounted while reversing line-by-line navigation in no
         await editor.toggleVim(true);
         editor.setVimVisualRows(false);
     });
+    await content.focus();
 
     for (let index = 0; index < 260; index += 1) {
-        await content.press('j');
+        await page.keyboard.press('j');
         if (index % 40 === 0) await page.waitForTimeout(6);
     }
     await page.waitForTimeout(100);
     await expectStableLongDocumentViewport(page);
 
-    for (let index = 0; index < 24; index += 1) await content.press('k');
+    for (let index = 0; index < 24; index += 1) await page.keyboard.press('k');
     await page.waitForTimeout(100);
     await expectStableLongDocumentViewport(page);
 
     for (let index = 0; index < 140; index += 1) {
-        await content.press('j');
+        await page.keyboard.press('j');
         if (index % 40 === 0) await page.waitForTimeout(6);
     }
     await page.waitForTimeout(100);
