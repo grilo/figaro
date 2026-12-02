@@ -191,7 +191,8 @@ explanation and available actions. When several checks flag the same words, they
 share one entry that lists every reason, and Ignore covers them all. Escape
 returns to editing.
 
-- **Apply** offers a reviewed replacement when available. Other hints give
+- **Apply** offers a reviewed replacement when available; several replacements
+  are listed most likely first. Other hints give
   examples for manual revision, such as naming the actor in a passive sentence.
 - **Ignore this occurrence** remembers that suggestion at that place in the note.
 - **Add to dictionary** accepts a spelling across this vault. English US/UK

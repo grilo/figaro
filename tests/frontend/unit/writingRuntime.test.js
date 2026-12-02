@@ -41,6 +41,29 @@ test('a bare URL inside square brackets keeps the surrounding prose reviewable a
     }
 });
 
+test('wrapped list items and indented or space-trailed continuation lines stay reviewable at exact offsets', async () => {
+    // Markdown strips a continuation line's indentation and spaces before a line
+    // ending from the text; the projection must skip them, not drop the prose.
+    const source = '- We utilize this tool and the\n  the report was written by Maya.\n\n1. Wrapped in order to\n   check (every item) here.\n\nTrailing \n   spaces utilize \r\n\tthis.';
+    const data = await analyzeWriting(source);
+    expect(data.projection.text).toContain('tool and the\nthe report was written by Maya.');
+    expect(data.projection.text).toContain('Wrapped in order to\ncheck (every item) here.');
+    expect(data.projection.text).toContain('Trailing\nspaces utilize\nthis.');
+    for (const unit of data.projection.units.filter(item => item.safe && item.from >= 0)) {
+        expect(source.slice(unit.from, unit.to)).toBe(unit.char);
+    }
+    const result = resolveWritingFindings({ source, ...data, preferences: { lenses: ['plain', 'direct', 'repetition', 'grammar'], language: 'en-US' } });
+    const findings = result.groups.flatMap(group => group.findings);
+    expect(findings.filter(item => item.actual === 'utilize').map(item => source.slice(item.from, item.to))).toEqual(['utilize', 'utilize']);
+    expect(findings.find(item => item.actual === 'in order to')).toMatchObject({ fixes: [expect.objectContaining({ replacement: 'to' })] });
+    expect(findings.find(item => item.kind === 'syntax.passive')).toBeTruthy();
+    expect(findings.some(item => item.kind === 'grammar.unmatched-pair')).toBe(false);
+    // The repeated word spans stripped indentation, so it is advice without an edit.
+    const repeated = findings.find(item => item.kind === 'grammar.repeated-word');
+    expect(source.slice(repeated.from, repeated.to)).toBe('the\n  the');
+    expect(repeated.fixes).toEqual([]);
+});
+
 test('pinned retext checks emit real passive, simplification, and repeated-word evidence', () => {
     const data = analyzeRetext('The report was written in order to help. The the team will utilize it.');
     expect([...new Set(data.observations.map(item => item.rule))].sort()).toEqual(['retext-passive', 'retext-repeated-words', 'retext-simplify']);

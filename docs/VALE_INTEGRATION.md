@@ -5,7 +5,8 @@ changes after Figaro v1.38.0. The later [grammar expansion](WRITING_HARPER.md)
 adds 15 reviewed Harper-port rules, a dictionary, sequence support, and 167 pure
 Go checks to this same engine; its current inventory is 42 YAML rules.
 Historical timings and validation counts below describe the original integration.
-Grammar policy 9 adds five independently authored common-error checks and broadens
+Grammar policy 10 narrows the pronoun–verb agreement correction and adds no check.
+Policy 9 added five independently authored common-error checks and broadened
 four existing families. Policy 8 followed noun heads across modifiers and added two
 independently authored local quantity/clause checks. The preceding policy 7 broadened existing
 contexts; the
@@ -93,7 +94,8 @@ node scripts/profile-writing.mjs --long
 The coordinator retains one active request and one pending replacement. A
 cancelled or timed-out caller returns promptly; the worker stops cooperatively
 before another scan executes. Input/output are capped at 4 MiB, with additional
-regex, block, and alert work limits documented in the vendored module. Exceeding
+regex, block, and alert work limits documented in the vendored module. The
+adapter scans [bounded parts](WRITING_ENGINE.md), so those limits do not depend on note length. Exceeding
 a limit fails the scan and keeps the existing retry UI available; it never
 publishes a silently truncated success.
 

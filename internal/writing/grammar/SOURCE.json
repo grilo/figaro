@@ -1,6 +1,6 @@
 {
   "implementation": "Pure Go grammar decisions with reviewed phrase mappings adapted from Harper and conservative contextual guards; no native Harper runtime or Rust source bundled",
-  "policyVersion": "9",
+  "policyVersion": "10",
   "reference": {
     "package": "Automattic/harper",
     "version": "2.10.0",
@@ -326,7 +326,7 @@
     "WroteToRote",
     "YourPredicateAdjective"
   ],
-  "scope": "These 161 added IDs, alongside the original six pure checks, name reviewed subsets. Policy 9 adds independently authored WeatherWhether, CompoundObjectMe, LessFewer, TimePossessive and advisory CouldCareLess checks, and broadens ItsContraction, TheirToThere, NounVerbConfusion and CommaSplice with reviewed cues. Policy 8 extends noun-subject agreement across one bounded prepositional modifier and adds independently authored CountableAmount and advisory CommaSplice checks. Policy 7 broadens 29 existing families; earlier literal, regional, technical, compound and ambiguous-reading guards remain in force. Harper reference families are not claims of equivalent behavior.",
+  "scope": "These 161 added IDs, alongside the original six pure checks, name reviewed subsets. Policy 10 adds no ID: PronounVerbAgreement no longer adds “-s” to a reviewed adverb or preposition after “he”, “she” or “it” (“It still works”, “He better go”, “He past the exam”), and inflects a word that is usually an adjective or particle (“open”, “back”) or “like” only before an object. Policy 9 adds independently authored WeatherWhether, CompoundObjectMe, LessFewer, TimePossessive and advisory CouldCareLess checks, and broadens ItsContraction, TheirToThere, NounVerbConfusion and CommaSplice with reviewed cues. Policy 8 extends noun-subject agreement across one bounded prepositional modifier and adds independently authored CountableAmount and advisory CommaSplice checks. Policy 7 broadens 29 existing families; earlier literal, regional, technical, compound and ambiguous-reading guards remain in force. Harper reference families are not claims of equivalent behavior.",
   "tests": "tests/fixtures/writing-grammar.json",
   "independentRuleIDs": [
     "NounSubjectAgreement",

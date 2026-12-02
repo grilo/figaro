@@ -2198,7 +2198,8 @@ once at its earliest matching line, and save/move projections refresh targets.
   plurals. Parsed emphasis delimiters are excluded before identifier masking; closing single quotes
   and numeric compounds never become partial correction ranges. Valid possessives retain their
   authored suffixes. Dictionary alternatives cannot invent possessive apostrophes; separately
-  reviewed contraction shapes remain available. Spelling bulk actions require an explicit
+  reviewed contraction shapes remain available. A finding lists its replacements in the order its
+  check ranked them, most likely first, never alphabetically. Spelling bulk actions require an explicit
   reviewed-correction flag in addition to one candidate and existing snapshot/source guards.
   Contextual wordiness guards preserve established technical nouns and postal addresses while
   retaining useful verb/phrase advice. Directness reader-assumption checks distinguish instructions
@@ -2474,9 +2475,9 @@ once at its earliest matching line, and save/move projections refresh targets.
 
 #### 7.7a.5 Configuration signature and prose projection
 
-- The mapping/configuration signature is version 27 and includes package pins, editorial policy
+- The mapping/configuration signature is version 28 and includes package pins, editorial policy
   version 10, spelling vocabulary version 6, reviewed terminology/acronym exceptions, and readability
-  thresholds. The signature also pins curated Harper 0.1.0 and Figaro grammar policy 9. Fifteen
+  thresholds. The signature also pins curated Harper 0.1.0 and Figaro grammar policy 10. Fifteen
   reviewed Vale-port rules and 167 conservative Go checks are enabled under Proofreading; original
   Harper Rust/Wasm is not bundled. The [grammar contract](WRITING_HARPER.md) defines the selected
   inventory, adapted participle, suppose, and modal rules, morphology, exact-span actions, per-rule
@@ -2536,7 +2537,10 @@ once at its earliest matching line, and save/move projections refresh targets.
   Safe explicit aliases remain prose. Spelling applies the same wiki protection alongside its
   independent exclusions. Source ranges are half-open UTF-16 offsets; Vale's one-based inclusive
   code-point spans are converted explicitly. CRLF, entities, escapes, and markup keep source
-  mappings. Text that GFM splits after parsing, such as a bare URL in square brackets, has its
+  mappings. Markdown drops the indentation of a wrapped line, such as a list item's continuation,
+  and spaces before a line ending from the text; those characters map to no prose, the wrapped
+  prose is reviewed like any other, and a finding that spans them is advice without Apply. Text
+  that GFM splits after parsing, such as a bare URL in square brackets, has its
   source positions recovered from the surrounding source; text that cannot be recovered is left
   out of review rather than guessed. Discontinuous or ambiguous phrase mappings never offer edits.
   A separate typography projection exposes quotation delimiters only to quote-style review; its
@@ -2612,7 +2616,10 @@ once at its earliest matching line, and save/move projections refresh targets.
   ItsContraction (clausal “Its not clear/obvious/worth”), TheirToThere (“their is/are” opening a
   clause after a comma, including list items), NounVerbConfusion (finite “effects/effected” with a
   person or performance object) and CommaSplice (regular past verbs followed by an adverb or
-  object). Each keeps the minimal-pair guards recorded in `docs/WRITING_HARPER.md`.
+  object). Each keeps the minimal-pair guards recorded in `docs/WRITING_HARPER.md`. Policy 10 adds
+  no check: PronounVerbAgreement leaves a reviewed adverb or preposition after “he”, “she” or “it”
+  alone (“It still works”, “He better go”, “He past the exam”) and inflects a word that is usually
+  an adjective or particle, or “like”, only before an object (“She clean the house”).
 
 - **Document-gap policy:** Grammar policy 8 adds independently authored CountableAmount and
   advisory-only CommaSplice checks. CountableAmount spans the complete visible “amount of

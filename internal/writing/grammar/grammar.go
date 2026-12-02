@@ -9,7 +9,7 @@ import (
 	"unicode"
 )
 
-const Version = "9"
+const Version = "10"
 const MaxTokens = 65536
 const MaxFindings = 32768
 
@@ -147,7 +147,7 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 				add("PronounInflectionBe", "Match the present-tense form of “be” to the subject.", v, "are")
 			}
 			if in(t.word, "he she it") && l.words[v.word]&base != 0 && l.words[v.word]&past == 0 && irregularLemmas[v.word] == "" && !in(v.word, "read cut put hurt let set hit shut split spread cast cost quit broadcast input output upset burst fit beat bid shed rid thrust bet wet saw found fell lay rose bore bound wound ground out") && !in(v.word, "be am is are can may must shall will ought") {
-				if replacement := l.singular(v.word); replacement != "" {
+				if replacement := l.singular(v.word); replacement != "" && l.finiteAfterPronoun(tokens, i+1) {
 					add("PronounVerbAgreement", "Match the present-tense verb to this pronoun.", v, replacement)
 				}
 			}
@@ -190,6 +190,32 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 	return findings, nil
 }
 func in(word, list string) bool { return word != "" && strings.Contains(" "+list+" ", " "+word+" ") }
+
+// A base form after “he”, “she” or “it” is a verb needing “-s” only when it
+// cannot be another part of speech there. The dictionary's adjective and
+// preposition labels are too broad to decide that (“go” and “come” carry
+// them), so the reviewed words are listed. Adverbs and prepositions (“It
+// still works”, “He better go”, “He past the exam”) are never inflected; a
+// word that is usually an adjective or particle (“open”, “back”) or “like”
+// needs the object that only a verb takes.
+func (l Lexicon) finiteAfterPronoun(tokens []token, at int) bool {
+	word := tokens[at].word
+	if in(word, "still even well better best worse worst rather pretty fast straight past farther just only please") {
+		return false
+	}
+	if word != "like" && !in(word, "back down near round forward last long short right wrong high low lower further second ok okay home up off outside clear clean open close calm quiet slow warm cool dry empty tidy busy ready free idle fine equal double total faint thin own") {
+		return true
+	}
+	if at+1 >= len(tokens) || tokens[at+1].clause != tokens[at].clause {
+		return false
+	}
+	next := tokens[at+1].word
+	if in(next, "the a an this that these those my your his her its our their me him them us it you") {
+		return true
+	}
+	following := l.words[next]
+	return word == "like" && (next == "to" || following&gerund != 0 || following&noun != 0 && following&(third|past|adverb) == 0)
+}
 func (l Lexicon) singular(word string) string {
 	candidate := word + "s"
 	switch {

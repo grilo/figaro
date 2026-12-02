@@ -8,7 +8,21 @@ remain as originally published.
 
 ## [Unreleased]
 
-_No changes yet._
+### Fixed
+
+- Writing lenses now review list items and paragraphs whose text wraps onto an
+  indented line. Their prose was skipped by every lens except Spelling, and a
+  balanced pair of brackets in them could be reported as unmatched.
+- Spelling and other suggestions are listed most likely first instead of
+  alphabetically, so “dont” offers “don't” before “cont”. Apply all uses that
+  first suggestion.
+- Grammar & punctuation no longer suggests adding “-s” to an adverb or
+  preposition after “he”, “she” or “it”: “It still works”, “He better go” and
+  “He past the exam” are left alone.
+- Very long notes (about 50,000 words and more) no longer lose their grammar,
+  passive-voice and plain-language results with “Some checks are unavailable”.
+  Editing a long note also rechecks only the part that changed, and a long
+  note that uses many acronyms is reviewed several times faster.
 
 ## [1.48.0] - 2026-11-28
 

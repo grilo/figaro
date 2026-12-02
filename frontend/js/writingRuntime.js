@@ -71,18 +71,30 @@ function markdownTextPiece(raw, at) {
     const decoded = encoded === '\r\n' || encoded === '\r' ? '\n' : decodeString(encoded);
     return { encoded, decoded, escaped: Boolean(escaped) };
 }
+const lineEndWhitespace = /[ \t]+(?=[\r\n])/y;
 function textUnits(node, source) {
     // A node whose source cannot be recovered is left out rather than guessed.
     if (!node.position) return [];
     const start = node.position.start.offset;
     const raw = source.slice(start, node.position.end.offset);
+    const expected = node.value.replace(/\r\n?/g, '\n');
     const units = [];
+    let matched = 0, lineStart = false;
     for (let at = 0; at < raw.length;) {
         const { encoded, decoded, escaped } = markdownTextPiece(raw, at);
-        for (let i = 0; i < decoded.length; i++) units.push({ char: decoded[i], from: start + at, to: start + at + encoded.length, safe: decoded === encoded, escaped });
+        if (expected.startsWith(decoded, matched)) {
+            for (let i = 0; i < decoded.length; i++) units.push({ char: decoded[i], from: start + at, to: start + at + encoded.length, safe: decoded === encoded, escaped });
+            matched += decoded.length; lineStart = decoded === '\n';
+        } else {
+            // Markdown drops the indentation of a wrapped line (a list item's
+            // continuation, for one) and spaces before a line ending from the
+            // text. They map to no unit, so an edit cannot span them.
+            lineEndWhitespace.lastIndex = at;
+            if (!/^[ \t]$/u.test(encoded) || !(lineStart || lineEndWhitespace.test(raw))) return [];
+        }
         at += encoded.length;
     }
-    return units.map(unit => unit.char).join('') === node.value.replace(/\r\n?/g, '\n') ? units : [];
+    return matched === expected.length ? units : [];
 }
 // The end offset where source text starting at `from` spells `value`, or -1.
 function markdownTextEnd(source, from, to, value) {

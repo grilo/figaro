@@ -59,7 +59,7 @@ their upstream bytes.
 
 | Check | Example | Conservative boundary |
 | --- | --- | --- |
-| PronounVerbAgreement | She go → She goes | Sentence-initial pronouns; skip invariant past forms and embedded/compound subjects |
+| PronounVerbAgreement | She go → She goes | Sentence-initial pronouns; skip invariant past forms and embedded/compound subjects. A reviewed adverb or preposition is never inflected (“It still works”, “He better go”, “He past the exam”); a word that is usually an adjective or particle (“open”, “back”) or “like” needs a following object (“She clean the house”) |
 | IAmAgreement | I are ready → I am ready | Leave “John and I are ready” alone |
 | PronounInflectionBe | They is ready → They are ready | Present-tense *be* only |
 | InflectedVerbAfterTo | I want to goes → I want to go | Require an explicit infinitive cue; preserve “look forward to seeing” and “used to working” |
@@ -292,7 +292,8 @@ replays the reviewed documents; they are now regression material, not holdout go
 
 ### Common errors from the proofreading review
 
-Policy 9 has **182 rule IDs**: 15 Vale-port rules and 167 pure Go checks. A
+Policies 9 and 10 have **182 rule IDs**: 15 Vale-port rules and 167 pure Go checks;
+policy 10 only narrows PronounVerbAgreement (see the core agreement table). A
 later review of ordinary paragraphs and meeting notes found common errors with
 no finding. Five independently authored checks and four broadened families
 close them. Each requires a reviewed cue on both sides of the word.

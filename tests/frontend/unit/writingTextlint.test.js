@@ -24,7 +24,7 @@ test('textlint initializes actual pinned rules before readiness and includes the
     expect(pkg['textlint-rule-terminology']).toBe(writingTextlintVersions.terminology);
     expect(pkg['@textlint/kernel']).toBe(writingTextlintVersions.kernel);
     expect(pkg['@textlint/textlint-plugin-text']).toBe(writingTextlintVersions.parser);
-    expect(writingEngineConfiguration).toMatchObject({ mapping: '27', terminology: writingTerminology, textlint: writingTextlintVersions });
+    expect(writingEngineConfiguration).toMatchObject({ mapping: '28', terminology: writingTerminology, textlint: writingTextlintVersions });
 });
 
 test.each(['(', '[', '{', '"', '«', '‹'])('unmatched-pair maps the native position to the exact opening %s after Unicode and formatting', async mark => {
@@ -126,6 +126,21 @@ test.each([
 ])('lowercase acronym definitions anywhere in eligible prose prevent misleading undefined advice: %s', source => {
     expect(writingAcronymDefined('SLO', prepareWritingSource(source))).toBe(true);
     expect(acronymResult(source).count).toBe(0);
+});
+
+test('an acronym definition is searched only in the blocks that mention the acronym', () => {
+    const filler = Array.from({ length: 400 }, (_, index) => `Paragraph ${index} talks about ordinary work.`).join('\n\n');
+    const projection = prepareWritingSource(`${filler}\n\nOur SLO matters.\n\n${filler}\n\nThe service level objective (SLO) is ready.`);
+    const matchAll = jest.spyOn(String.prototype, 'matchAll');
+    try {
+        expect(writingAcronymDefined('SLO', projection)).toBe(true);
+        // Two mentioning blocks, a forward and a reverse pattern each.
+        expect(matchAll.mock.calls.length).toBeLessThanOrEqual(4);
+        matchAll.mockClear();
+        expect(writingAcronymDefined('XQZ', projection)).toBe(false);
+        expect(writingAcronymDefined('', projection)).toBe(false);
+        expect(matchAll).not.toHaveBeenCalled();
+    } finally { matchAll.mockRestore(); }
 });
 
 test.each([

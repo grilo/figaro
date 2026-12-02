@@ -99,9 +99,17 @@ export function writingAcronymDefinitions(text, acronym) {
 
 /** Recognize bounded forward/reverse definitions, including plural acronyms. */
 export function writingAcronymDefined(acronym, projection) {
+    if (!/^[A-Z]{3,5}$/.test(acronym)) return false;
+    // A definition contains the acronym, so only a block that mentions it can
+    // hold one. The expansion pattern is not run over the rest of a long note.
+    const mentions = [];
+    for (let at = projection.text.indexOf(acronym); at >= 0; at = projection.text.indexOf(acronym, at + 1)) mentions.push(at);
     // Match inside each eligible block. A greedy expansion starting in a
     // preceding heading must not consume and hide a valid local definition.
     for (const region of projection.regions) {
+        let low = 0, high = mentions.length;
+        while (low < high) { const mid = (low + high) >> 1; if (mentions[mid] < region.start) low = mid + 1; else high = mid; }
+        if (!(mentions[low] < region.end)) continue;
         const text = projection.text.slice(region.start, region.end);
         for (const match of writingAcronymDefinitions(text, acronym)) {
             const from = region.start + match.from, to = region.start + match.to;

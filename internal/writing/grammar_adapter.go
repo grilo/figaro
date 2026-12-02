@@ -2,6 +2,7 @@ package writing
 
 import (
 	"context"
+	"crypto/sha256"
 	"io/fs"
 
 	"figaro/internal/writing/grammar"
@@ -11,6 +12,10 @@ import (
 type grammarAnalyzer struct {
 	vale    *embedded.Engine
 	lexicon grammar.Lexicon
+	// review checks one part; its result depends on that part's text alone.
+	review func(context.Context, string) ([]embedded.Alert, error)
+	// The previous scan's parts. Only the worker goroutine reads or replaces it.
+	parts map[[sha256.Size]byte][]embedded.Alert
 }
 
 func newGrammarAnalyzer(rules fs.FS) (*grammarAnalyzer, error) {
@@ -22,9 +27,45 @@ func newGrammarAnalyzer(rules fs.FS) (*grammarAnalyzer, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &grammarAnalyzer{vale: vale, lexicon: grammar.NewLexicon(string(dictionary))}, nil
+	analyzer := &grammarAnalyzer{vale: vale, lexicon: grammar.NewLexicon(string(dictionary))}
+	analyzer.review = analyzer.analyzePart
+	return analyzer, nil
 }
+
+// Analyze reviews the text in bounded parts and reuses the parts the previous
+// scan already reviewed, so editing a long note rescans only the part that
+// changed. A part's result depends on nothing outside it; rules that compare
+// across a note (acronym definitions, spelling consistency) compare within a part.
 func (a *grammarAnalyzer) Analyze(ctx context.Context, text string) ([]embedded.Alert, error) {
+	alerts := []embedded.Alert{}
+	reviewed := map[[sha256.Size]byte][]embedded.Alert{}
+	for _, part := range analysisParts(text, analysisPartBytes) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		key := sha256.Sum256([]byte(part.text))
+		found, known := a.parts[key]
+		if !known {
+			var err error
+			if found, err = a.review(ctx, part.text); err != nil {
+				return nil, err
+			}
+		}
+		reviewed[key] = found
+		for _, alert := range found {
+			alert.Line += part.line
+			alerts = append(alerts, alert)
+		}
+		// Never return a partial collection after an intermediate bound is reached.
+		if len(alerts) > 32768 {
+			return nil, grammar.ErrWorkLimit
+		}
+	}
+	a.parts = reviewed
+	return mergeGrammarAlerts(alerts), nil
+}
+
+func (a *grammarAnalyzer) analyzePart(ctx context.Context, text string) ([]embedded.Alert, error) {
 	alerts, err := a.vale.Analyze(ctx, text)
 	if err != nil {
 		return nil, err
@@ -64,9 +105,5 @@ func (a *grammarAnalyzer) Analyze(ctx context.Context, text string) ([]embedded.
 		}
 		alerts = append(alerts, alert)
 	}
-	// Never return a partial collection after an intermediate bound is reached.
-	if len(alerts) > 32768 {
-		return nil, grammar.ErrWorkLimit
-	}
-	return mergeGrammarAlerts(alerts), nil
+	return alerts, nil
 }

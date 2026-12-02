@@ -685,6 +685,7 @@
       "frontend/js/core/writingAnalysisModel.js",
       "internal/writing/grammar/grammar.go",
       "internal/writing/grammar_adapter.go",
+      "internal/writing/parts.go",
       "internal/writing/vale.go",
       "third_party/vale/embedded/engine.go",
       "third_party/vale/internal/check/figaro_memory.go",
@@ -755,7 +756,7 @@
       "tests/frontend/unit/writingQuality.test.js"
     ],
     "extraChecks": [
-      "Run go test ./internal/writing/... and (cd third_party/vale && go test -race ./...). Native grammar_test.go verifies the bridge fixture and pinned assets; grammar/grammar_test.go and grammar/corpus_test.go own pure rules and the shared reviewed minimal pairs.",
+      "Run go test ./internal/writing/... and (cd third_party/vale && go test -race ./...). Native grammar_test.go verifies the bridge fixture and pinned assets; parts_test.go owns the bounded-part scan plan, reuse and the very long note; grammar/grammar_test.go and grammar/corpus_test.go own pure rules and the shared reviewed minimal pairs.",
       "Regenerate fixtures only with node scripts/update-writing-grammar-fixtures.mjs and review the diff. Engine changes require actual native startup, full review, Apply/Undo, typing/save, cancellation/reuse, and shutdown; run the existing productionBundle browser boundary."
     ],
     "symbols": {

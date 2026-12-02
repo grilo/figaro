@@ -1,6 +1,6 @@
 // Reviewed grammar policy. Adding a native rule never implicitly enables its
 // diagnostics or replacement actions in the editor.
-export const writingGrammarVersion = 'harper-0.1.0-curated-1+figaro-9';
+export const writingGrammarVersion = 'harper-0.1.0-curated-1+figaro-10';
 const rule = (title, fixes = true, context = 'block') => Object.freeze({ title, fixes, context });
 export const writingGrammarRules = Object.freeze({
     'Harper.BetterOffWith': rule('Check “better off with”'),

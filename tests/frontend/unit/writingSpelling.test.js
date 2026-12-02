@@ -28,6 +28,19 @@ test.each(['en-US', 'en-GB'])('%s capitalized and all-caps prose receive case-ma
     expect(observations.find(item => item.actual === 'Hennessey').replacements).toEqual([]);
 });
 
+test('resolved spelling suggestions keep the likeliest correction first instead of alphabetical order', async () => {
+    const source = 'We dont think thats the right color for a theatre.';
+    const observations = await writingSpellingObservations(source, 'en-GB', async () => dictionary('en-GB'));
+    const findings = resolveWritingFindings({ source, observations, preferences: { lenses: ['spelling'], language: 'en-GB' } })
+        .groups.flatMap(group => group.findings);
+    for (const [actual, first] of [['dont', 'don\'t'], ['thats', 'that\'s'], ['color', 'colour']]) {
+        const item = observations.find(item => item.actual === actual), finding = findings.find(item => item.actual === actual);
+        expect(item.replacements.length).toBeGreaterThan(1);
+        expect(item.replacements[0]).toBe(first);
+        expect(finding.fixes.map(fix => fix.replacement)).toEqual(item.replacements);
+    }
+});
+
 test('ambiguous slash and dot prose stays spellchecked while actual technical ranges stay protected', async () => {
     const source = 'writting/editting writting.editting `teh` src/file.md ../teh person@teh.com https://teh.com';
     const checker = dictionary('en-US');

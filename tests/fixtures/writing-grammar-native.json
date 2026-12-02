@@ -1,5 +1,5 @@
 {
-  "generator": "Production writing engine via scripts/writing-native-profile.mjs; curated Harper 0.1.0 + Figaro grammar 9",
+  "generator": "Production writing engine via scripts/writing-native-profile.mjs; curated Harper 0.1.0 + Figaro grammar 10",
   "fixtures": [
     {
       "rule": "Harper.BetterOffWith",

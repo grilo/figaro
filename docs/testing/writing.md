@@ -63,7 +63,7 @@ unknown-field preservation, and unchanged note text/private permissions. These a
 URLs, email, explicit paths, identifiers and common filenames. Real spelling
 cases cover all-caps errors, ordinary capitals, conservative name guesses, and
 composed/decomposed accents at exact source offsets. The runtime test proves the
-same technical policy reaches prose projection; mapping version 27 invalidates
+same technical policy reaches prose projection; mapping version 28 invalidates
 older evidence.
 Resolver tests reject protected or corrupt spelling ranges. They also protect
 implicit reference keys from other prose fixes. Test these eligibility and
@@ -75,7 +75,11 @@ and `writingSpelling.test.js` prove defined and unresolved footnotes are exclude
 while body and inline-note prose remain eligible at exact Unicode/CRLF offsets.
 These are analysis-only rules; editor geometry and printable syntax are unchanged.
 `writingRuntime.test.js` also proves prose around a bare URL in square brackets
-keeps exact offsets.
+keeps exact offsets, and that wrapped list items and indented or space-trailed
+continuation lines are reviewed at exact offsets without an edit across the
+stripped whitespace. `writingSpelling.test.js` owns the most-likely-first order
+of resolved suggestions. `writingTextlint.test.js` owns searching an acronym's
+definition only in the blocks that mention it.
 
 `writingIncremental.test.js` compares cached Markdown mappings and complete
 findings with fresh analysis across Unicode, CRLF, entities, quotes, protected
@@ -658,6 +662,13 @@ explicit link labels, masked code/technical text, Unicode repetition and
 multiline advisory spans. The native reference comparison includes the 60
 Harper families and MassNouns; the independent noun-subject rule has no claimed
 matching Harper rule ID. Report corpus judgments separately from native parity.
+
+`TestConservativeGrammarCorrections` and `TestValidAndAmbiguousGrammarIsLeftAlone`
+own policy 10's agreement boundary: no “-s” on an adverb, preposition or bare
+adjective after the pronoun. `internal/writing/parts_test.go` owns the native
+scan plan: parts cut only after blank lines with whole-text line offsets, reuse
+of unchanged parts, no partial result after a failure, and a 360 KiB note that
+completes with exact late findings.
 
 Grammar policy 9 minimal pairs in the shared corpus own the common-error checks
 (weather/whether, object “me,” fewer, possessive time expressions, advisory

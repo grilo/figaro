@@ -287,7 +287,7 @@
   }
 
   // frontend/js/core/writingGrammarModel.js
-  var writingGrammarVersion = "harper-0.1.0-curated-1+figaro-9";
+  var writingGrammarVersion = "harper-0.1.0-curated-1+figaro-10";
   var rule = (title, fixes = true, context = "block") => Object.freeze({ title, fixes, context });
   var writingGrammarRules = Object.freeze({
     "Harper.BetterOffWith": rule("Check \u201Cbetter off with\u201D"),
@@ -4793,6 +4793,19 @@
 
   // frontend/js/core/spellingModel.js
   var markdown = parser.configure(GFM);
+  var markdownBlocks = markdown.configure({ remove: [
+    "Escape",
+    "Entity",
+    "InlineCode",
+    "HTMLTag",
+    "Emphasis",
+    "HardBreak",
+    "Link",
+    "Image",
+    "LinkEnd",
+    "Strikethrough",
+    "Autolink"
+  ] });
 
   // frontend/js/core/writingContextModel.js
   var wordsPattern = "(?:[ \\t]+[\\p{L}][\\p{L}\u2019'-]*)";
@@ -4972,7 +4985,7 @@
   var terminologyWords = new Set(writingTerminology);
 
   // frontend/js/core/writingAnalysisModel.js
-  var writingMappingVersion = "27";
+  var writingMappingVersion = "28";
   var writingEngineConfiguration = Object.freeze({
     mapping: writingMappingVersion,
     grammar: writingGrammarVersion,
@@ -5305,8 +5318,7 @@
   }
   function ignoreWritingFinding(finding, ignore) {
     const members = writingFindingMembers(finding);
-    if (members.length === 1) return ignore(members[0].id);
-    return members.reduce((previous, member) => previous.then(() => ignore(member.id)), Promise.resolve());
+    return ignore(members.length === 1 ? members[0].id : members.map((member) => member.id));
   }
   function createWritingInlineView({ findings, stale = false, onApply, onApplyAll, bulkCount = () => 0, onIgnore, onAcceptAcronym, onAddWord, onClose }) {
     const dom = document.createElement("div");

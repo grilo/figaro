@@ -10,7 +10,7 @@ import { writingFormulaicFramesVersion, writingFormulaicFrameRules } from './wri
 import { spellingVocabularyVersion } from './spellingVocabulary.js';
 import { writingAdvisoryContext, writingModifierConcern, writingPassiveNamesActor, writingSingleExclamationRun } from './writingContextModel.js';
 
-export const writingMappingVersion = '27';
+export const writingMappingVersion = '28';
 export const writingEngineConfiguration = Object.freeze({ mapping: writingMappingVersion, grammar: writingGrammarVersion, spellingVocabulary: spellingVocabularyVersion, vale: '3.20.0',
     writeGood: 'c9ceca7f574248a201d5524b001099c5626c7519', proselint: '8e24adbaa5dc6593b331f8bfab23c9af044af406',
     passive: '5.0.0', simplify: '8.0.0', repetition: '5.0.0', spelling: 'nspell-2.1.5', article: '5.0.0',
@@ -347,7 +347,6 @@ export function resolveWritingFindings({ source, projection = { units: [], regio
         if (intents.get(`${finding.kind}:${finding.from}:${finding.to}`).size > 1) {
             finding.fixes = []; finding.message = 'These recommendations conflict; review the wording before changing it.';
         }
-        finding.fixes.sort((a, b) => compare(a.replacement, b.replacement));
     }
     const sentenceRanges = (projection.sentences || []).map(item => mapWritingRange(projection, item.start, item.end)).filter(Boolean);
     focusPassiveFindings(findings, source, projection.regions || [], sentenceRanges);

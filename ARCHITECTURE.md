@@ -1694,7 +1694,7 @@ to meaningful adjacent words without crossing protected content or line breaks.
 The same pure policy restricts equality advice to reviewed generic expressions
 and handles reviewed/uncertain article pronunciations; exact source mapping is
 separate from editorial suitability.
-Mapping version 27 includes curated grammar policy 9, the local formulaic frames, package pins, reviewed terms/acronym
+Mapping version 28 includes curated grammar policy 10, the local formulaic frames, package pins, reviewed terms/acronym
 exceptions, editorial policy version 10, spelling vocabulary version 6, and formula options in
 snapshot
 identity. The resolver keeps formula and length advice distinct, merging only equivalent
@@ -1868,7 +1868,10 @@ agreement at the same start.
 Its possessive-gerund guard distinguishes bounded infinitive/auxiliary
 chains from the later finite predicate without performing I/O. `grammar_adapter.go` composes them
 with the existing Vale engine
-and translates rune spans into the bridge contract. The pure
+and translates rune spans into the bridge contract. `parts.go` plans the scan as a pure split of
+the projected prose after blank lines into parts of at most 64 KiB; the adapter reviews each part,
+adds its line offset, and keeps the previous scan's parts by content hash so an edit rescans only
+its own part. The pure
 `grammar_alerts.go` transformation suppresses generic doubled-determiner advice
 only where a reviewed contraction correction starts at the same position.
 The memory loader adds
