@@ -1647,8 +1647,13 @@ Undefined markers stay protected; spelling parses neutralized opening brackets
 to retain definition-body prose at original offsets. Spelling
 masks parsed emphasis delimiters before identifying paths; token boundaries
 preserve quotes, possessives and numeric compounds. `core/spellingVocabulary.js`
-contains recognition-only English terms. The dictionary adapter marks reviewed
-corrections explicitly; the pure bulk planner requires this flag for spelling.
+contains recognition-only English terms. `core/spellingVariantsModel.js` holds
+two pure English tables behind a supplied dictionary predicate: the other
+variety's spelling of a word, and nouns that take no added “s”. The dictionary
+adapter marks reviewed and regional corrections explicitly; the pure bulk
+planner requires this flag for spelling. The resolver, not the adapter, decides
+that a repeated unfamiliar word is reviewed once, so that rule sees the whole
+note and the saved decisions together.
 `core/writingContextModel.js` bounds phrase context to nearby prose in the same
 block, guarding technical noun senses, familiar vocabulary, meaningful modifiers,
 acronym-definition wording and Directness reader-assumption advice (instructions
@@ -1669,9 +1674,8 @@ moved kinds keep a `legacyKind` so earlier Ignore decisions still match.
 `core/writingLensesModel.js` groups check IDs under distinct UI group IDs and
 counts visible findings per group for the pane badges. Acronym
 definitions are cached per acronym within one resolution, never in global state.
-Spelling scans forward/reverse acronym definitions once per visible block,
-reusing the pure initial-matching policy while enforcing spelling's own source
-eligibility. Definition recognition never enters the shared suggestion cache.
+Spelling does not consult them: its dictionary policy accepts a word of two to
+five capitals as an acronym, so only the Clarity check depends on definitions.
 Technical masking includes lower-camel-case and PascalCase identifier shapes,
 including dotted members with at least one internal-capital segment. Ordinary
 slash/dot-separated prose remains eligible. A separate
@@ -1691,11 +1695,15 @@ quotation, equality, sentence-spacing, diacritics, and readability plugins and
 rejects context spanning hidden text. `core/writingPackagePolicy.js` holds the
 formula thresholds and paragraph eligibility, and expands spacing observations
 to meaningful adjacent words without crossing protected content or line breaks.
-The same pure policy restricts equality advice to reviewed generic expressions
-and handles reviewed/uncertain article pronunciations; exact source mapping is
-separate from editorial suitability.
-Mapping version 28 includes curated grammar policy 10, the local formulaic frames, package pins, reviewed terms/acronym
-exceptions, editorial policy version 10, spelling vocabulary version 6, and formula options in
+The same pure policy restricts equality advice to reviewed generic expressions,
+gendered occupations and the paired computing terms, names concise alternatives
+without authorizing an edit, reports possessive roles the package tokenizer
+misses, and handles reviewed/uncertain article pronunciations; exact source
+mapping is separate from editorial suitability. The resolver owns the reviewed
+plain-language replacement table and gathers the alternatives named by each
+package for manual editing.
+Mapping version 29 includes curated grammar policy 11, the local formulaic frames, package pins, reviewed terms/acronym
+exceptions, editorial policy version 11, spelling vocabulary version 7, and formula options in
 snapshot
 identity. The resolver keeps formula and length advice distinct, merging only equivalent
 concerns and retaining every contributing lens and native source. A pure comma-spacing

@@ -1,6 +1,6 @@
 // Reviewed grammar policy. Adding a native rule never implicitly enables its
 // diagnostics or replacement actions in the editor.
-export const writingGrammarVersion = 'harper-0.1.0-curated-1+figaro-10';
+export const writingGrammarVersion = 'harper-0.1.0-curated-1+figaro-11';
 const rule = (title, fixes = true, context = 'block') => Object.freeze({ title, fixes, context });
 export const writingGrammarRules = Object.freeze({
     'Harper.BetterOffWith': rule('Check “better off with”'),
@@ -188,6 +188,23 @@ export const writingGrammarRules = Object.freeze({
     'FigaroGrammar.TimePossessive': rule('Check possessive time expression'),
     // The informal idiom is common; explain the literal meaning, never rewrite it.
     'FigaroGrammar.CouldCareLess': rule('Review “could care less”', false),
+    'FigaroGrammar.WhoseWhos': rule('Check “whose/who’s”'),
+    'FigaroGrammar.BareParticiple': rule('Check verb form after subject'),
+    'FigaroGrammar.ReasonIsBecause': rule('Check “the reason is because”'),
+    'FigaroGrammar.PluralApostrophe': rule('Check apostrophe in plural'),
+    'FigaroGrammar.PastPassed': rule('Check “past/passed”'),
+    'FigaroGrammar.WhomWho': rule('Check “who/whom”'),
+    'FigaroGrammar.ModalVerbForm': rule('Check verb after modal verb'),
+    'FigaroGrammar.BeAgree': rule('Check “agree”'),
+    'FigaroGrammar.DependOn': rule('Check “depend on”'),
+    'FigaroGrammar.InterestingInterested': rule('Check “interested/interesting”'),
+    'FigaroGrammar.ExplainTo': rule('Check missing “to” before person'),
+    'FigaroGrammar.BorrowLend': rule('Check “borrow/lend”'),
+    'FigaroGrammar.ThankGod': rule('Check “thank God”'),
+    'FigaroGrammar.AWomen': rule('Check “woman/women”'),
+    'FigaroGrammar.BearWith': rule('Check “bear with”'),
+    'FigaroGrammar.MoreComparative': rule('Check comparative form'),
+    'FigaroGrammar.EveryPlural': rule('Check singular after “every/each”'),
 });
 
 export const writingGrammarKinds = Object.freeze(Object.fromEntries(Object.keys(writingGrammarRules)

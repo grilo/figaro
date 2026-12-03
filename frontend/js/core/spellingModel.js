@@ -4,7 +4,6 @@ import { wikiLinkRanges } from './noteLinks.js';
 import { writingTechnicalRanges } from './writingTechnicalModel.js';
 import { appendAll } from './appendAll.js';
 import { writingFootnoteRanges } from './writingFootnoteModel.js';
-import { writingAcronymDefinitions } from './writingTextlintModel.js';
 
 const markdown = parser.configure(GFM);
 // Where a top-level block starts does not depend on inline syntax, so finding
@@ -14,6 +13,7 @@ const markdownBlocks = markdown.configure({ remove: [
 ] });
 const excludedNodes = new Set(['CodeBlock', 'FencedCode', 'InlineCode', 'LinkReference', 'LinkLabel', 'URL', 'LinkTitle', 'HTMLBlock', 'HTMLTag']);
 const wordPattern = /[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*(?:['’](?![\p{L}\p{M}\p{N}]))?/gu;
+const handlePattern = /(?<![\p{L}\p{N}_.@])@\p{L}[\p{L}\p{N}_-]*(?:\.[\p{L}\p{N}_-]+)*/gu;
 const mask = value => value.replace(/[^\r\n]/g, ' ');
 const referenceKey = value => value.trim().replace(/\s+/gu, ' ').toLowerCase();
 
@@ -67,6 +67,10 @@ function proseProjection(text, frontmatter) {
     for (const range of delimiters) for (let at = range.from; at < range.to; at++) syntax[at] = ' ';
     appendAll(hidden, delimiters);
     appendAll(hidden, writingTechnicalRanges(syntax.join('')));
+    // A handle such as @marco names an account; it is not a misspelled word.
+    // It stays prose for the other lenses, which would otherwise lose the
+    // grammar context of its whole paragraph.
+    for (const match of text.matchAll(handlePattern)) hidden.push({ from: match.index, to: match.index + match[0].length });
     hidden.sort((a, b) => a.from - b.from);
     const pieces = []; let end = 0;
     for (const range of hidden) {
@@ -75,7 +79,15 @@ function proseProjection(text, frontmatter) {
         pieces.push(mask(text.slice(Math.max(end, range.from), range.to))); end = range.to;
     }
     pieces.push(text.slice(end));
-    return { prose: pieces.join(''), hidden, delimiters, labels, references };
+    return { prose: pieces.join(''), labels, references };
+}
+
+// A unit symbol directly after a number (240 ms, 16 px, 50 MB) is notation.
+const unitSymbols = new Set(('px pt em rem vh vw dpi ppi ms ns μs µs sec secs min mins hr hrs fps rpm bpm hz khz mhz ghz '
+    + 'kb mb gb tb pb kib mib gib tib kbps mbps gbps mm cm km nm μm µm mg kg ml cl dl kcal kj kwh mwh mph kph kmh '
+    + 'kw mw gw ma mah lb lbs oz ft yd sq').split(' '));
+function unitAfterNumber(prose, from, word) {
+    return unitSymbols.has(word.toLowerCase()) && /\p{N}[ \u00A0\u202F]?$/u.test(prose.slice(Math.max(0, from - 2), from));
 }
 
 /** Words of masked prose. Quote state restarts at every blank line. */
@@ -95,7 +107,7 @@ function proseWords(prose) {
         let word = match[0];
         if (/\p{N}/u.test(word) || prose[match.index + word.length] === '-') continue;
         if (/['’]$/u.test(word) && (closingQuotes.has(match.index + word.length - 1) || !/s['’]$/iu.test(word))) word = word.slice(0, -1);
-        if (word.replace(/[’'-]/g, '').length < 2) continue;
+        if (word.replace(/[’'-]/g, '').length < 2 || unitAfterNumber(prose, match.index, word)) continue;
         words.push({ from: match.index, to: match.index + word.length, word });
     }
     return words;
@@ -106,22 +118,11 @@ const overlaps = (a, b) => a.from < b.to && a.to > b.from;
 /** Source ranges remain UTF-16; parsing never runs in a typing handler. */
 export function spellingSource(source) {
     const text = String(source || ''), frontmatter = getFrontmatterRegion(text);
-    const { prose, hidden, delimiters, labels, references } = proseProjection(text, frontmatter);
+    const { prose, labels, references } = proseProjection(text, frontmatter);
     const readOnly = labels.filter(range => references.has(range.reference));
     const words = proseWords(prose);
     for (const range of words) if (readOnly.some(label => overlaps(label, range))) range.editable = false;
-    // Use this note's visible prose, never the cross-document dictionary cache.
-    // Definitions cannot bridge a paragraph or a masked Markdown/code range.
-    const defined = new Set();
-    if (words.some(item => /^[A-Z]{3,5}$/u.test(item.word))) {
-        for (const block of prose.matchAll(/[^\n]*(?:\n(?![ \t]*\n)[^\n]+)*/gu)) {
-            for (const match of writingAcronymDefinitions(block[0])) {
-                if (!hidden.some(range => range.from < block.index + match.to && range.to > block.index + match.from
-                    && !delimiters.includes(range))) defined.add(match.acronym);
-            }
-        }
-    }
-    return { words: defined.size ? words.filter(item => !defined.has(item.word)) : words, readOnly };
+    return { words, readOnly };
 }
 
 export function spellcheckWordRanges(source) { return spellingSource(source).words; }
@@ -179,18 +180,11 @@ export function spellingWordScope(source, position) {
         : { from, to, basis: 'local' };
 }
 
-/** A definition of `word` as an acronym, anywhere in the note, would remove it from the spelling targets. */
-function acronymMayBeDefined(text, word) {
-    if (!/^[A-Z]{3,5}$/u.test(word)) return false;
-    return text.includes(`(${word})`) || text.includes(`(${word}s)`) || new RegExp(`${word}s?[ \\t\\n*_~]+\\(`, 'u').test(text);
-}
-
 /**
  * The prose word at one position, as `spellcheckWordRanges` reports it, found
- * from the surrounding block instead of the whole note. Two rules depend on
- * text elsewhere: a reference label is read-only when its definition exists,
- * and a defined acronym is not a spelling target. Only a word they could
- * apply to is resolved against the whole note.
+ * from the surrounding block instead of the whole note. One rule depends on
+ * text elsewhere: a reference label is read-only when its definition exists.
+ * Only a word it could apply to is resolved against the whole note.
  */
 export function spellingWordAt(source, position) {
     const text = String(source || ''), point = Number(position);
@@ -200,7 +194,7 @@ export function spellingWordAt(source, position) {
     const local = point - scope.from;
     const found = proseWords(prose).find(range => local >= range.from && local <= range.to);
     if (!found) return null;
-    if (labels.some(label => overlaps(label, found)) || acronymMayBeDefined(text, found.word)) {
+    if (labels.some(label => overlaps(label, found))) {
         return spellingSource(text).words.find(range => point >= range.from && point <= range.to) || null;
     }
     return { from: found.from + scope.from, to: found.to + scope.from, word: found.word };

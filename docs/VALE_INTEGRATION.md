@@ -2,9 +2,10 @@
 
 The original integration below was validated on 2026-09-08 against the pending
 changes after Figaro v1.38.0. The later [grammar expansion](WRITING_HARPER.md)
-adds 15 reviewed Harper-port rules, a dictionary, sequence support, and 167 pure
+adds 15 reviewed Harper-port rules, a dictionary, sequence support, and 184 pure
 Go checks to this same engine; its current inventory is 42 YAML rules.
 Historical timings and validation counts below describe the original integration.
+Grammar policy 11 adds seventeen everyday-error checks and widens fourteen families.
 Grammar policy 10 narrows the pronoun–verb agreement correction and adds no check.
 Policy 9 added five independently authored common-error checks and broadened
 four existing families. Policy 8 followed noun heads across modifiers and added two

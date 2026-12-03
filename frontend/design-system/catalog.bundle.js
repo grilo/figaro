@@ -287,7 +287,7 @@
   }
 
   // frontend/js/core/writingGrammarModel.js
-  var writingGrammarVersion = "harper-0.1.0-curated-1+figaro-10";
+  var writingGrammarVersion = "harper-0.1.0-curated-1+figaro-11";
   var rule = (title, fixes = true, context = "block") => Object.freeze({ title, fixes, context });
   var writingGrammarRules = Object.freeze({
     "Harper.BetterOffWith": rule("Check \u201Cbetter off with\u201D"),
@@ -474,7 +474,24 @@
     "FigaroGrammar.LessFewer": rule("Check \u201Cfewer\u201D with countable nouns"),
     "FigaroGrammar.TimePossessive": rule("Check possessive time expression"),
     // The informal idiom is common; explain the literal meaning, never rewrite it.
-    "FigaroGrammar.CouldCareLess": rule("Review \u201Ccould care less\u201D", false)
+    "FigaroGrammar.CouldCareLess": rule("Review \u201Ccould care less\u201D", false),
+    "FigaroGrammar.WhoseWhos": rule("Check \u201Cwhose/who\u2019s\u201D"),
+    "FigaroGrammar.BareParticiple": rule("Check verb form after subject"),
+    "FigaroGrammar.ReasonIsBecause": rule("Check \u201Cthe reason is because\u201D"),
+    "FigaroGrammar.PluralApostrophe": rule("Check apostrophe in plural"),
+    "FigaroGrammar.PastPassed": rule("Check \u201Cpast/passed\u201D"),
+    "FigaroGrammar.WhomWho": rule("Check \u201Cwho/whom\u201D"),
+    "FigaroGrammar.ModalVerbForm": rule("Check verb after modal verb"),
+    "FigaroGrammar.BeAgree": rule("Check \u201Cagree\u201D"),
+    "FigaroGrammar.DependOn": rule("Check \u201Cdepend on\u201D"),
+    "FigaroGrammar.InterestingInterested": rule("Check \u201Cinterested/interesting\u201D"),
+    "FigaroGrammar.ExplainTo": rule("Check missing \u201Cto\u201D before person"),
+    "FigaroGrammar.BorrowLend": rule("Check \u201Cborrow/lend\u201D"),
+    "FigaroGrammar.ThankGod": rule("Check \u201Cthank God\u201D"),
+    "FigaroGrammar.AWomen": rule("Check \u201Cwoman/women\u201D"),
+    "FigaroGrammar.BearWith": rule("Check \u201Cbear with\u201D"),
+    "FigaroGrammar.MoreComparative": rule("Check comparative form"),
+    "FigaroGrammar.EveryPlural": rule("Check singular after \u201Cevery/each\u201D")
   });
   var writingGrammarKinds = Object.freeze(Object.fromEntries(Object.keys(writingGrammarRules).map((name2) => [name2, `grammar.${name2.toLowerCase()}`])));
 
@@ -4678,6 +4695,23 @@
   // frontend/js/core/writingTechnicalModel.js
   var fileExtensions = new Set("md markdown mdx txt rst org pdf doc docx odt rtf csv tsv xls xlsx ods ppt pptx odp js mjs cjs jsx ts tsx json jsonl yaml yml toml xml html htm css scss sass less svg py go rs c h cpp hpp java kt swift rb php sh bash zsh fish sql vue svelte png jpg jpeg gif webp avif ico bmp tif tiff mp3 mp4 wav ogg webm mov zip gz tar bz2 xz 7z rar exe dll so dylib wasm lock log ini cfg conf env".split(" "));
 
+  // frontend/js/core/spellingModel.js
+  var markdown = parser.configure(GFM);
+  var markdownBlocks = markdown.configure({ remove: [
+    "Escape",
+    "Entity",
+    "InlineCode",
+    "HTMLTag",
+    "Emphasis",
+    "HardBreak",
+    "Link",
+    "Image",
+    "LinkEnd",
+    "Strikethrough",
+    "Autolink"
+  ] });
+  var unitSymbols = new Set("px pt em rem vh vw dpi ppi ms ns \u03BCs \xB5s sec secs min mins hr hrs fps rpm bpm hz khz mhz ghz kb mb gb tb pb kib mib gib tib kbps mbps gbps mm cm km nm \u03BCm \xB5m mg kg ml cl dl kcal kj kwh mwh mph kph kmh kw mw gw ma mah lb lbs oz ft yd sq".split(" "));
+
   // frontend/js/core/writingTextlintModel.js
   var writingTerminology = Object.freeze([
     "JavaScript",
@@ -4791,22 +4825,6 @@
   ]);
   var terminologyPattern = new RegExp(`\\b(?:${writingTerminology.join("|")})\\b`, "i");
 
-  // frontend/js/core/spellingModel.js
-  var markdown = parser.configure(GFM);
-  var markdownBlocks = markdown.configure({ remove: [
-    "Escape",
-    "Entity",
-    "InlineCode",
-    "HTMLTag",
-    "Emphasis",
-    "HardBreak",
-    "Link",
-    "Image",
-    "LinkEnd",
-    "Strikethrough",
-    "Autolink"
-  ] });
-
   // frontend/js/core/writingContextModel.js
   var wordsPattern = "(?:[ \\t]+[\\p{L}][\\p{L}\u2019'-]*)";
   var forwardDefinition = new RegExp(`^(${wordsPattern}{0,4})[ \\t]+\\(([A-Z]{3,5})s?\\)`, "u");
@@ -4814,7 +4832,7 @@
 
   // frontend/js/core/writingPackagePolicy.js
   var readabilityOptions = Object.freeze({ age: 16, minWords: 25, threshold: 5 / 7 });
-  var writingEditorialPolicyVersion = "10";
+  var writingEditorialPolicyVersion = "11";
   var inclusiveAdvisoryRules = Object.freeze([
     "cameraman-camerawoman",
     "cameramen-camerawomen",
@@ -4858,8 +4876,88 @@
     "handicapped-parking",
     "wheelchair-bound",
     "suffers-from-disabilities",
-    "suffers-from-md"
+    "suffers-from-md",
+    "freshman",
+    "freshmen-freshwomen",
+    "sanity-check",
+    "handicapped"
   ]);
+  var inclusiveRoleAlternatives = new Map(Object.entries({
+    fireman: ["firefighter"],
+    firewoman: ["firefighter"],
+    firemen: ["firefighters"],
+    policeman: ["police officer"],
+    policewoman: ["police officer"],
+    policemen: ["police officers"],
+    policewomen: ["police officers"],
+    salesman: ["salesperson"],
+    saleswoman: ["salesperson"],
+    salesmen: ["salespeople"],
+    saleswomen: ["salespeople"],
+    postman: ["postal worker", "mail carrier"],
+    mailman: ["mail carrier", "postal worker"],
+    postmen: ["postal workers"],
+    mailmen: ["mail carriers"],
+    spokesman: ["spokesperson"],
+    spokeswoman: ["spokesperson"],
+    spokesmen: ["spokespeople"],
+    businessman: ["businessperson"],
+    businesswoman: ["businessperson"],
+    businessmen: ["businesspeople"],
+    congressman: ["member of Congress", "legislator"],
+    congresswoman: ["member of Congress", "legislator"],
+    councilman: ["council member"],
+    councilwoman: ["council member"],
+    fisherman: ["fisher", "angler"],
+    fishermen: ["fishers", "anglers"],
+    foreman: ["supervisor"],
+    foremen: ["supervisors"],
+    repairman: ["technician", "repairer"],
+    repairmen: ["technicians"],
+    cameraman: ["camera operator"],
+    cameramen: ["camera operators"],
+    workman: ["worker"],
+    workmen: ["workers"],
+    craftsman: ["artisan", "craftsperson"],
+    craftsmen: ["artisans"],
+    handyman: ["repairer", "maintenance worker"],
+    weatherman: ["weather forecaster", "meteorologist"],
+    anchorman: ["anchor"],
+    middleman: ["intermediary", "go-between"],
+    layman: ["layperson"],
+    laymen: ["laypeople"],
+    doorman: ["door attendant", "concierge"],
+    waitress: ["server"],
+    waitresses: ["servers"],
+    stewardess: ["flight attendant"],
+    stewardesses: ["flight attendants"],
+    authoress: ["author"],
+    poetess: ["poet"],
+    freshman: ["first-year student"],
+    freshmen: ["first-year students"],
+    handicapped: ["disabled", "accessible"],
+    "sanity check": ["check", "validation"],
+    "man-hours": ["staff hours", "hours of work"],
+    "man hours": ["staff hours", "hours of work"],
+    manhours: ["staff hours", "hours of work"],
+    "man-hour": ["staff hour"],
+    "man hour": ["staff hour"],
+    manhour: ["staff hour"],
+    manned: ["staffed", "crewed"],
+    unmanned: ["uncrewed", "unstaffed"],
+    manmade: ["artificial", "manufactured"],
+    blacklisted: ["blocklisted"],
+    blacklisting: ["blocklisting"],
+    whitelisted: ["allowlisted"],
+    whitelisting: ["allowlisting"],
+    "wheelchair-bound": ["uses a wheelchair"],
+    "wheelchair bound": ["uses a wheelchair"],
+    "confined to a wheelchair": ["uses a wheelchair"],
+    master: ["primary", "main"],
+    masters: ["primaries"],
+    slave: ["replica", "secondary"],
+    slaves: ["replicas", "secondaries"]
+  }));
 
   // frontend/js/core/writingAdditionalRules.js
   var additionalWritingRulesVersion = "3";
@@ -4981,11 +5079,11 @@
   }
 
   // frontend/js/core/spellingVocabulary.js
-  var spellingVocabularyVersion = "6";
+  var spellingVocabularyVersion = "7";
   var terminologyWords = new Set(writingTerminology);
 
   // frontend/js/core/writingAnalysisModel.js
-  var writingMappingVersion = "28";
+  var writingMappingVersion = "29";
   var writingEngineConfiguration = Object.freeze({
     mapping: writingMappingVersion,
     grammar: writingGrammarVersion,
@@ -5090,6 +5188,7 @@
     "retext-redundant-acronyms": "style.redundant-acronym",
     "retext-quotes": "style.quotation",
     "retext-equality": "language.inclusive",
+    "figaro-inclusive-role": "language.inclusive",
     "proselint.Cliches": "style.stock-phrase",
     "proselint.CorporateSpeak": "style.stock-phrase",
     "proselint.Hedging": "style.hedging",
@@ -5106,6 +5205,35 @@
     "Microsoft.Wordiness": "style.wordiness",
     "Microsoft.Acronyms": "clarity.undefined-acronym"
   };
+  var reviewed = new Map(Object.entries({
+    "in order to": ["to"],
+    "due to the fact that": ["because", "since"],
+    "at this point in time": ["now", "at this point"],
+    "utilize": ["use"],
+    "utilizes": ["uses"],
+    "utilized": ["used"],
+    "utilizing": ["using"],
+    "utilise": ["use"],
+    "utilises": ["uses"],
+    "utilised": ["used"],
+    "utilising": ["using"],
+    "prior to": ["before"],
+    "in the event that": ["if"],
+    "in the near future": ["soon"],
+    "at the present time": ["now"],
+    "in spite of the fact that": ["although"],
+    "despite the fact that": ["although"],
+    "in close proximity to": ["near"],
+    "on a daily basis": ["daily"],
+    "on a regular basis": ["regularly"],
+    "with the exception of": ["except for"],
+    "whilst": ["while"],
+    "numerous": ["many"],
+    "commence": ["start", "begin"],
+    "commences": ["starts", "begins"],
+    "commenced": ["started"],
+    "commencing": ["starting"]
+  }));
   var selectedWritingLenses = (preferences) => {
     const p = normalizeWritingLenses(preferences);
     return p.lenses;
@@ -5254,6 +5382,11 @@
       "language.inclusive": { before: "She is wheelchair-bound.", after: "She uses a wheelchair." },
       "style.reader-assumption": { before: "Simply run the installer.", after: "Run the installer." }
     };
+    if (finding.alternatives?.length && !finding.fixes?.length) return finding.alternatives.map((alternative) => ({
+      label: "Possible wording",
+      before: finding.actual,
+      after: /^\p{Lu}/u.test(finding.actual) ? alternative[0].toUpperCase() + alternative.slice(1) : alternative
+    }));
     if (examples[finding.kind] && !finding.fixes?.length) return [{ label: "Example", ...examples[finding.kind] }];
     return (finding.fixes || []).map((fix) => ({ label: "Suggested wording", before: fix.expected, after: fix.replacement }));
   }

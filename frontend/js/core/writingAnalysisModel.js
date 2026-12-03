@@ -1,5 +1,5 @@
 import { writingGrammarRules, writingGrammarKinds, writingGrammarVersion, createWritingGrammarContext, writingGrammarReplacements } from './writingGrammarModel.js';
-import { spellingSource } from './spellingModel.js';
+import { spellingSource, spellingPossessive } from './spellingModel.js';
 import { applyWritingDecisions } from './writingDecisionsModel.js';
 import { normalizeWritingLenses } from './writingLensesModel.js';
 import { additionalWritingRulesVersion, longSentenceWordLimit, writingSentenceWordCount } from './writingAdditionalRules.js';
@@ -8,9 +8,9 @@ import { writingTerminology, writingTextlintVersions, writingAcronymDefined, fam
 import { writingSloplessVersion, writingSloplessRules, writingSloplessKinds, writingSloplessConcepts } from './writingSloplessModel.js';
 import { writingFormulaicFramesVersion, writingFormulaicFrameRules } from './writingFormulaicFrames.js';
 import { spellingVocabularyVersion } from './spellingVocabulary.js';
-import { writingAdvisoryContext, writingModifierConcern, writingPassiveNamesActor, writingSingleExclamationRun } from './writingContextModel.js';
+import { writingAdvisoryContext, writingModifierConcern, writingPassiveNamesActor, writingSingleExclamationRun, writingStandaloneFiller } from './writingContextModel.js';
 
-export const writingMappingVersion = '28';
+export const writingMappingVersion = '29';
 export const writingEngineConfiguration = Object.freeze({ mapping: writingMappingVersion, grammar: writingGrammarVersion, spellingVocabulary: spellingVocabularyVersion, vale: '3.20.0',
     writeGood: 'c9ceca7f574248a201d5524b001099c5626c7519', proselint: '8e24adbaa5dc6593b331f8bfab23c9af044af406',
     passive: '5.0.0', simplify: '8.0.0', repetition: '5.0.0', spelling: 'nspell-2.1.5', article: '5.0.0',
@@ -78,7 +78,7 @@ const rules = {
     'figaro-punctuation-spacing': 'grammar.punctuation-spacing', 'figaro-repeated-comma': 'grammar.repeated-comma',
     'figaro-long-sentence': 'readability.long-sentence',
     'retext-contractions': 'grammar.contraction', 'retext-redundant-acronyms': 'style.redundant-acronym',
-    'retext-quotes': 'style.quotation', 'retext-equality': 'language.inclusive',
+    'retext-quotes': 'style.quotation', 'retext-equality': 'language.inclusive', 'figaro-inclusive-role': 'language.inclusive',
     'proselint.Cliches': 'style.stock-phrase', 'proselint.CorporateSpeak': 'style.stock-phrase',
     'proselint.Hedging': 'style.hedging', 'proselint.Hyperbole': 'style.hyperbole',
     'retext-sentence-spacing': 'style.sentence-spacing', 'retext-diacritics': 'style.diacritics',
@@ -89,7 +89,20 @@ const rules = {
     'Microsoft.Acronyms': 'clarity.undefined-acronym',
 };
 const advisoryOnly = new Set(['style.reader-assumption', 'style.vague-quantity', 'syntax.passive', 'readability.long-sentence', 'readability.complex-sentence', 'style.stock-phrase', 'style.hedging', 'style.hyperbole', 'grammar.unmatched-pair', 'clarity.undefined-acronym']);
-const reviewed = new Set(['in order to', 'due to the fact that', 'at this point in time', 'utilize', 'utilizes', 'utilized', 'utilizing']);
+// Plain-language replacements that are safe in any sentence offer Apply. Every
+// other match only names the alternatives its packages hold, for manual editing.
+const reviewed = new Map(Object.entries({
+    'in order to': ['to'], 'due to the fact that': ['because', 'since'], 'at this point in time': ['now', 'at this point'],
+    'utilize': ['use'], 'utilizes': ['uses'], 'utilized': ['used'], 'utilizing': ['using'],
+    'utilise': ['use'], 'utilises': ['uses'], 'utilised': ['used'], 'utilising': ['using'],
+    'prior to': ['before'], 'in the event that': ['if'], 'in the near future': ['soon'], 'at the present time': ['now'],
+    'in spite of the fact that': ['although'], 'despite the fact that': ['although'], 'in close proximity to': ['near'],
+    'on a daily basis': ['daily'], 'on a regular basis': ['regularly'], 'with the exception of': ['except for'],
+    'whilst': ['while'], 'numerous': ['many'], 'commence': ['start', 'begin'], 'commences': ['starts', 'begins'],
+    'commenced': ['started'], 'commencing': ['starting'],
+}));
+const plainAlternativeLimit = 3;
+const quoted = values => values.map(value => `“${value}”`).join(', ').replace(/, ([^,]*)$/u, ' or $1');
 // Plain-language matches without a reviewed replacement are shown only when the
 // wording is genuinely wordy: a multi-word phrase, or a formal single word.
 // Everyday words such as “previous”, “require” or “delete” are already plain.
@@ -165,7 +178,11 @@ export function valeWritingObservations(output, projection) {
                 ...(grammar ? { intent: alert.Check } : {}),
                 package: grammar ? (alert.Check.startsWith('Harper.') ? 'Harper' : 'FigaroGrammar') : alert.Check?.startsWith('Microsoft.') ? 'Microsoft' : alert.Check?.startsWith('proselint.') ? 'proselint' : 'write-good',
                 packageVersion: grammar ? writingGrammarVersion : alert.Check?.startsWith('Microsoft.') ? writingEngineConfiguration.microsoft : alert.Check?.startsWith('proselint.') ? writingEngineConfiguration.proselint : writingEngineConfiguration.writeGood, evidenceFamily: 'unknown',
-                actual, message: alert.Message, severity: alert.Severity, replacements: grammar ? writingGrammarReplacements(alert) : [], native: alert };
+                actual, message: alert.Message, severity: alert.Severity, replacements: grammar ? writingGrammarReplacements(alert) : [],
+                // A substitution rule names its replacement; it is advice until reviewed.
+                ...(alert.Check === 'Microsoft.Wordiness' && alert.Action?.Name === 'replace' && Array.isArray(alert.Action.Params)
+                    ? { alternatives: alert.Action.Params.filter(value => typeof value === 'string' && value) } : {}),
+                native: alert };
         });
     });
 }
@@ -213,7 +230,9 @@ function normalizeObservation(raw, source, projection, spelling) {
     const vagueQuantity = kind === 'style.modifier' && writingModifierConcern(actual) === 'precision';
     if (vagueQuantity) kind = 'style.vague-quantity';
     if (kind === 'clarity.undefined-acronym' && !spelling.acronyms.has(actual)) spelling.acronyms.set(actual, writingAcronymDefined(actual, projection));
-    const phraseNeedsReview = ['style.wordiness', 'lexicon.complex-word'].includes(kind) && !reviewed.has(clean(actual));
+    const plainWording = ['style.wordiness', 'lexicon.complex-word'].includes(kind);
+    const phraseNeedsReview = plainWording && !reviewed.has(clean(actual));
+    const replacements = plainWording ? reviewed.get(clean(actual)) || [] : raw.replacements || [];
     const suppressed = kind === 'clarity.undefined-acronym' && (familiarWritingAcronyms.includes(actual) || projection.ordinaryCapitals?.includes(actual)) ? 'Familiar acronym or ordinary word'
         : kind === 'clarity.undefined-acronym' && spelling.acronyms.get(actual) ? 'Acronym defined in prose'
             : kind === 'formulaic.exclamation-density' && writingSingleExclamationRun(raw, projection) ? 'Covered by emphatic punctuation advice'
@@ -222,7 +241,7 @@ function normalizeObservation(raw, source, projection, spelling) {
     const fixes = referenceLabel || raw.package === 'slopless' || phraseNeedsReview ? [] : kind === 'style.quotation' ? quotationFix(raw, range, source, projection)
         : !suppressed && range.editable && !advisoryOnly.has(kind) && !kind.startsWith('formulaic.')
             && (!writingGrammarRules[raw.rule] || !/[\r\n]/u.test(source.slice(range.from, range.to)))
-            ? [...new Set(raw.replacements || [])].filter(value => typeof value === 'string' && value.length > 0)
+            ? [...new Set(replacements)].filter(value => typeof value === 'string' && value.length > 0)
                 .map(value => ({ from: range.from, to: range.to, expected: source.slice(range.from, range.to), replacement: ['style.capitalization', 'style.sentence-spacing', 'style.terminology'].includes(kind) ? value : matchCase(value, actual) }))
             : [];
     const presentation = { ...concepts[kind], lens: raw.package === 'slopless' ? 'formulaic' : indirectPlain ? 'plain' : concepts[kind].lens };
@@ -231,8 +250,16 @@ function normalizeObservation(raw, source, projection, spelling) {
     if (writingGrammarRules[raw.rule]) { presentation.title = writingGrammarRules[raw.rule].title; presentation.message = raw.message || presentation.message; }
     if (raw.engine === 'figaro' && typeof raw.message === 'string') presentation.message = raw.message;
     if (kind === 'language.inclusive' && typeof raw.note === 'string' && raw.note.trim()) presentation.message = `${presentation.message} ${raw.note.trim()}`;
+    if (raw.variety) {
+        const [other, active] = raw.variety === 'en-US' ? ['British', 'American'] : ['American', 'British'];
+        presentation.message = `This is the ${other} spelling. This note is checked as ${active} English.`;
+    }
     if (referenceLabel) presentation.message += ' This label also identifies its Markdown reference; edit the label and reference together.';
-    return { ...range, raw, kind, actual, sourceText: source.slice(range.from, range.to), suppressed, severity: 'advisory', intent: raw.intent || 'review', fixes,
+    // Named alternatives are advice for manual editing, never an offered edit.
+    const alternatives = suppressed || fixes.length ? [] : (phraseNeedsReview ? [...(raw.replacements || []), ...(raw.alternatives || [])]
+        : kind === 'language.inclusive' ? raw.alternatives || [] : []).filter(value => typeof value === 'string' && value.length > 0);
+    return { ...range, raw, kind, actual, sourceText: source.slice(range.from, range.to), suppressed, severity: 'advisory', intent: raw.intent || 'review', fixes, alternatives,
+        ...(phraseNeedsReview && !alternatives.length && /\bremove it$/u.test(raw.message || '') ? { removable: true } : {}),
         ...(kind === 'syntax.indirect-opening' && /^there (?:is|are)$/iu.test(actual) ? { legacyKind: 'style.wordiness' } : {}),
         ...(readerAssumption ? { legacyKind: 'language.inclusive' } : {}),
         // Saved Ignore decisions made while these were “vague modifier” advice still apply.
@@ -294,6 +321,60 @@ function focusPassiveFindings(findings, source, regions, sentences) {
     }
 }
 
+// Vague and filler modifiers are worth a look where they pile up. One in a
+// sentence is ordinary writing, except the few intensifiers that rarely add
+// anything (“very”, “really”, “honestly”).
+const modifierSentenceCluster = 2, modifierParagraphCluster = 3;
+function focusModifierFindings(findings, regions, sentences) {
+    const modifiers = findings.filter(finding => ['style.modifier', 'style.vague-quantity'].includes(finding.kind) && !finding.suppressed);
+    const count = (ranges, finding) => {
+        const range = ranges.find(item => item.from <= finding.from && item.to >= finding.to);
+        return range ? modifiers.filter(other => other.from >= range.from && other.to <= range.to).length : 1;
+    };
+    const lone = modifiers.filter(finding => !writingStandaloneFiller(finding.actual)
+        && count(sentences, finding) < modifierSentenceCluster && count(regions, finding) < modifierParagraphCluster);
+    for (const finding of lone) finding.suppressed = 'Single modifier; reviewed where several cluster';
+}
+
+// An unfamiliar word the note keeps using is almost always a name or a term.
+// It is reviewed once, at its first occurrence, with Add to dictionary. Words
+// with one reviewed or regional correction stay marked everywhere.
+const repeatedNameThreshold = 2, repeatedWordThreshold = 3;
+function focusRepeatedSpelling(findings, language) {
+    const words = new Map();
+    for (const finding of findings) {
+        if (finding.kind !== 'grammar.spelling' || finding.suppressed || finding.bulkSafe) continue;
+        const stem = spellingPossessive(finding.actual, [language])?.stem || finding.actual;
+        const key = stem.toLowerCase().replace(/’/gu, '\'');
+        if (!words.has(key)) words.set(key, []);
+        words.get(key).push(finding);
+    }
+    for (const occurrences of words.values()) {
+        const name = occurrences.every(finding => /^\p{Lu}/u.test(finding.actual));
+        if (occurrences.length < (name ? repeatedNameThreshold : repeatedWordThreshold)) continue;
+        occurrences.sort((a, b) => a.from - b.from);
+        const [first, ...rest] = occurrences;
+        first.title = 'Unfamiliar word';
+        first.message = `“${first.actual}” appears ${occurrences.length} times in this note${name ? ', so it is probably a name' : ''}. `
+            + `${name ? 'Add it to your dictionary to stop checking it' : 'Add it to your dictionary if it is a term you use, or correct it'}. Only this first occurrence is marked.`;
+        first.repeated = occurrences.length;
+        for (const finding of rest) finding.suppressed = 'Repeated unfamiliar word; reviewed at its first occurrence';
+    }
+}
+
+// A phrase and a shorter phrase inside it are one piece of wording: “at this
+// point in time” covers “point in time”. The wider advice is kept. Findings on
+// exactly the same text are separate reasons, merged where they are shown.
+const coveringPhraseKinds = new Set(['style.wordiness', 'lexicon.complex-word', 'style.stock-phrase', 'style.hedging', 'style.archaism']);
+const coveredPhraseKinds = new Set(['style.wordiness', 'lexicon.complex-word', 'style.stock-phrase', 'style.hedging', 'style.modifier', 'style.vague-quantity']);
+function focusNestedPhrases(visible) {
+    const covering = visible.filter(finding => coveringPhraseKinds.has(finding.kind));
+    for (const finding of visible) {
+        if (coveredPhraseKinds.has(finding.kind) && covering.some(other => other.from <= finding.from && other.to >= finding.to
+            && other.to - other.from > finding.to - finding.from)) finding.suppressed = 'Covered by advice on the surrounding phrase';
+    }
+}
+
 export function resolveWritingFindings({ source, projection = { units: [], regions: [], sentences: [] }, observations = [], preferences, decisions = [], language = preferences?.language }) {
     const p = normalizeWritingLenses(preferences);
     const selected = selectedWritingLenses(p);
@@ -344,14 +425,32 @@ export function resolveWritingFindings({ source, projection = { units: [], regio
         for (const fix of selected.includes(entry.lens) ? entry.fixes : []) if (!found.fixes.some(other => JSON.stringify(other) === JSON.stringify(fix))) found.fixes.push(fix);
     }
     for (const finding of findings) {
+        const named = [];
+        for (const value of finding.fixes.length ? [] : finding.members.flatMap(member => member.alternatives)) {
+            if (clean(value) !== clean(finding.actual) && !named.some(other => clean(other) === clean(value))) named.push(value);
+        }
+        finding.alternatives = named.slice(0, plainAlternativeLimit);
+        if (finding.kind === 'language.inclusive') {
+            if (finding.alternatives.length) finding.message = finding.message.replace('Review whether an alternative fits your intended meaning.', `Consider ${quoted(finding.alternatives)} if it fits your meaning.`);
+        } else if (finding.alternatives.length) {
+            finding.message = `Consider ${quoted(finding.alternatives)} if it preserves your meaning. The surrounding words may need to change, so no automatic replacement is offered.`;
+        } else if (!finding.fixes.length && finding.members.some(member => member.removable)) {
+            finding.message = 'Consider removing this phrase if the sentence works without it.';
+        }
+    }
+    for (const finding of findings) {
         if (intents.get(`${finding.kind}:${finding.from}:${finding.to}`).size > 1) {
             finding.fixes = []; finding.message = 'These recommendations conflict; review the wording before changing it.';
         }
     }
     const sentenceRanges = (projection.sentences || []).map(item => mapWritingRange(projection, item.start, item.end)).filter(Boolean);
     focusPassiveFindings(findings, source, projection.regions || [], sentenceRanges);
+    focusModifierFindings(findings, projection.regions || [], sentenceRanges);
+    focusRepeatedSpelling(findings, language);
     applyWritingDecisions(findings, decisions, source, language);
-    const visible = findings.filter(item => !item.suppressed && item.lenses.some(lens => selected.includes(lens)));
+    const shown = item => !item.suppressed && item.lenses.some(lens => selected.includes(lens));
+    focusNestedPhrases(findings.filter(shown));
+    const visible = findings.filter(shown);
     for (const item of visible) item.lens = item.lenses.find(lens => selected.includes(lens));
     const groups = new Map();
     for (const finding of visible) {

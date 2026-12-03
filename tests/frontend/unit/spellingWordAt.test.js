@@ -206,7 +206,7 @@ describe('the prose word at one position', () => {
         expect(Math.max(...parses.filter(parse => parse.kind === 'full').map(parse => parse.length))).toBeLessThan(section.length);
     });
 
-    test('only a reference label or a possibly defined acronym is resolved against the whole note', () => {
+    test('only a reference label is resolved against the whole note', () => {
         const filler = 'Ordinary prose about nothing in particular.\n\n'.repeat(400);
         const labelled = `See [teh] today.\n\n${filler}[teh]: https://example.com`;
         expect(spellingWordAt(labelled, 6)).toEqual({ from: 5, to: 8, word: 'teh', editable: false });
@@ -217,31 +217,30 @@ describe('the prose word at one position', () => {
         expect(spellingWordAt(unlabelled, 6)).toEqual({ from: 5, to: 8, word: 'teh' });
         expect(parses.some(parse => parse.length === unlabelled.length)).toBe(true);
 
+        // An acronym is an ordinary word range, defined later in the note or not;
+        // the dictionary policy decides that it is not a spelling mistake.
         parses.length = 0;
-        const defined = `The API teh.\n\n${filler}An Application Programming Interface (API) appears late.`;
-        expect(spellingWordAt(defined, 5)).toBeNull();
-        expect(spellingWordAt(defined, 9)).toEqual({ from: 8, to: 11, word: 'teh' });
-
-        parses.length = 0;
-        const undefinedAcronym = `The API teh.\n\n${filler}`;
-        expect(spellingWordAt(undefinedAcronym, 5)).toEqual({ from: 4, to: 7, word: 'API' });
-        expect(parses).toEqual([{ kind: 'full', length: 'The API teh.\n'.length }]);
+        const acronym = `The API teh.\n\n${filler}An Application Programming Interface (API) appears late.`;
+        expect(spellingWordAt(acronym, 5)).toEqual({ from: 4, to: 7, word: 'API' });
+        expect(spellingWordAt(acronym, 9)).toEqual({ from: 8, to: 11, word: 'teh' });
+        expect(parses).toEqual([{ kind: 'full', length: 'The API teh.\n'.length }, { kind: 'full', length: 'The API teh.\n'.length }]);
     });
 
     test('suggestions for a word in a large note come from its paragraph and one dictionary lookup', async () => {
         const paragraph = 'Ordinary prose about nothing in particular.\n\n';
         const note = `${paragraph.repeat(5000)}A mispelled word here.\n\n${paragraph.repeat(5000)}`;
         const from = note.indexOf('mispelled');
-        const checker = { correct: jest.fn(word => !/^mispelled$/i.test(word)), suggest: jest.fn(() => ['misspelled']) };
+        const checker = { correct: jest.fn(word => /^misspelled$/i.test(word)), suggest: jest.fn(() => ['misspelled']) };
         const getChecker = jest.fn(async () => checker);
 
         await expect(spellcheckSuggestionsAtPosition(note, from + 3, 'en-US', getChecker))
             .resolves.toEqual({ from, to: from + 9, word: 'mispelled', suggestions: ['misspelled'] });
         expect(parses).toEqual([{ kind: 'full', length: 'A mispelled word here.\n'.length }]);
         expect(getChecker).toHaveBeenCalledTimes(1);
-        // Only the word under the pointer and its candidate replacement reach the dictionary.
+        // Only the word under the pointer, its possible American spelling and
+        // its candidate replacement reach the dictionary.
         const consulted = new Set([...checker.correct.mock.calls, ...checker.suggest.mock.calls].map(([word]) => word.toLowerCase()));
-        expect([...consulted].sort()).toEqual(['mispelled', 'misspelled']);
+        expect([...consulted].sort()).toEqual(['mispeled', 'mispelled', 'misspelled']);
     });
 });
 

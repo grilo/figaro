@@ -7,7 +7,7 @@
 
 import nspell from 'nspell';
 import { spellcheckWordRanges, spellingSentenceStart, spellingWordAt } from './core/spellingModel.js';
-import { matchSuggestionCase, isCorrectlySpelledProseWord, highConfidenceSuggestions, reviewedSpellingCorrection } from './core/spellingSuggestionsModel.js';
+import { matchSuggestionCase, isCorrectlySpelledProseWord, highConfidenceSuggestions, reviewedSpellingCorrection, regionalSpellingSuggestion } from './core/spellingSuggestionsModel.js';
 import { canonicalSpellcheckLanguage, spellcheckLanguages } from './spellcheckPreference.js';
 import { filterAcceptedSpelling, acceptedSpelling } from './core/spellingDictionaryModel.js';
 
@@ -211,9 +211,13 @@ export async function writingSpellingObservations(source, defaultLanguage, getCh
         if (candidates === null) continue;
         const replacements = range.editable === false ? [] : candidates;
         const reviewed = reviewedSpellingCorrection(range.word, config.languages);
-        const bulkSafe = replacements.length === 1 && reviewed !== null && replacements[0] === matchSuggestionCase(reviewed, range.word);
+        const regional = replacements.length === 1 && reviewed === null ? regionalSpellingSuggestion(range.word, checkers, config.languages) : null;
+        const variant = regional !== null && replacements[0] === matchSuggestionCase(regional, range.word);
+        // One reviewed or regional answer is the same answer at every occurrence.
+        const bulkSafe = variant || replacements.length === 1 && reviewed !== null && replacements[0] === matchSuggestionCase(reviewed, range.word);
         observations.push({ engine: 'spelling', version: 'nspell-2.1.5', rule: 'figaro-spelling', from: range.from, to: range.to,
-            actual: range.word, severity: 'info', replacements, bulkSafe, ...(pending ? { suggestionsPending: true } : {}),
+            actual: range.word, severity: 'info', replacements, bulkSafe, ...(variant ? { variety: config.languages[0] } : {}),
+            ...(pending ? { suggestionsPending: true } : {}),
             native: { ...range, languages: config.languages, replacements } });
     }
     return observations;

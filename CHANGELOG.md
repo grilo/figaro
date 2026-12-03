@@ -8,6 +8,54 @@ remain as originally published.
 
 ## [Unreleased]
 
+### Added
+
+- Proofreading catches many more everyday grammar errors, each with a
+  correction: “he don't”, “we was”, “I seen”, “people is”, “each of the
+  students have”, “me and him went”, “who's book” and “whose going”, “the
+  report's are”, “loose your keys”, “a strange affect on”, “he past the exam”
+  and “walked passed”, “should has”, “more easy”, “every students”, “better
+  then nothing”, “this is to much”, “I use to work there”, “I am agree”,
+  “depends of”, “interesting in”, “explained me”, “borrow me” and “bare with
+  me”. Correct look-alikes such as “walked past the shop” and “who's next” are
+  left alone.
+- Spelling recognises the other English variety. In a note checked as American
+  English, “grey”, “centre” and “organised” each get one suggestion (“gray”,
+  “center”, “organized”), and the reverse in British English, with a note
+  saying which spelling it is and **Apply to all occurrences**.
+- Spelling now flags an “s” added to a plural or uncountable noun, such as
+  “childrens” and “informations”, and suggests the noun or its possessive.
+- Clarity offers Apply for more wordy phrases whose replacement is always safe,
+  such as “prior to” → “before” and “in the near future” → “soon”. For other
+  phrases it now names the alternatives it knows (“Consider ‘many’ or
+  ‘some’”) instead of saying only that no replacement is offered.
+- Inclusive language reviews every gendered occupation alike, so “fisherman”,
+  “businessman”, “waitress” and “the policeman's” are covered as “fireman”
+  was, along with “sanity check”, “handicapped”, “freshman” and the computing
+  pair “master” and “slave”. Each suggestion names an alternative such as
+  “firefighter” or “police officer”.
+
+### Changed
+
+- Spelling no longer marks what a dictionary cannot know: acronyms in capitals
+  (DOM, SQS, APIs), unit symbols after a number (240 ms, 16 px), handles such
+  as @marco, and everyday words such as rollout, onboarding, standup and wifi.
+  Clarity still asks you to explain an acronym the note never defines.
+- An unfamiliar word that a note keeps using, usually a name or a term, is
+  marked once at its first occurrence instead of everywhere: a capitalised word
+  used twice, or any word used three times. Add it to the dictionary there, or
+  ignore that occurrence to silence it for the note.
+- Directness reviews modifiers such as “quickly”, “usually” and “several” only
+  where they cluster, two in one sentence or three in one paragraph. A single
+  one is left alone. Intensifiers such as “very”, “really” and “honestly” are
+  still reviewed wherever they appear, and “several” and “various” now ask how
+  many instead of being called filler.
+- Directness reviews “of course” only in a sentence addressed to the reader, so
+  a concession such as “it could of course be argued” is left alone.
+- Clarity shows one suggestion for a wordy phrase instead of separate ones for
+  the shorter phrases inside it, such as “point in time” within “at this point
+  in time”.
+
 ### Fixed
 
 - Writing lenses now review list items and paragraphs whose text wraps onto an
@@ -17,8 +65,10 @@ remain as originally published.
   alphabetically, so “dont” offers “don't” before “cont”. Apply all uses that
   first suggestion.
 - Grammar & punctuation no longer suggests adding “-s” to an adverb or
-  preposition after “he”, “she” or “it”: “It still works”, “He better go” and
-  “He past the exam” are left alone.
+  preposition after “he”, “she” or “it”: “It still works” and “He better go”
+  are left alone, and “He past the exam” is corrected to “passed”.
+- Grammar & punctuation no longer changes “are” to “is” after an elliptical
+  possessive such as “My brother's are older.”
 - Very long notes (about 50,000 words and more) no longer lose their grammar,
   passive-voice and plain-language results with “Some checks are unavailable”.
   Editing a long note also rechecks only the part that changed, and a long

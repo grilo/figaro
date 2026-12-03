@@ -87,11 +87,18 @@ test('writing dismissals follow only unchanged occurrences and language override
 test('writing conflict policy withholds mutually exclusive goals but retains same-goal alternatives and distinct evidence', () => {
     const source = 'utilize';
     const data = analyzeRetext(source), raw = data.observations[0];
-    const alternatives = resolveWritingFindings({ source, projection: data.projection, preferences,
+    // A reviewed plain-language phrase offers its reviewed replacement whatever each package proposes.
+    const reviewed = resolveWritingFindings({ source, projection: data.projection, preferences,
         observations: [raw, raw, { ...raw, replacements: ['employ'] }] });
+    expect(reviewed.count).toBe(1);
+    expect(reviewed.findings[0].sources).toHaveLength(2);
+    expect(reviewed.findings[0].fixes.map(item => item.replacement)).toEqual(['use']);
+    const article = analyzeRetext('A example.'), choice = article.observations.find(item => item.rule === 'retext-indefinite-article');
+    const alternatives = resolveWritingFindings({ source: 'A example.', projection: article.projection, preferences: { lenses: ['grammar'], language: 'en-US' },
+        observations: [choice, choice, { ...choice, replacements: ['One'] }] });
     expect(alternatives.count).toBe(1);
     expect(alternatives.findings[0].sources).toHaveLength(2);
-    expect(alternatives.findings[0].fixes.map(item => item.replacement)).toEqual(['employ', 'use']);
+    expect(alternatives.findings[0].fixes.map(item => item.replacement)).toEqual(['An', 'One']);
     const conflicting = resolveWritingFindings({ source, projection: data.projection, preferences,
         observations: [{ ...raw, intent: 'simplify' }, { ...raw, intent: 'retain technical term', replacements: ['retain'] }] });
     expect(conflicting.findings).toHaveLength(2);

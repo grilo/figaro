@@ -31,13 +31,16 @@ test.each(['en-US', 'en-GB'])('technical prose and defined acronyms agree across
     expect(observed[0].replacements).toEqual(['the']);
 });
 
-test('acronym spelling recognition follows current prose and never persists through the suggestion cache', async () => {
+test('acronyms are for Clarity to explain, never spelling findings, whether or not the note defines them', async () => {
     const getChecker = async () => dictionary('en-US'), suggestions = new Map();
-    for (const source of ['LAI matters.', 'LAI matters. `leaf area index (LAI)`', 'LAI matters. leaf area\n\nindex (LAI)']) {
-        expect((await writingSpellingObservations(source, 'en-US', getChecker, { suggestions })).some(item => item.actual === 'LAI')).toBe(true);
+    for (const source of ['LAI matters.', 'LAI matters. `leaf area index (LAI)`', 'Leaf **area** index (LAI) matters. LAIs grow.',
+        'The SQS queue feeds the DOM. The LLM\'s output is WIP.']) {
+        expect(await writingSpellingObservations(source, 'en-US', getChecker, { suggestions })).toEqual([]);
     }
-    expect(await writingSpellingObservations('Leaf **area** index (LAI) matters. LAI grows.', 'en-US', getChecker, { suggestions })).toEqual([]);
-    expect((await writingSpellingObservations('LAI matters.', 'en-US', getChecker, { suggestions })).some(item => item.actual === 'LAI')).toBe(true);
+    // A reviewed typo typed in capitals and a longer shouted word are still spelling.
+    const shouted = await writingSpellingObservations('TEH NOTCIE is ready.', 'en-US', getChecker, { suggestions });
+    expect(shouted.map(item => item.actual)).toEqual(['TEH', 'NOTCIE']);
+    expect(shouted[0].replacements).toEqual(['THE']);
 });
 
 test('generated English alternatives do not erase a terminal plural s from a dictionary-unknown noun', () => {

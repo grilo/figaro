@@ -27,7 +27,7 @@ import retextSyntaxUrls from 'retext-syntax-urls';
 import { decodeString } from 'micromark-util-decode-string';
 import { additionalWritingObservations } from './core/writingAdditionalRules.js';
 import { writingQuotationSpans, writingTypographyConvention } from './core/writingTypographyModel.js';
-import { readabilityOptions, writingPackageObservation } from './core/writingPackagePolicy.js';
+import { readabilityOptions, writingPackageObservation, inclusivePossessiveObservations } from './core/writingPackagePolicy.js';
 import { analyzeWritingTextlint, createIncrementalWritingTextlint, writingTextlintReady } from './writingTextlintRuntime.js';
 import { createWritingSourceProjection } from './usecases/writingSourceProjection.js';
 import { createWritingParagraphChecks } from './usecases/writingParagraphChecks.js';
@@ -298,7 +298,7 @@ function finishRetext(projection, collected) {
             quotationMarks: marks.map(item => ({ from: item.place.start.offset, to: item.place.end.offset, actual: item.actual, replacement: item.expected[0] })),
             native: marks.map(item => ({ place: item.place, ruleId: item.ruleId, actual: item.actual, expected: item.expected, message: item.reason })) });
     }
-    return { projection, observations: [...observations, ...additionalWritingObservations(projection)] };
+    return { projection, observations: [...observations, ...inclusivePossessiveObservations(projection), ...additionalWritingObservations(projection)] };
 }
 
 /** Reuse Markdown block maps and expensive paragraph checks with current offsets.

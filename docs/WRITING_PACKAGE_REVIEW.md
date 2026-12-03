@@ -24,8 +24,8 @@ emphatic punctuation move to Formulaic writing, and the duplicate Slopless
   findings now require a mismatch with the authored straight convention. [All 47 remaining
   exclusions](WRITING_SLOPLESS.md) remain explicit.
 - Plain language now exposes the full retext-simplify phrase inventory and native wordiness
-  observations as advice. Only the existing seven reviewed phrase forms can contribute automatic
-  simplification edits. The corpus follow-up suppresses mismatched technical/postal noun senses,
+  observations as advice. Only the reviewed phrase table can contribute automatic
+  simplification edits; other matches name their alternatives in the advice. The corpus follow-up suppresses mismatched technical/postal noun senses,
   including “request”, while retaining useful verb/phrase advice.
 - The later quality policy also guards technical options/limits, forwarding, web addresses, literal
   end-of-day instructions and emotional states; equivalent indirect-opening advice shares a finding
@@ -68,17 +68,19 @@ same threshold. Protected text and unmappable spans remain rejected. Slopless fr
 identify the first occurrence of each repeated word and its verified count, so separate words can be
 ignored independently.
 
-Current mapping version **28**, editorial policy **10**, spelling vocabulary **6**, with curated
-grammar policy **10** (the initial package review used mapping 10 / policy 3). Dependency versions
+Current mapping version **29**, editorial policy **11**, spelling vocabulary **7**, with curated
+grammar policy **11** (the initial package review used mapping 10 / policy 3). Dependency versions
 and upstream revisions are unchanged. The 29 canonical names are defined in
-`frontend/js/core/writingTextlintModel.js`; the 43 additional Inclusive advisory IDs are in
-`frontend/js/core/writingPackagePolicy.js` and have individual real-adapter fixtures.
+`frontend/js/core/writingTextlintModel.js`; the 47 additional Inclusive advisory IDs are in
+`frontend/js/core/writingPackagePolicy.js` and have individual real-adapter fixtures. The same
+policy also admits every gendered-occupation pair by rule shape, the marked feminine roles, and
+“master”/“slave” as a pair, each with package-review tests instead of a per-ID fixture.
 
 ## Package-by-package decisions
 
 | Provider | Review outcome and retained limits |
 | --- | --- |
-| retext-simplify 8.0.0 | Retain the native phrase inventory with contextual technical/postal noun guards. Keep Apply restricted to seven reviewed forms; no provider rule is omitted. |
+| retext-simplify 8.0.0 | Retain the native phrase inventory with contextual technical/postal noun guards. Keep Apply restricted to the reviewed phrase table; no provider rule is omitted. |
 | retext-passive 5.0.0 | All native detections remain enabled; shared context policy withholds reviewed process/state descriptions and preserves explicit actors. Retained advice has no automatic edit. |
 | retext-repeated-words 5.0.0 | All native detections remain enabled, including intentional repetitions such as “had had”; reviewed source edits remain optional. |
 | retext-indefinite-article 5.0.0 | Retain reviewed pronunciation corrections and the explicit uncertain-pronunciation guard. Dialect-sensitive “herb”, “historic”, and ambiguous initialisms need pronunciation information the engine lacks. |

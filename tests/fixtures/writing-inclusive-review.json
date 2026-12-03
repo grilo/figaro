@@ -170,5 +170,21 @@
   {
     "ruleId": "suffers-from-md",
     "phrase": "suffers from muscular dystrophy"
+  },
+  {
+    "ruleId": "freshman",
+    "phrase": "the freshman"
+  },
+  {
+    "ruleId": "freshmen-freshwomen",
+    "phrase": "the freshmen"
+  },
+  {
+    "ruleId": "sanity-check",
+    "phrase": "a sanity check"
+  },
+  {
+    "ruleId": "handicapped",
+    "phrase": "handicapped visitors"
   }
 ]

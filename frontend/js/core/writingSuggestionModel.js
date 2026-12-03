@@ -72,6 +72,11 @@ export function writingSuggestionExamples(finding) {
         'language.inclusive': { before: 'She is wheelchair-bound.', after: 'She uses a wheelchair.' },
         'style.reader-assumption': { before: 'Simply run the installer.', after: 'Run the installer.' },
     };
+    // Alternatives named by the check itself say more than a stock example.
+    if (finding.alternatives?.length && !finding.fixes?.length) return finding.alternatives.map(alternative => ({
+        label: 'Possible wording', before: finding.actual,
+        after: /^\p{Lu}/u.test(finding.actual) ? alternative[0].toUpperCase() + alternative.slice(1) : alternative,
+    }));
     if (examples[finding.kind] && !finding.fixes?.length) return [{ label: 'Example', ...examples[finding.kind] }];
     return (finding.fixes || []).map(fix => ({ label: 'Suggested wording', before: fix.expected, after: fix.replacement }));
 }

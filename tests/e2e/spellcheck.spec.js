@@ -63,7 +63,8 @@ test('Proofreading spelling hover and right-click replacements preserve native k
     const misspelling = page.locator('.cm-writing-range').first();
     await expect(misspelling).toBeVisible();
     await misspelling.hover();
-    await expect(page.getByRole('dialog', { name: 'Writing suggestions', exact: true })).toContainText('selected dictionaries');
+    // The first mark is “colour” in a note checked as American English.
+    await expect(page.getByRole('dialog', { name: 'Writing suggestions', exact: true })).toContainText('This is the British spelling');
     await page.evaluate(() => document.documentElement.style.setProperty('--warning-color', 'rgb(18, 160, 176)'));
     // Spelling is a Proofreading correction: a continuous line, not the dotted suggestion dashes.
     await expect(misspelling).toHaveClass(/cm-writing-range--correction/);

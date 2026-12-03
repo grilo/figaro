@@ -26,6 +26,11 @@ describe('offline Markdown spellcheck', () => {
         expect(spellcheckWordRanges('A paragraph\n    teh continuation').map(word => word.word)).toContain('teh');
     });
 
+    test('a handle is not a spelling target, while an email address and a spaced “@” keep their own rules', () => {
+        const source = 'Ping @marco and @ana.silva-2, mail zzq@example.com, meet @ noon with marco.';
+        expect(spellcheckWordRanges(source).map(word => word.word)).toEqual(['Ping', 'and', 'mail', 'meet', 'noon', 'with', 'marco']);
+    });
+
     test('collapsed and shortcut reference labels are advisory while explicit and ordinary bracketed labels remain editable', async () => {
         const source = '[teh][] [TEH] [teh][id] [typo]\n\n[teh]: destination\n[id]: destination';
         const words = spellcheckWordRanges(source);

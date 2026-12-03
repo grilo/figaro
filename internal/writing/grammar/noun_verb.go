@@ -56,6 +56,14 @@ func (s *grammarScan) nounVerbConfusions(i int) {
 		if t.word == "affect" && next.word == "of" && in(s.at(i, 2).word, "caffeine inflation weather temperature heat rain noise") && s.nounSlot(i) {
 			phrase = true
 		}
+		// "had a strange affect on him" and "the affects of the storm" name a
+		// consequence. "Showed a strong affect on his face" is the clinical noun.
+		if t.word == "affect" && next.word == "on" && s.lex.words[prev.word]&adjective != 0 && !in(prev.word, "flat blunted restricted labile") && in(s.at(i, -2).word, "a an the") && in(s.at(i, -3).word, "have has had having") {
+			phrase = true
+		}
+		if t.word == "affects" && next.word == "of" && in(prev.word, "the these those") {
+			phrase = true
+		}
 		// The same modifier can be the subject of a verb: "The sound affects
 		// sleep" and "The positive affect of the patient" need no guessed fix.
 		if phrase && (s.terminal(i) || s.followedByComma(i) || be(next.word) || modal(next.word) || in(next.word, "of on from and across throughout after at tomorrow today yesterday")) {
@@ -78,6 +86,10 @@ func (s *grammarScan) nounVerbConfusions(i int) {
 		// verb slot. Possessive objects ("effect everyone's release") abstain.
 		if modal(prev.word) {
 			subject, determiner := s.at(i, -2).word, s.at(i, -3).word
+			// One modifier may stand between the determiner and the noun.
+			if s.lex.words[determiner]&adjective != 0 && s.lex.words[subject]&noun != 0 {
+				determiner = s.at(i, -4).word
+			}
 			action = action || in(subject, "this that these those") || s.lex.words[subject]&noun != 0 && in(determiner, "a an the this that these those my your his her our their")
 		}
 		if action {

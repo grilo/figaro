@@ -950,8 +950,8 @@ whitespace-only selection unchanged. Empty cursors still insert paired markers.
   also identifies the reference; the resolver protects those keys from all prose fixes. English
   US/UK accept valid terminal-apostrophe possessives and preserve the exact apostrophe/suffix when
   correcting a misspelled stem; this English policy is not applied to Spanish. A hyphenated compound
-  is accepted when every component is recognized by the active dictionary. All-caps prose is
-  checked; acronym plurals require a recognized stem. Ordinary capitalized words get case-matched
+  is accepted when every component is recognized by the active dictionary. A word of two to five
+  capitals is an acronym and not a spelling finding; longer all-caps prose is checked. Ordinary capitalized words get case-matched
   alternatives, while uncertain mixed-case and name-only guesses remain conservative. Equivalent
   Unicode accents use NFC lookup keys without rewriting source. Shared technical masking protects
   explicit paths, recognized filename extensions, identifiers, URLs and email; ambiguous
@@ -2200,7 +2200,8 @@ once at its earliest matching line, and save/move projections refresh targets.
   authored suffixes. Dictionary alternatives cannot invent possessive apostrophes; separately
   reviewed contraction shapes remain available. A finding lists its replacements in the order its
   check ranked them, most likely first, never alphabetically. Spelling bulk actions require an explicit
-  reviewed-correction flag in addition to one candidate and existing snapshot/source guards.
+  reviewed-correction or regional-variant flag in addition to one candidate and existing
+  snapshot/source guards.
   Contextual wordiness guards preserve established technical nouns and postal addresses while
   retaining useful verb/phrase advice. Directness reader-assumption checks distinguish instructions
   from easy-read terminology, negation, limiting phrases, titles and descriptive clarity. Acronym
@@ -2211,9 +2212,7 @@ once at its earliest matching line, and save/move projections refresh targets.
   and evaluation limits are in [WRITING_CORPUS_FIXES.md](WRITING_CORPUS_FIXES.md).
 - **Quality context:** Recognition-only English vocabulary includes async, dotfiles, etags,
   fallbacks, middleware, npm, backpressure, fallthrough and pathnames. Lower-camel-case identifiers
-  stay protected. Acronym definitions in spelling-eligible prose suppress spelling alarms for that
-  note only; code definitions do not count and the result never enters the shared dictionary cache.
-  Generated English candidates cannot simply drop a terminal plural `s`. Shared advice guards
+  stay protected. Generated English candidates cannot simply drop a terminal plural `s`. Shared advice guards
   preserve technical options/limits/forwarding and web addresses, “look forward to,” adjectival
   “unexpected,” agentless “disappointed,” and literal end-of-day instructions. A visible nesting
   pass verifies balanced opening marks within one block, never across protected text or paragraph
@@ -2224,6 +2223,28 @@ once at its earliest matching line, and save/move projections refresh targets.
   software/info countability; it retains literal, dialect and compound-noun guards. The [quality
   report](benchmarks/writing-quality-2026-09-20.md) separates development regressions from a sample
   frozen before tuning.
+- **Spelling noise policy:** A word of two to five capitals, with an optional plural “s” or
+  possessive, is an acronym and never a spelling finding in any language, defined in the note or
+  not; a reviewed correction typed in capitals (“TEH”) and longer shouted words stay checked. A
+  reviewed unit symbol directly after a digit, with at most one space (“240 ms”, “16 px”,
+  “50 MiB”), and a handle (`@name`) are not spelling targets; the handle stays prose for the other
+  lenses, which keep the grammar context of its paragraph.
+  Recognition-only vocabulary version 7 adds everyday workplace and technology words (rollout,
+  runbook, onboarding, standup, signup, chatbot, hostname, wifi, Covid, Wi-Fi). An unfamiliar word
+  without a reviewed or regional correction that the note uses repeatedly (case-insensitive,
+  possessives counted with their stem) is one finding at its first occurrence, titled **Unfamiliar
+  word**, with a message giving the count: every occurrence capitalised needs two, any other word
+  three. Later occurrences are suppressed, so an occurrence Ignore on the first silences the word
+  for the note, and applying a correction there moves the finding to the next occurrence.
+- **Regional and plural policy:** With exactly one English variety active, an unknown word that is
+  the other variety’s spelling of a dictionary word gets that word as its only replacement, a
+  message naming both varieties, and bulk eligibility. The pairs come from a reviewed word list
+  (grey/gray, tyre/tire, centre/center, defence/defense) and ending patterns (-our/-or, -ise/-ize,
+  -yse/-yze, doubled l, -ogue/-og) that the active dictionary must confirm; patterns that could
+  turn a typo into a word are listed word by word instead. An “s” added to an irregular plural
+  (children, women, any “-men” whose “-man” is a word) or a reviewed uncountable noun
+  (information, equipment, software) is no longer derived as a plural; its replacements are the
+  possessive and the noun, or the noun alone.
 - A fourth compact launcher beneath Outline, Raw Markdown, and PDF toggles the shared right pane.
   **Ctrl/Cmd+Shift+L** opens the same surface for an owned Markdown buffer. Opening replaces the
   current pane; closing preserves choices. Non-Markdown/stale buffers cannot open it.
@@ -2272,11 +2293,14 @@ once at its earliest matching line, and save/move projections refresh targets.
   actor (“by X” in the same sentence) is always shown. Other passives are shown only when they
   cluster: at least two in one sentence or three in one paragraph region. A lone actorless passive
   is suppressed as “Single passive without a named actor”. Modifier advice has two concerns. Filler
-  intensifiers (“very”, “really”, “quite”) are **Review filler word**. Vague degree, rate,
-  frequency and generalisation words become **Be specific** (`style.vague-quantity`, legacy kind
-  `style.modifier`), which asks for a number, date or source. Generalisation, frequency and rate
-  words (“generally”, “usually”, “often”, “slowly”, “quickly”) are always reviewed, whether they
-  describe a change or an action.
+  words are **Review filler word**. Vague degree, rate, frequency, amount and generalisation words
+  (“generally”, “usually”, “slowly”, “several”, “various”) become **Be specific**
+  (`style.vague-quantity`, legacy kind `style.modifier`), which asks for a number, date or source,
+  whether they describe a change or an action. A reviewed list of intensifiers and sentence
+  adverbs (“very”, “really”, “completely”, “honestly”) is shown wherever it appears. Every other
+  modifier is shown only in a cluster of modifier findings, at least two in one sentence or three
+  in one paragraph region, and is otherwise suppressed as “Single modifier; reviewed where several
+  cluster”.
 
 #### 7.7a.2 Proofreading, clarity, and inclusive checks
 
@@ -2333,17 +2357,25 @@ once at its earliest matching line, and save/move projections refresh targets.
   splitting or simpler wording, with no Apply action, generated rewrite, or reading-grade score.
   Markdown formatting may split the projected text from the exact source; underline freshness uses
   the captured source slice while analysis retains the prose text.
-- **Clarity — plain language** reviews native simplification matches as contextual advice; only
-  the seven reviewed phrase forms offer automatic simplification edits. Matches without a reviewed
-  replacement are shown only for multi-word phrases (except bare “it is/was”) and a reviewed list of
-  formal single words (“facilitate”, “commence”, “numerous”); everyday single words are suppressed
-  as “Already plain wording”. It also uses
+- **Clarity — plain language** reviews native simplification matches as contextual advice. A
+  reviewed table of phrases whose replacement is safe in any sentence offers Apply with its own
+  replacements, whichever package reports the phrase: “in order to”, “due to the fact that”
+  (“because”, “since”), “at this point in time”, “prior to”, “in the event that”, “in the near
+  future”, “whilst”, “numerous”, and the forms of “utilize” and “commence”. Other matches are
+  shown only for multi-word phrases (except bare “it is/was”) and a reviewed list of formal single
+  words (“facilitate”, “subsequently”); everyday single words are suppressed as “Already plain
+  wording”. Their message names up to three alternatives gathered from every package that
+  reported the phrase, including a native substitution’s replacement, and the examples show each
+  as **Possible wording**; a match the package would simply delete says so. A phrase finding
+  strictly inside a wider visible phrase finding (“point in time” within “at this point in time”)
+  is suppressed as “Covered by advice on the surrounding phrase”; findings on exactly the same text
+  remain separate reasons in one entry. It also uses
   redundant-acronym fixes and broader cliché, jargon, archaic-wording, ambiguity, and word-choice
   advice. **Directness** adds optional opening, modifier, qualifying-phrase, and reader-assumption
   review. Difficulty words (easy/easily/simple/simply/just/basically/straightforward) are reviewed
   only in sentences that address the reader (you/your/let’s) or begin with a reviewed instruction
-  verb; knowledge words (obvious/obviously/clearly/of course/everyone knows) are reviewed in any
-  sentence; capitalized tone words inside titles are not. Reader-assumption findings use kind
+  verb, as is the concessive “of course”; knowledge words (obvious/obviously/clearly/everyone
+  knows) are reviewed in any sentence; capitalized tone words inside titles are not. Reader-assumption findings use kind
   `style.reader-assumption` and still honor Ignore decisions saved under `language.inclusive`.
   Emphatic punctuation (“!!”) is **Formulaic writing** advice. Seven write-good, fourteen proselint,
   and six Microsoft rules are bundled; their complete included/excluded inventory and contextual
@@ -2351,9 +2383,15 @@ once at its earliest matching line, and save/move projections refresh targets.
   never expose native replacement actions directly; the separate grammar allowlist validates its
   reviewed literal replacements.
 - **Inclusive language** (`inclusive`) is independently selectable and English-only, using
-  `retext-equality` 7.1.0. Only reviewed generic roles/expressions produce individual alternatives:
-  chair titles, mankind, manpower, man-made, blacklist, and whitelist. Reader-assumption tone words
-  belong to Directness. Personal pronouns, neutral identity labels, diagnoses, and other unreviewed
+  `retext-equality` 7.1.0. Only reviewed generic roles/expressions offer Apply: chair titles,
+  mankind, manpower, man-made, blacklist, and whitelist. Every gendered occupation the package
+  pairs (“-man/-woman”, “-men/-women”) is advice, except folklore, history and idiom (caveman,
+  nobleman, henchman, statesman); so are the marked feminine roles (waitress, stewardess, authoress,
+  poetess) but not their neutral partners, “freshman”, “sanity check” and “handicapped”. “Master”
+  and “slave” are advice only when both occur in one paragraph region. A local check reports the
+  possessive of a reviewed role (“the policeman’s union”), which the package tokenizer misses.
+  Advice names up to three alternatives in its message and as **Possible wording** examples, never
+  as an edit. Reader-assumption tone words belong to Directness. Personal pronouns, neutral identity labels, diagnoses, and other unreviewed
   upstream equality suggestions are withheld. An exact safe source mapping is necessary but not
   sufficient for Apply. No inclusive checks are selected automatically, and there is no bulk
   replacement or global style-rule ignore.
@@ -2451,7 +2489,7 @@ once at its earliest matching line, and save/move projections refresh targets.
   labelled general example and Ignore, never a guessed expansion or automatic replacement. No
   number/unit spacing rule is bundled; `8.1Mib`, `10MB`, and `20ms` remain untouched.
 - Vale is compiled from adapted, pinned source into the Go backend. Its 42 bundled YAML rules,
-  pinned grammar dictionary, 167 pure Go grammar checks, and local sentence model initialize eagerly
+  pinned grammar dictionary, 184 pure Go grammar checks, and local sentence model initialize eagerly
   in memory; no executable extraction, helper process, host configuration, or vault text file is
   needed. Initialization never gates typing or shutdown.
 - Eager local workers run the pinned retext/textlint checks and existing conservative nspell logic;
@@ -2475,10 +2513,10 @@ once at its earliest matching line, and save/move projections refresh targets.
 
 #### 7.7a.5 Configuration signature and prose projection
 
-- The mapping/configuration signature is version 28 and includes package pins, editorial policy
-  version 10, spelling vocabulary version 6, reviewed terminology/acronym exceptions, and readability
-  thresholds. The signature also pins curated Harper 0.1.0 and Figaro grammar policy 10. Fifteen
-  reviewed Vale-port rules and 167 conservative Go checks are enabled under Proofreading; original
+- The mapping/configuration signature is version 29 and includes package pins, editorial policy
+  version 11, spelling vocabulary version 7, reviewed terminology/acronym exceptions, and readability
+  thresholds. The signature also pins curated Harper 0.1.0 and Figaro grammar policy 11. Fifteen
+  reviewed Vale-port rules and 184 conservative Go checks are enabled under Proofreading; original
   Harper Rust/Wasm is not bundled. The [grammar contract](WRITING_HARPER.md) defines the selected
   inventory, adapted participle, suppose, and modal rules, morphology, exact-span actions, per-rule
   Ignore identity, duplicate-article suppression, and whole-block withholding around masked
@@ -2608,6 +2646,18 @@ once at its earliest matching line, and save/move projections refresh targets.
   External filesystem renames are not inferred.
 
 #### 7.7a.7 Grammar-gap policy, saved decisions, and dictionary
+
+- **Everyday-error policy:** Grammar policy 11 adds seventeen independently authored checks:
+  WhoseWhos, BareParticiple (“I seen” → “saw”), ReasonIsBecause, PluralApostrophe (“the report’s
+  are” → “reports”), PastPassed, WhomWho, ModalVerbForm (“should has” → “have”), BeAgree,
+  DependOn, InterestingInterested, ExplainTo, BorrowLend, ThankGod, AWomen, BearWith,
+  MoreComparative (“more easy to use” → “easier”) and EveryPlural. It widens the reviewed cues of
+  ToLoseTooLoose, NounVerbConfusion (“a strange affect on”, “will not effect our plans”),
+  PossessiveYour, YourPredicateAdjective, PronounVerbAgreement (“he don’t”), PronounInflectionBe
+  (“we was”), NounSubjectAgreement (“people is”, “each of the students have”), SubjectPronoun (“me
+  and him went”), ThenThan, ToTwoToo, WereWhere, LessFewer, MissingTo and UseToUsedTo, and a
+  possessive is no longer the head noun for NounSubjectAgreement. Each needs a reviewed cue on
+  both sides and keeps the minimal pairs recorded in `docs/WRITING_HARPER.md`.
 
 - **Common-error policy:** Grammar policy 9 adds independently authored WeatherWhether,
   CompoundObjectMe (“to Ana and I” → “and me”), LessFewer (plural count nouns only; mass nouns,

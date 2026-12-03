@@ -247,7 +247,17 @@
       "He kept the book.",
       "She left the room.",
       "She bought a book.",
-      "He spent the day here."
+      "He spent the day here.",
+      "They don't like coffee."
+    ],
+    "additional": [
+      {
+        "source": "He don't like coffee.",
+        "actual": "don't",
+        "replacements": [
+          "doesn't"
+        ]
+      }
     ]
   },
   {
@@ -275,7 +285,17 @@
       "They are ready.",
       "What they are doing is useful.",
       "If he were here, we could leave.",
-      "She is ready."
+      "She is ready.",
+      "The one who called you was Ana."
+    ],
+    "additional": [
+      {
+        "source": "We was late for the meeting.",
+        "actual": "was",
+        "replacements": [
+          "were"
+        ]
+      }
     ]
   },
   {
@@ -321,6 +341,15 @@
       "I want sleep.",
       "I want Go lessons.",
       "I need running shoes."
+    ],
+    "additional": [
+      {
+        "source": "I want buy a car.",
+        "actual": "buy",
+        "replacements": [
+          "to buy"
+        ]
+      }
     ]
   },
   {
@@ -1449,7 +1478,8 @@
       "It will follow you everywhere.",
       "I will follow you anywhere.",
       "You programmers are welcome.",
-      "You readers may disagree."
+      "You readers may disagree.",
+      "This is for you."
     ],
     "additional": [
       {
@@ -1464,6 +1494,20 @@
         "actual": "You",
         "replacements": [
           "Your"
+        ]
+      },
+      {
+        "source": "Is this you're coat?",
+        "actual": "you're",
+        "replacements": [
+          "your"
+        ]
+      },
+      {
+        "source": "Thanks for you help.",
+        "actual": "you",
+        "replacements": [
+          "your"
         ]
       }
     ]
@@ -1498,7 +1542,8 @@
       "Your going to be carefully watched worried us.",
       "Your going to be late worried us.",
       "Your going to be ready surprised us.",
-      "Your going to have already been served surprised us."
+      "Your going to have already been served surprised us.",
+      "I hope your well is not dry."
     ],
     "additional": [
       {
@@ -1598,6 +1643,13 @@
         "replacements": [
           "You're"
         ]
+      },
+      {
+        "source": "I hope your well.",
+        "actual": "your",
+        "replacements": [
+          "you're"
+        ]
       }
     ]
   },
@@ -1614,7 +1666,9 @@
       "We had more then, before the crash.",
       "This is better than the old plan.",
       "First eat, then rest.",
-      "I would rather stay than leave."
+      "I would rather stay than leave.",
+      "We ate and then left.",
+      "The other then left the room."
     ],
     "additional": [
       {
@@ -1637,6 +1691,27 @@
         "replacements": [
           "then"
         ]
+      },
+      {
+        "source": "It is better then nothing.",
+        "actual": "then",
+        "replacements": [
+          "than"
+        ]
+      },
+      {
+        "source": "I would rather go then stay.",
+        "actual": "then",
+        "replacements": [
+          "than"
+        ]
+      },
+      {
+        "source": "Other then that, it works.",
+        "actual": "then",
+        "replacements": [
+          "than"
+        ]
       }
     ]
   },
@@ -1656,7 +1731,8 @@
       "Convert this to audio.",
       "We travel to Nashville.",
       "Talk to you later.",
-      "I am too ready to leave."
+      "I am too ready to leave.",
+      "It matters to many people."
     ],
     "additional": [
       {
@@ -1682,6 +1758,13 @@
       },
       {
         "source": "I like it, to.",
+        "actual": "to",
+        "replacements": [
+          "too"
+        ]
+      },
+      {
+        "source": "This is to much.",
         "actual": "to",
         "replacements": [
           "too"
@@ -1753,7 +1836,8 @@
       "The bank effects the transfer on Monday.",
       "The change had an effect on everyone.",
       "The effects of the change were small.",
-      "It effects a change in policy."
+      "It effects a change in policy.",
+      "The board will effect the transfer."
     ],
     "additional": [
       {
@@ -2000,6 +2084,34 @@
         "replacements": [
           "affect"
         ]
+      },
+      {
+        "source": "The medicine had a strange affect on him.",
+        "actual": "affect",
+        "replacements": [
+          "effect"
+        ]
+      },
+      {
+        "source": "The affects of the storm were severe.",
+        "actual": "affects",
+        "replacements": [
+          "effects"
+        ]
+      },
+      {
+        "source": "The new policy will effect everyone.",
+        "actual": "effect",
+        "replacements": [
+          "affect"
+        ]
+      },
+      {
+        "source": "This will not effect our plans.",
+        "actual": "effect",
+        "replacements": [
+          "affect"
+        ]
       }
     ]
   },
@@ -2016,7 +2128,8 @@
       "Where they work is unknown.",
       "Were they ready?",
       "Where we lived was quiet.",
-      "Where they stood, flowers grew."
+      "Where they stood, flowers grew.",
+      "I will show you where planning starts."
     ],
     "additional": [
       {
@@ -2042,6 +2155,20 @@
       },
       {
         "source": "You where supposed to call me.",
+        "actual": "where",
+        "replacements": [
+          "were"
+        ]
+      },
+      {
+        "source": "I know were you live.",
+        "actual": "were",
+        "replacements": [
+          "where"
+        ]
+      },
+      {
+        "source": "We where planning to leave early.",
         "actual": "where",
         "replacements": [
           "were"
@@ -2281,7 +2408,9 @@
       "Me and ￼ Alex went home.",
       "Me and\n\nAlex went home.",
       "Me and eBay work together.",
-      "Me and iOS are different."
+      "Me and iOS are different.",
+      "He and I went to the store.",
+      "Give it to me and him."
     ],
     "additional": [
       {
@@ -2303,6 +2432,20 @@
         "actual": "Me and Élodie",
         "replacements": [
           "Élodie and I"
+        ]
+      },
+      {
+        "source": "Me and him went to the store.",
+        "actual": "Me and him",
+        "replacements": [
+          "He and I"
+        ]
+      },
+      {
+        "source": "Her and I went to lunch.",
+        "actual": "Her and I",
+        "replacements": [
+          "She and I"
         ]
       }
     ]
@@ -3767,7 +3910,9 @@
       "I did not use to live here.",
       "The tool is of use to us.",
       "There is use to be made of this.",
-      "Is use to be encouraged?"
+      "Is use to be encouraged?",
+      "This is the tool I use to work faster.",
+      "Did you use to live here?"
     ],
     "additional": [
       {
@@ -3779,6 +3924,13 @@
       },
       {
         "source": "She is getting use to the noise.",
+        "actual": "use",
+        "replacements": [
+          "used"
+        ]
+      },
+      {
+        "source": "I use to work there.",
         "actual": "use",
         "replacements": [
           "used"
@@ -4903,7 +5055,10 @@
     "valid": [
       "I do not want to lose the game.",
       "They prepared to loose the arrows.",
-      "The ropes are loose."
+      "The ropes are loose.",
+      "The knot is too loose.",
+      "Tie up the loose ends.",
+      "A loose cable caused it."
     ],
     "additional": [
       {
@@ -4911,6 +5066,27 @@
         "actual": "lose",
         "replacements": [
           "loose"
+        ]
+      },
+      {
+        "source": "Be careful not to loose your keys.",
+        "actual": "loose",
+        "replacements": [
+          "lose"
+        ]
+      },
+      {
+        "source": "Loosing the data would be bad.",
+        "actual": "Loosing",
+        "replacements": [
+          "Losing"
+        ]
+      },
+      {
+        "source": "Did you loose your phone?",
+        "actual": "loose",
+        "replacements": [
+          "lose"
         ]
       }
     ]
@@ -5715,7 +5891,9 @@
       "The poor in the village are hungry.",
       "The best of the paintings is here.",
       "The bottles of water are ready.",
-      "The news from the islands is good."
+      "The news from the islands is good.",
+      "The number of people is growing.",
+      "One of the reasons people are leaving is pay."
     ],
     "additional": [
       {
@@ -5793,6 +5971,34 @@
         "actual": "was",
         "replacements": [
           "were"
+        ]
+      },
+      {
+        "source": "People is always in a hurry.",
+        "actual": "is",
+        "replacements": [
+          "are"
+        ]
+      },
+      {
+        "source": "The news are bad today.",
+        "actual": "are",
+        "replacements": [
+          "is"
+        ]
+      },
+      {
+        "source": "Each of the students have a laptop.",
+        "actual": "have",
+        "replacements": [
+          "has"
+        ]
+      },
+      {
+        "source": "One of the servers are down.",
+        "actual": "are",
+        "replacements": [
+          "is"
         ]
       }
     ]
@@ -6045,6 +6251,13 @@
         "replacements": [
           "fewer"
         ]
+      },
+      {
+        "source": "We have less people than last year.",
+        "actual": "less",
+        "replacements": [
+          "fewer"
+        ]
       }
     ]
   },
@@ -6115,6 +6328,384 @@
         "source": "Honestly, they could care less.",
         "actual": "could care less",
         "replacements": []
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.WhoseWhos",
+    "source": "Who's book is this?",
+    "actual": "Who's",
+    "replacements": [
+      "Whose"
+    ],
+    "valid": [
+      "Who's there?",
+      "Who's going to fix this?",
+      "Whose book is this?",
+      "Who's next in line?",
+      "The author whose book won is here.",
+      "Who's been using my desk?",
+      "Who's the best person to ask?",
+      "Whose turn is it?"
+    ],
+    "additional": [
+      {
+        "source": "Whose going to fix this?",
+        "actual": "Whose",
+        "replacements": [
+          "Who's"
+        ]
+      },
+      {
+        "source": "Who's turn is it?",
+        "actual": "Who's",
+        "replacements": [
+          "Whose"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.BareParticiple",
+    "source": "I seen that movie last week.",
+    "actual": "seen",
+    "replacements": [
+      "saw"
+    ],
+    "valid": [
+      "I have seen that movie.",
+      "We have done it already.",
+      "Have you and I seen this before?",
+      "I saw it happen.",
+      "They were seen by a guard.",
+      "I had been working all day."
+    ],
+    "additional": [
+      {
+        "source": "We done it already.",
+        "actual": "done",
+        "replacements": [
+          "did"
+        ]
+      },
+      {
+        "source": "I been working all day.",
+        "actual": "been",
+        "replacements": [
+          "have been"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.ReasonIsBecause",
+    "source": "The reason is because we ran out of time.",
+    "actual": "because",
+    "replacements": [
+      "that"
+    ],
+    "valid": [
+      "The reason is that we ran out of time.",
+      "We stopped because we ran out of time.",
+      "That is because the cache was cold.",
+      "The reason is simple."
+    ],
+    "additional": [
+      {
+        "source": "The reason why is because of cost.",
+        "actual": "because",
+        "replacements": []
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.PluralApostrophe",
+    "source": "The report's are due today.",
+    "actual": "report's",
+    "replacements": [
+      "reports"
+    ],
+    "valid": [
+      "The report's summary is short.",
+      "Ana's are newer than mine.",
+      "My brother's are older.",
+      "The reports are due today.",
+      "It's the dog's bowl."
+    ],
+    "additional": [
+      {
+        "source": "These file's were missing.",
+        "actual": "file's",
+        "replacements": [
+          "files"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.PastPassed",
+    "source": "He past the exam easily.",
+    "actual": "past",
+    "replacements": [
+      "passed"
+    ],
+    "valid": [
+      "He passed the exam easily.",
+      "She walked past the shop.",
+      "He has past experience in sales.",
+      "In the past we used paper.",
+      "It is half past three.",
+      "The bill passed the committee."
+    ],
+    "additional": [
+      {
+        "source": "She walked passed the shop.",
+        "actual": "passed",
+        "replacements": [
+          "past"
+        ]
+      },
+      {
+        "source": "The deadline has past.",
+        "actual": "past",
+        "replacements": [
+          "passed"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.WhomWho",
+    "source": "Whom is coming to dinner?",
+    "actual": "Whom",
+    "replacements": [
+      "Who"
+    ],
+    "valid": [
+      "Whom did you invite?",
+      "Whom is this for?",
+      "Who is coming to dinner?",
+      "To whom should I send it?"
+    ],
+    "additional": [
+      {
+        "source": "Whom wants coffee?",
+        "actual": "Whom",
+        "replacements": [
+          "Who"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.ModalVerbForm",
+    "source": "He should has finished by now.",
+    "actual": "has",
+    "replacements": [
+      "have"
+    ],
+    "valid": [
+      "He should have finished by now.",
+      "His will has been read.",
+      "She can sing well.",
+      "She must go now.",
+      "You can to some extent rely on it."
+    ],
+    "additional": [
+      {
+        "source": "He can sings well.",
+        "actual": "sings",
+        "replacements": [
+          "sing"
+        ]
+      },
+      {
+        "source": "She must to go now.",
+        "actual": "to go",
+        "replacements": [
+          "go"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.BeAgree",
+    "source": "I am agree with you.",
+    "actual": "am agree",
+    "replacements": [
+      "agree"
+    ],
+    "valid": [
+      "I agree with you.",
+      "We are agreed on the price.",
+      "They agree that it works.",
+      "I am in agreement with you."
+    ],
+    "additional": [
+      {
+        "source": "She is agree with the plan.",
+        "actual": "is agree",
+        "replacements": [
+          "agrees"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.DependOn",
+    "source": "It depends of the weather.",
+    "actual": "of",
+    "replacements": [
+      "on"
+    ],
+    "valid": [
+      "It depends on the weather.",
+      "A list of items depends on it.",
+      "It depends, of course, on the weather."
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.InterestingInterested",
+    "source": "I am interesting in this job.",
+    "actual": "interesting",
+    "replacements": [
+      "interested"
+    ],
+    "valid": [
+      "This is interesting in many ways.",
+      "I am interested in this job.",
+      "It is interesting in that it scales.",
+      "The book is interesting in parts."
+    ],
+    "additional": [
+      {
+        "source": "She's really interesting in the role.",
+        "actual": "interesting",
+        "replacements": [
+          "interested"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.ExplainTo",
+    "source": "He explained me the problem.",
+    "actual": "me",
+    "replacements": [
+      "to me"
+    ],
+    "valid": [
+      "He explained the problem to me.",
+      "She told me that he was tired.",
+      "Please explain it to us.",
+      "He explained how it works."
+    ],
+    "additional": [
+      {
+        "source": "She said me that he was tired.",
+        "actual": "me",
+        "replacements": [
+          "to me"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.BorrowLend",
+    "source": "Can you borrow me a pen?",
+    "actual": "borrow",
+    "replacements": [
+      "lend"
+    ],
+    "valid": [
+      "Can I borrow a pen?",
+      "Can you lend me a pen?",
+      "She borrowed my pen."
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.ThankGod",
+    "source": "Thanks God it is Friday.",
+    "actual": "Thanks",
+    "replacements": [
+      "Thank"
+    ],
+    "valid": [
+      "Thank God it is Friday.",
+      "Thanks, God bless you.",
+      "Thanks for the help."
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.AWomen",
+    "source": "A women called this morning.",
+    "actual": "women",
+    "replacements": [
+      "woman"
+    ],
+    "valid": [
+      "A woman called this morning.",
+      "Two women called this morning.",
+      "This women's group meets weekly."
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.BearWith",
+    "source": "Please bare with me for a moment.",
+    "actual": "bare",
+    "replacements": [
+      "bear"
+    ],
+    "valid": [
+      "Please bear with me for a moment.",
+      "He walked with bare feet.",
+      "The walls were bare with no pictures."
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.MoreComparative",
+    "source": "This software is more easy to use.",
+    "actual": "more easy",
+    "replacements": [
+      "easier"
+    ],
+    "valid": [
+      "We need more small businesses.",
+      "This software is easier to use.",
+      "It is more efficient to use.",
+      "There is more hard work ahead."
+    ],
+    "additional": [
+      {
+        "source": "The new build is more fast than the old one.",
+        "actual": "more fast",
+        "replacements": [
+          "faster"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.EveryPlural",
+    "source": "Every students must sign the form.",
+    "actual": "students",
+    "replacements": [
+      "student"
+    ],
+    "valid": [
+      "Every student must sign the form.",
+      "Every two weeks we meet.",
+      "Each of the students has a laptop.",
+      "Every few days it rains.",
+      "Every means was tried."
+    ],
+    "additional": [
+      {
+        "source": "Each teams has a lead.",
+        "actual": "teams",
+        "replacements": [
+          "team"
+        ]
       }
     ]
   }

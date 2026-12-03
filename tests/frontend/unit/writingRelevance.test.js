@@ -1,4 +1,4 @@
-import { analyzeWriting, analyzeWritingFull, createIncrementalWritingAnalyzer, prepareWritingSource } from '../../../frontend/vendored/writing/runtime.js';
+import { analyzeRetext, analyzeWriting, analyzeWritingFull, createIncrementalWritingAnalyzer, prepareWritingSource } from '../../../frontend/vendored/writing/runtime.js';
 import { resolveWritingFindings } from '../../../frontend/js/core/writingAnalysisModel.js';
 
 const preferences = { lenses: ['plain', 'direct', 'formulaic', 'consistency'], language: 'en-US' };
@@ -91,10 +91,53 @@ test.each([
 
 test.each([
     ['The report is completely amazing.', 'completely'],
-    ['We urgently believe that this changes everything.', 'urgently'],
     ['This is very good.', 'very'],
-])('broad emphasis remains reviewable: %s', (source, actual) => {
+    ['Honestly, the plan works.', 'Honestly'],
+])('an intensifier that rarely adds meaning is reviewable alone: %s', (source, actual) => {
     expect(visible(nativeReview(source, actual, 'Microsoft.Adverbs'))).toMatchObject([{ kind: 'style.modifier' }]);
+});
+
+// Clusters are counted per sentence, so these reviews need the analyzed sentence boundaries.
+function nativeReviews(source, words, rule) {
+    const { projection } = analyzeRetext(source);
+    const observations = words.map(actual => {
+        const from = projection.text.indexOf(actual);
+        return { engine: 'vale', rule, actual, from, to: from + actual.length, replacements: [] };
+    });
+    return resolveWritingFindings({ source, projection, observations, preferences });
+}
+
+test.each([
+    ['We urgently believe that this changes everything.', ['urgently']],
+    ['Sales grew quickly after launch.', ['quickly']],
+    // Two sentences of one paragraph, one modifier each.
+    ['Sales grew quickly after launch. Costs usually fall in spring.', ['quickly', 'usually']],
+    // Three modifiers, but in three paragraphs.
+    ['Sales grew quickly.\n\nCosts usually fall.\n\nThe team gradually adapted.', ['quickly', 'usually', 'gradually']],
+])('a lone manner or vague modifier is ordinary writing: %s', (source, words) => {
+    for (const rule of ['Microsoft.Adverbs', 'write-good.Weasel']) {
+        const result = nativeReviews(source, words, rule);
+        expect(visible(result)).toEqual([]);
+        expect(result.findings.map(finding => finding.suppressed)).toEqual(words.map(() => 'Single modifier; reviewed where several cluster'));
+    }
+});
+
+test.each([
+    // Two in one sentence.
+    ['Sales grew quickly and costs usually fell.', ['quickly', 'usually']],
+    // Three in one paragraph.
+    ['Sales grew quickly. Costs usually fall. The team gradually adapted.', ['quickly', 'usually', 'gradually']],
+    // A standalone intensifier counts towards its sentence's cluster.
+    ['The very large backlog has gradually increased.', ['very', 'gradually']],
+])('modifiers are reviewed where several cluster: %s', (source, words) => {
+    const result = nativeReviews(source, words, 'Microsoft.Adverbs');
+    expect(visible(result).map(finding => finding.actual)).toEqual(words);
+    expect(visible(result).every(finding => !finding.suppressed)).toBe(true);
+});
+
+test('an unstated amount asks for the number instead of being called filler', () => {
+    const result = nativeReviews('Several customers reported various issues.', ['Several', 'various'], 'write-good.Weasel');
+    expect(visible(result)).toMatchObject([{ kind: 'style.vague-quantity', title: 'Be specific' }, { kind: 'style.vague-quantity', title: 'Be specific' }]);
 });
 
 test.each([
@@ -107,8 +150,10 @@ test.each([
     ['The backlog has gradually increased.', 'gradually'],
 ])('vague degree, rate and frequency ask for specifics: %s', (source, actual) => {
     for (const rule of ['Microsoft.Adverbs', 'write-good.Weasel']) {
-        const result = nativeReview(source, actual, rule);
-        expect(visible(result)).toMatchObject([{ kind: 'style.vague-quantity', title: 'Be specific', legacyKind: 'style.modifier' }]);
+        // A second modifier in the sentence makes the pair worth reviewing.
+        const clustered = `${source.slice(0, -1)} and the team really noticed.`;
+        const result = nativeReviews(clustered, [actual, 'really'], rule);
+        expect(visible(result)[0]).toMatchObject({ actual, kind: 'style.vague-quantity', title: 'Be specific', legacyKind: 'style.modifier' });
     }
 });
 

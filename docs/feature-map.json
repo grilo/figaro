@@ -654,7 +654,8 @@
         "writingAdvisoryContext",
         "writingModifierConcern",
         "writingPassiveNamesActor",
-        "writingInclusiveContext"
+        "writingInclusiveContext",
+        "writingStandaloneFiller"
       ],
       "frontend/js/core/writingAnalysisModel.js": [
         "resolveWritingFindings",
@@ -670,6 +671,10 @@
       ],
       "frontend/js/core/writingFormulaicFrames.js": [
         "formulaicFrameMessages"
+      ],
+      "frontend/js/core/writingPackagePolicy.js": [
+        "writingPackageObservation",
+        "inclusivePossessiveObservations"
       ]
     },
     "extraChecks": [
@@ -712,7 +717,8 @@
       "internal/writing/grammar/usage_words.go",
       "internal/writing/grammar/noun_agreement.go",
       "internal/writing/grammar/clauses.go",
-      "internal/writing/grammar/common_errors.go"
+      "internal/writing/grammar/common_errors.go",
+      "internal/writing/grammar/everyday_errors.go"
     ],
     "docs": [
       "docs/WRITING_HARPER.md#scope",
@@ -822,10 +828,10 @@
       "frontend/js/usecases/spellingDictionary.js",
       "frontend/js/core/spellingSuggestionsModel.js",
       "frontend/js/core/spellingVocabulary.js",
+      "frontend/js/core/spellingVariantsModel.js",
       "frontend/js/core/writingTechnicalModel.js",
       "internal/settings/spelling_words.go",
       "internal/desktop/app_spelling_dictionary.go",
-      "frontend/js/core/writingTextlintModel.js",
       "frontend/js/views/spellingDictionarySettings.js",
       "frontend/js/tabManager.js",
       "frontend/styles/features/settings.css",
@@ -843,6 +849,7 @@
     ],
     "tests": [
       "tests/frontend/unit/writingSpelling.test.js",
+      "tests/frontend/unit/spellingVariantsModel.test.js",
       "tests/frontend/unit/writingFootnoteModel.test.js",
       "tests/frontend/unit/spellcheck.test.js",
       "tests/frontend/unit/spellingDictionaryModel.test.js",
@@ -881,14 +888,11 @@
       ],
       "frontend/js/core/spellingSuggestionsModel.js": [
         "isCorrectlySpelledProseWord",
-        "highConfidenceSuggestions"
+        "highConfidenceSuggestions",
+        "regionalSpellingSuggestion"
       ],
       "frontend/js/core/writingTechnicalModel.js": [
         "writingTechnicalRanges"
-      ],
-      "frontend/js/core/writingTextlintModel.js": [
-        "writingAcronymDefinitions",
-        "writingAcronymDefined"
       ],
       "frontend/js/views/spellingDictionarySettings.js": [
         "createSpellingDictionarySettings",
@@ -899,6 +903,10 @@
         "spellcheckSuggestionsAtPosition",
         "spellingSuggestionRequest",
         "spellingWordSuggestions"
+      ],
+      "frontend/js/core/spellingVariantsModel.js": [
+        "regionalSpelling",
+        "unpluralizedEnglishNoun"
       ]
     }
   },

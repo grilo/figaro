@@ -63,8 +63,19 @@ unknown-field preservation, and unchanged note text/private permissions. These a
 URLs, email, explicit paths, identifiers and common filenames. Real spelling
 cases cover all-caps errors, ordinary capitals, conservative name guesses, and
 composed/decomposed accents at exact source offsets. The runtime test proves the
-same technical policy reaches prose projection; mapping version 28 invalidates
-older evidence.
+same technical policy reaches prose projection; mapping version 29 invalidates
+older evidence. `spellingVariantsModel.test.js` owns the regional pairs and
+patterns, the typos they must not relabel, and the nouns that take no “s”.
+`writingSpelling.test.js` owns, against the real dictionaries, regional
+replacements in both varieties with their message and bulk flag, the flagged
+plurals, unit symbols, handles and modern vocabulary, and the repeated
+unfamiliar word reviewed once with its Ignore. `writingQuality.test.js` owns
+that an acronym is never a spelling finding while a reviewed all-caps typo is.
+`writingRelevance.test.js` owns modifier clustering by sentence and paragraph,
+the standalone intensifiers and vague amounts. `writingPackageReview.test.js`
+owns the reviewed plain replacements, named alternatives from retext and native
+substitutions, nested-phrase suppression, the gendered-occupation family,
+feminine and possessive roles, paired master/slave and concessive “of course”.
 Resolver tests reject protected or corrupt spelling ranges. They also protect
 implicit reference keys from other prose fixes. Test these eligibility and
 grammar cases below the browser layer. Keep the existing browser checks for
@@ -621,7 +632,7 @@ local dispatch measurements, not a guarantee for every document or platform.
 ## Curated grammar regression coverage
 
 [The grammar contract](../WRITING_HARPER.md#verification-and-maintenance) owns
-the 15-rule port corpus and 167 pure Go checks. Run `npm run test:focus --
+the 15-rule port corpus and 184 pure Go checks. Run `npm run test:focus --
 writing-grammar`, `go test ./internal/writing/...`, and the nested Vale race
 suite. The checked-in native bridge fixture is verified by Go and consumed by
 frontend projection/action tests. The shared reviewed minimal-pair corpus also runs directly against the pure
@@ -663,6 +674,10 @@ multiline advisory spans. The native reference comparison includes the 60
 Harper families and MassNouns; the independent noun-subject rule has no claimed
 matching Harper rule ID. Report corpus judgments separately from native parity.
 
+Grammar policy 11 minimal pairs in the shared corpus own the seventeen
+everyday-error checks and the widened families, each with its valid look-alikes;
+the corpus test requires exactly one finding per example and none after its fix.
+
 `TestConservativeGrammarCorrections` and `TestValidAndAmbiguousGrammarIsLeftAlone`
 own policy 10's agreement boundary: no “-s” on an adverb, preposition or bare
 adjective after the pronoun. `internal/writing/parts_test.go` owns the native
@@ -681,8 +696,8 @@ list-item, emphasis and curly-apostrophe Apply/Undo plus advisory Ignore.
 
 `writingQuality.test.js` checks real US/UK dictionary behavior across the pane,
 underlines and context-menu suggestions, including technical vocabulary,
-lower-camel-case identifiers, current-note acronym definitions and definition
-removal with a warm suggestion cache. It covers plural suffix preservation,
+lower-camel-case identifiers, and acronyms that are never spelling findings
+whether or not the note defines them. It covers plural suffix preservation,
 balanced multiline punctuation in full/incremental analysis, meaningful positive
 controls for context suppression, and merged indirect-opening advice with both
 sources, independent lenses and saved/legacy Ignore decisions under partial output.

@@ -140,11 +140,19 @@ const generalisationWords = new Set(['generally', 'usually', 'typically', 'commo
     'rarely', 'seldom', 'sometimes', 'occasionally', 'mostly', 'largely', 'widely', 'broadly', 'recently', 'soon', 'eventually']);
 const rateWords = new Set(['slowly', 'quickly', 'rapidly', 'gradually', 'steadily', 'sharply', 'dramatically', 'significantly',
     'substantially', 'considerably', 'slightly', 'marginally']);
-/** 'precision' for vague degree/frequency words, 'filler' for everything else. */
+// An unstated amount: how many, and which ones?
+const quantityWords = new Set(['several', 'various', 'many', 'some', 'few', 'numerous', 'vast', 'countless', 'multiple']);
+/** 'precision' for vague degree/frequency/amount words, 'filler' for everything else. */
 export function writingModifierConcern(actual) {
     const word = String(actual || '').toLowerCase();
-    return generalisationWords.has(word) || rateWords.has(word) ? 'precision' : 'filler';
+    return generalisationWords.has(word) || rateWords.has(word) || quantityWords.has(word) ? 'precision' : 'filler';
 }
+
+// Intensifiers and sentence adverbs that rarely carry meaning are worth a look
+// even alone. Other modifiers are reviewed only where several cluster.
+const standaloneFillers = new Set(['very', 'really', 'extremely', 'incredibly', 'totally', 'absolutely', 'completely', 'utterly', 'literally', 'basically',
+    'actually', 'honestly', 'frankly', 'truly', 'ultimately', 'essentially', 'obviously', 'definitely', 'certainly']);
+export function writingStandaloneFiller(actual) { return standaloneFillers.has(String(actual || '').toLowerCase()); }
 
 function meaningfulModifier(actual, before, after) {
     // How slowly, how often, according to whom: always worth a number or source.
@@ -185,7 +193,8 @@ export function writingAdvisoryContext(kind, raw, projection) {
 // Difficulty words assume the reader's experience only when the sentence
 // addresses or instructs the reader; describing a thing as simple does not.
 // Knowledge words (obviously, of course, everyone knows) assume in any sentence.
-const difficultyWords = new Set(['easy', 'easily', 'simple', 'simply', 'just', 'basically', 'straightforward', 'straight-forward', 'straight forward']);
+// “Of course” is also an ordinary concession (“it could of course be argued”).
+const difficultyWords = new Set(['easy', 'easily', 'simple', 'simply', 'just', 'basically', 'straightforward', 'straight-forward', 'straight forward', 'of course']);
 const instructionVerb = /^(?:add|apply|call|change|check|choose|click|configure|consider|copy|create|delete|download|drag|edit|enable|enter|follow|go|import|install|move|open|paste|press|remove|rename|replace|restart|run|save|select|set|start|switch|tap|try|turn|type|update|use|write)\b/iu;
 const leadingAdverbs = /^(?:(?:then|now|first|next|finally|simply|just|basically|and)\s*,?\s+)+/iu;
 

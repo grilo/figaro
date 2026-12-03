@@ -3,6 +3,10 @@ package grammar
 // A determiner and a common-noun head establish number even across one
 // bounded prepositional modifier. Coordinations, relatives, collectives and
 // counterfactual singular “were” remain outside this rule.
+// A possessive is a modifier or an elliptical phrase (“my brother's are
+// older”), never the head noun that the verb agrees with.
+func possessive(word string) bool { return len(word) > 2 && word[len(word)-2:] == "'s" }
+
 func (s *grammarScan) nounSubjectAgreement(i int) {
 	if in(s.at(i, -1).word, "and or nor") || !s.subjectPosition(i) || !in(s.tokens[i].word, "the a an this that these those my your his her our their") {
 		return
@@ -11,7 +15,7 @@ func (s *grammarScan) nounSubjectAgreement(i int) {
 	for offset := 1; offset <= 5; offset++ {
 		token := s.at(i, offset)
 		labels := s.lex.words[token.word]
-		if token.word == "" || token.actual != token.word || labels&(noun|adjective|adverb) == 0 || in(token.word, "of in on with and or nor between among for from to at by near under over through about before after without within during against beside beneath behind beyond despite until since than as") {
+		if token.word == "" || token.actual != token.word || possessive(token.word) || labels&(noun|adjective|adverb) == 0 || in(token.word, "of in on with and or nor between among for from to at by near under over through about before after without within during against beside beneath behind beyond despite until since than as") {
 			break
 		}
 		if labels&noun != 0 && (in(s.at(i, offset+1).word, "is are was were has have") || in(s.at(i, offset+1).word, "of in on near beside behind under over above below with at by from beneath")) {

@@ -114,8 +114,8 @@ then select any combination of lenses:
 | --- | --- |
 | Proofreading | Spelling, repeated words, terminology, term consistency, and selected grammar and punctuation |
 | Clarity | Wordy phrases, jargon, clichés, unexplained acronyms, and long or complex sentences |
-| Directness | Passives that name their actor or cluster together, filler words, vague amounts and generalisations, qualifying phrases, and instructions that assume a task is easy or already known |
-| Inclusive language | Generic roles, exclusionary expressions, and accessibility wording |
+| Directness | Passives that name their actor or cluster together, intensifiers, vague amounts and generalisations where several cluster, qualifying phrases, and instructions that assume a task is easy or already known |
+| Inclusive language | Gendered occupations, exclusionary expressions, and accessibility wording |
 | Formulaic writing | Stock phrasing, rhetorical patterns, clustered stock vocabulary, repetition, emphatic punctuation, and quote, apostrophe, and em-dash style |
 
 Proofreading includes selected English verb agreement, infinitive, auxiliary,
@@ -129,7 +129,10 @@ is ready” and “fewer time,” while preserving “fewer time slots.”
 It also flags “weather” for “whether”, “Its not clear”, “to Ana and I” (→ “and
 me”), “less” with countable nouns (→ “fewer”), “last years prices” (→ “year’s”)
 and “effects” used as a verb; “could care less” gets an explanation without an
-edit. These include 15 reviewed Harper-port rules and 167 Figaro checks. Apply checks the exact current text and can
+edit. Everyday slips are covered too: “he don’t”, “we was”, “I seen”, “who’s
+book”, “the report’s are”, “loose your keys”, “should has”, “more easy”, “every
+students” and “depends of”. These include 15 reviewed Harper-port rules and 184
+Figaro checks. Apply checks the exact current text and can
 be undone; Ignore remembers only that rule at that occurrence. Uncertain cases
 and paragraphs with masked quoted/code context are left alone. See the
 [curated grammar scope](WRITING_HARPER.md) for examples and limits. When local
@@ -138,8 +141,8 @@ finding and one Apply action; different corrections remain separate.
 
 Further context checks catch “What dose this sign mean?” and “We all seam to
 agree,” while preserving “beware in the forest” and “a software rendered game.”
-Common technical words such as async, dotfiles and etag, lower-camel-case
-identifiers and acronyms defined in your note avoid misleading spelling advice.
+Common technical words such as async, dotfiles and etag and lower-camel-case
+identifiers avoid misleading spelling advice.
 Balanced multiline parentheses and literal end-of-day instructions receive
 fewer false warnings. Equivalent “there is/are” advice appears once even when
 both Clarity and Directness are selected; saved Ignore decisions still apply.
@@ -156,6 +159,23 @@ as correct while the vault is open, without adding them to your personal
 dictionary. A lowercase day or month gets its capital (“friday” → “Friday”),
 “alot” becomes “a lot”, and a capitalised name in mid-sentence is marked so you
 can add it, without a guess at a different word.
+
+Spelling leaves alone what a dictionary cannot know: an acronym in capitals
+(DOM, SQS, APIs), a unit symbol after a number (240 ms, 16 px), a handle such
+as @marco, and everyday modern words such as rollout, onboarding and wifi.
+Clarity still asks you to explain an acronym your note never defines. A reviewed
+typo typed in capitals (TEH) is still marked.
+
+An unfamiliar word your note keeps using is almost always a name or a term, so
+it is marked once, at its first occurrence: a capitalised word used twice, or
+any word used three times. **Add to dictionary** accepts it everywhere, and
+**Ignore this occurrence** there silences it for the note.
+
+A word spelled the British way in a note checked as American English, or the
+reverse, gets exactly one suggestion (“grey” → “gray”, “center” → “centre”)
+with a note saying which variety it is, and **Apply to all occurrences**. An
+“s” added to a plural or uncountable noun (“childrens”, “informations”) is
+marked, with the noun or its possessive as the suggestion.
 
 Formulaic writing points out several promotional words close together (such as
 “seamless”, “unlock” and “empower”), stock openings like “In today’s
@@ -192,7 +212,9 @@ share one entry that lists every reason, and Ignore covers them all. Escape
 returns to editing.
 
 - **Apply** offers a reviewed replacement when available; several replacements
-  are listed most likely first. Other hints give
+  are listed most likely first. Clarity and Inclusive language name the
+  alternatives they know when no replacement is safe to apply (“Consider
+  ‘many’ or ‘some’”), and show each as **Possible wording**. Other hints give
   examples for manual revision, such as naming the actor in a passive sentence.
 - **Ignore this occurrence** remembers that suggestion at that place in the note.
 - **Add to dictionary** accepts a spelling across this vault. English US/UK
@@ -250,18 +272,24 @@ expansion is correct. Code, math, metadata, and link destinations are protected;
 prose lenses also skip quoted passages. Number/unit spacing is not checked.
 
 Writing review avoids synonym-only advice for familiar words such as “remain,”
-“contains” and “however.” Clarity offers plain-language advice without a
-ready replacement only for wordy phrases such as “with the exception of” and
-formal words such as “facilitate”; everyday words such as “previous,” “delete”
-and “require” are left alone. Complex-sentence estimates start at 25 words.
+“contains” and “however.” Clarity offers Apply for phrases whose replacement
+is safe in any sentence, such as “prior to” → “before” and “in the near future”
+→ “soon”. For other wordy phrases and formal words such as “a number of” and
+“facilitate” it names the alternatives and leaves the edit to you; everyday
+words such as “previous,” “delete” and “require” are left alone. A shorter
+phrase inside a flagged one (“point in time” in “at this point in time”) is not
+flagged separately. Complex-sentence estimates start at 25 words.
 
 Directness flags a passive when it names its actor (“was written by Maya”) or
 when passives cluster: two in one sentence or three in one paragraph. A single
-passive without an actor is left alone. Filler words such as “very” and
-“really” get remove-if-empty advice. Vague amounts, rates and generalisations
-such as “generally,” “usually” and “often” get **Be specific**, which asks for
-the number, date or source behind the claim, whether it describes a change
-(“slowly building up”) or an action (“reading slowly”). Directness also leaves
+passive without an actor is left alone. Intensifiers such as “very”,
+“really” and “honestly” get remove-if-empty advice wherever they appear. Other
+modifiers are reviewed only where they cluster, two in one sentence or three in
+one paragraph, so a single “quickly” or “usually” is left alone. In a cluster,
+vague amounts, rates and generalisations such as “several,” “usually” and
+“often” get **Be specific**, which asks for the number, date or source behind
+the claim, whether it describes a change (“slowly building up”) or an action
+(“reading slowly”). Directness also leaves
 reviewed technical process descriptions alone. Timed maintenance, reviewed
 physical states, elliptical API descriptions and possessive-gerund reactions
 also stay unmarked. Concrete “there is/are” statements about location, quantity
@@ -272,9 +300,13 @@ context guards, not a claim to understand every sentence.
 Directness reviews words such as “simply,” “just,” and “easy” only in
 instructions or sentences addressed to the reader, such as “Simply run the
 installer.” Describing something as simple (“The algorithm is simple.”) is not
-flagged. “Obviously,” “of course,” and “everyone knows” are reviewed wherever
-they assume the reader already knows the answer. Inclusive language covers
-roles, exclusionary expressions, and accessibility wording.
+flagged. “Obviously” and “everyone knows” are reviewed wherever they assume
+the reader already knows the answer; “of course” only in a sentence addressed
+to the reader, because it is also an ordinary concession. Inclusive language
+reviews every gendered occupation alike (“fireman”, “fisherman”, “waitress”,
+and possessives such as “the policeman’s”), “master” and “slave” only as the
+computing pair in one paragraph, and expressions such as “sanity check”. It
+names an alternative; Apply stays reserved for the few reviewed replacements.
 
 Formulaic writing includes optional advice about emphatic punctuation such as
 “!!”, unspaced em dashes, and quotation marks or apostrophes that differ from

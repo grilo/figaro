@@ -2,13 +2,19 @@ package grammar
 
 func (s *grammarScan) wordChoices(i int) {
 	t, prev, next := s.tokens[i], s.at(i, -1), s.at(i, 1)
-	if t.word == "were" && in(prev.word, "know knows knew remember forgot find found check asked") && pronoun(next.word) && s.at(i, 2).word != "" && s.finite(i+2) {
+	// “I know were you live”: a plain present verb after a plural or
+	// first-person subject is as finite as an inflected one.
+	plain := in(next.word, "i you we they") && s.lex.words[s.at(i, 2).word]&base != 0 && s.lower(i+2)
+	if t.word == "were" && in(prev.word, "know knows knew remember forgot find found check asked") && pronoun(next.word) && s.at(i, 2).word != "" && (s.finite(i+2) || plain) {
 		s.emit("WereWhere", "Use “where” to introduce this reference to a place.", i, i, "where")
 	}
 	if t.word == "were" && s.initial(i) && in(next.word, "am is are was were do does did can could will would should") && pronoun(s.at(i, 2).word) {
 		s.emit("WereWhere", "Use “where” to ask about a place in this question.", i, i, "where")
 	}
-	if t.word == "where" && in(prev.word, "we you they") && s.subjectPosition(i-1) && next.word != "" && s.predicate(i+1) {
+	// “We where planning to leave”: only a subject-only pronoun, because “show
+	// you where planning starts” is a place.
+	progressive := in(prev.word, "we they") && s.lex.words[next.word]&gerund != 0 && s.lower(i+1)
+	if t.word == "where" && in(prev.word, "we you they") && s.subjectPosition(i-1) && next.word != "" && (s.predicate(i+1) || progressive) {
 		s.emit("WereWhere", "Use “were”, the past-tense verb, with this subject and predicate.", i, i, "were")
 	}
 	if t.word == "where" && s.initial(i) && in(next.word, "we you they") && s.at(i, 2).word != "" && s.predicate(i+2) {

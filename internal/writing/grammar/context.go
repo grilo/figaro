@@ -140,6 +140,7 @@ func (s *grammarScan) expand() error {
 		s.nounVerbConfusions(i)
 		s.pronounConstructions(i)
 		s.commonErrors(i)
+		s.everydayErrors(i)
 		if len(s.findings) > MaxFindings {
 			return ErrWorkLimit
 		}

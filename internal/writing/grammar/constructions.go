@@ -82,6 +82,10 @@ func (s *grammarScan) phraseConstructions(i int) {
 		existential := s.at(i, -2).word == "there" || be(prev) && i > 0 && s.initial(i-1)
 		if (copular(prev) && !existential) || in(prev, "get gets getting got") {
 			s.emit("UseToUsedTo", "Use “used to” when describing what someone is accustomed to.", i, i, "used")
+		} else if pronoun(prev) && s.subjectPosition(i-1) && s.lex.words[s.at(i, 2).word]&base != 0 && s.lower(i+2) && !s.followedByHyphen(i+1) {
+			// “I use to work there”: a present-tense “use” needs an object
+			// before “to” (“the tool I use to work” has one before the pronoun).
+			s.emit("UseToUsedTo", "Use “used to” for a past habit or state.", i, i, "used")
 		}
 	}
 	if t.word == "if" && s.initial(i) && pronoun(next.word) {

@@ -1,6 +1,7 @@
 /** Pure dictionary policy; loaded checkers are supplied by the adapter. */
 import { spellingPossessive } from './spellingModel.js';
 import { reviewedSpellingWord } from './spellingVocabulary.js';
+import { regionalSpelling, unpluralizedEnglishNoun } from './spellingVariantsModel.js';
 
 const maxSpellcheckSuggestions = 5;
 // No dictionary word is this long. Generating corrections for a longer token
@@ -57,6 +58,16 @@ export function reviewedSpellingCorrection(word, languages) {
         : languages.map(language => shortTypoCorrections.get(language)?.get(key)).find(Boolean) || null;
 }
 
+/**
+ * The active English variety's spelling of `word` when it is the other
+ * variety's (“grey” in American English, “color” in British), else null.
+ */
+export function regionalSpellingSuggestion(word, checkers, languages) {
+    const lower = word.normalize('NFC').toLocaleLowerCase();
+    const language = languages.length === 1 ? languages[0] : '';
+    return regionalSpelling(lower, language, value => checkers.some(checker => isDictionarySuggestion(checker, value)));
+}
+
 export function matchSuggestionCase(suggestion, word) {
     const value = String(suggestion || '');
     if (!value) return '';
@@ -87,8 +98,9 @@ function knownEnglishDerivation(knows, word) {
     const folded = lower.normalize('NFD').replace(/\p{M}/gu, '');
     if (folded !== lower) return /^[a-z]+$/u.test(folded) && (knows(folded) || knownEnglishDerivation(knows, folded));
     let match = /^([a-z]{4,})s$/u.exec(lower);
+    // “childrens” and “informations” have a possessive but no plural.
     if (match && !/(?:[sxzy]|ch|sh)$/u.test(match[1]) && !contractionStems.has(match[1])
-        && knows(match[1]) && knows(match[1] + '\'s')) return true;
+        && knows(match[1]) && knows(match[1] + '\'s') && !unpluralizedEnglishNoun(match[1], knows)) return true;
     match = /^un([a-z]{3,}ed)$/u.exec(lower);
     if (match && knows(match[1])) return true;
     match = /^re([a-z]{4,})$/u.exec(lower);
@@ -106,10 +118,17 @@ function knownEnglishDerivation(knows, word) {
     return false;
 }
 
+// Capitals alone mark an acronym or initialism (DOM, SQS, APIs), which no
+// dictionary can enumerate. They are names to explain, not spellings to
+// correct: the Clarity lens asks for a definition instead. A reviewed typo
+// typed in capitals (TEH) is still a typo.
+const acronymWord = /^\p{Lu}{2,5}s?$/u;
+
 export function isCorrectlySpelledProseWord(word, checkers, languages) {
     word = word.normalize('NFC');
     const possessive = spellingPossessive(word, languages);
     if (reviewedSpellingWord(word, languages) || possessive && reviewedSpellingWord(possessive.stem, languages)) return true;
+    if (acronymWord.test(possessive?.stem || word) && !reviewedSpellingCorrection(word, languages)) return true;
     const english = englishLanguages(languages);
     return checkers.some(checker => {
         const knows = value => checker.correct(value) || english && knownEnglishDerivation(value => checker.correct(value), value);
@@ -216,6 +235,16 @@ export function highConfidenceSuggestions(word, checkers, languages, { sentenceS
     const reviewed = reviewedSpellingCorrection(word, languages);
     // Reviewed corrections may restore a missing space; every word must be valid.
     if (reviewed && checkers.some(checker => reviewed.split(' ').every(part => isDictionarySuggestion(checker, part)))) return [reviewed];
+    if (englishLanguages(languages)) {
+        const known = value => checkers.some(checker => isDictionarySuggestion(checker, value));
+        // An “s” added to a plural or uncountable noun: the possessive or the noun itself.
+        const stem = /^([a-z]{3,})s$/u.exec(normalizedWord)?.[1];
+        const unpluralized = stem && known(stem) ? unpluralizedEnglishNoun(stem, known) : '';
+        if (unpluralized) return (unpluralized === 'plural' ? [`${stem}'s`, stem] : [stem]).filter(known);
+        // The other variety's spelling of a word has one right answer.
+        const regional = regionalSpellingSuggestion(normalizedWord, checkers, languages);
+        if (regional) return [regional];
+    }
     // A three-letter typo is too ambiguous for generated corrections: “ete”
     // could plausibly mean several unrelated words. Only retain a tiny,
     // explicit set of familiar transposition mistakes at this length.

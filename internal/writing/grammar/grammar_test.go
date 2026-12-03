@@ -81,7 +81,7 @@ func TestValidAndAmbiguousGrammarIsLeftAlone(t *testing.T) {
 		"We should, of course, help.", "We could of course have helped.", "The might of Rome was great.", "The might of fallen empires is remembered.", "The must of aged wine is dark.", "All you need do is ask.", "I need go only once.", "The will of the people matters.",
 		// A base form that is an adverb, comparative, preposition or bare adjective
 		// after the pronoun is not a verb missing its “-s”.
-		"It still works.", "He even tried twice.", "She better go now.", "He past the exam.", "It well may be true.",
+		"It still works.", "He even tried twice.", "She better go now.", "He walked past the exam hall.", "It well may be true.",
 		"He fast became a friend.", "It clear now.", "He like totally forgot.", "It like works.", "She near fainted.",
 		"I want\n\ngo home.", "She ￼ go home.", "He. Go home.", "She\n\ngo home.", "I want, go home.",
 	} {

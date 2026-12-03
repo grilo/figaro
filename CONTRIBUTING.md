@@ -761,7 +761,7 @@ Writing review preparation runs `scripts/vendor-writing.mjs` for the pinned
 remark/retext runtime and notices, then bundles the writing and activity workers.
 Vale's adapted source is vendored in `third_party/vale` and compiled by Go; its
 42 YAML rules and the pinned grammar dictionary are embedded from
-`internal/writing/styles`; 167 pure Go grammar checks are compiled from
+`internal/writing/styles`; 184 pure Go grammar checks are compiled from
 `internal/writing/grammar`. Native and cross builds
 need no Vale executable download or target preparation. Generated browser workers
 remain ignored; obsolete local CLI `.gz` files are ignored but never bundled.
@@ -1141,8 +1141,9 @@ rebuild the chevron when only the selected count changes.
 Preserve parsed emphasis, quote/possessive boundaries and numeric compounds in
 spelling. Mask technical identifiers only after separating Markdown delimiters;
 ambiguous slash/dot prose stays eligible, while explicit paths and recognized
-filename extensions remain protected. Check all-caps prose and keep ordinary
-capitalized suggestions case-matched. Normalize spelling lookup/storage keys
+filename extensions remain protected. Treat a word of two to five capitals as
+an acronym, check longer all-caps prose, and keep ordinary capitalized
+suggestions case-matched. Normalize spelling lookup/storage keys
 to NFC without normalizing note text or source coordinates.
 Keep URL-enclosing punctuation in the prose projection. Review new vocabulary
 entries separately from correction confidence; recognition never authorizes a

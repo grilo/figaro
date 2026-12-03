@@ -3,7 +3,7 @@
 ## Scope
 
 Proofreading adds 15 reviewed rules from **vale-cli/Harper 0.1.0** (derived from
-Harper 2.7) and 167 conservative Figaro grammar checks: 182 rule IDs in total.
+Harper 2.7) and 184 conservative Figaro grammar checks: 199 rule IDs in total.
 The second batch added 28 independent implementations reviewed against native
 Harper 2.10.0; the third expands their context and adds five pronoun/question
 checks. Policy 5 added 60 phrase, construction, word-boundary, and punctuation
@@ -292,7 +292,7 @@ replays the reviewed documents; they are now regression material, not holdout go
 
 ### Common errors from the proofreading review
 
-Policies 9 and 10 have **182 rule IDs**: 15 Vale-port rules and 167 pure Go checks;
+Policies 9 and 10 had **182 rule IDs**: 15 Vale-port rules and 167 pure Go checks;
 policy 10 only narrows PronounVerbAgreement (see the core agreement table). A
 later review of ordinary paragraphs and meeting notes found common errors with
 no finding. Five independently authored checks and four broadened families
@@ -329,6 +329,68 @@ probes cover the list-item existential, an object pronoun across emphasis, a
 curly-apostrophe possessive, a masked-code block and advisory Ignore. Replaying
 the reviewed manifests adds only the intended findings; the rules found no new
 matches in the repository's Markdown or about 1,000 dependency READMEs.
+
+### Everyday errors from the lens review
+
+Policy 11 has **199 rule IDs**: 15 Vale-port rules and 184 pure Go checks. A
+review that seeded 175 common native-speaker and learner errors into fresh notes
+found 81 with no finding. Seventeen independently authored checks and fourteen
+widened families close most of them; each requires a reviewed cue on both
+sides of the word and abstains without it.
+
+| Check | Reviewed example | Boundary | Apply |
+| --- | --- | --- | --- |
+| WhoseWhos | Who's book is this? → Whose; Whose going to fix this? → Who's | “who's” + a plain noun + a verb; “whose” + going to/coming/been/got, or a sentence-opening “whose the/a”. Preserve “who's there/next/been”, “whose book”, “the author whose book won” | Yes |
+| BareParticiple | I seen that movie → saw; We done it → did; I been working → have been | A pronoun opening its clause; preserve “Have you and I seen this?”, “were seen by”, “have done” | Yes |
+| ReasonIsBecause | The reason is because we ran out → that | “reason (why) is/was because”; before “of” it is advice only. Preserve “That is because…”, “We stopped because…” | Yes, except before “of” |
+| PluralApostrophe | The report's are due → reports | A plain determiner, a lowercase possessive with a regular plural, then “are/were”. Preserve “Ana's are newer”, “my brother's are older”, “the report's summary is” | Yes |
+| PastPassed | He past the exam → passed; walked passed the shop → past; the deadline has past → passed | A subject pronoun before “past” + an object; has/have/had + “past” at a boundary or before an adverb; a motion verb before “passed” + an object. Preserve “walked past the shop”, “has past experience”, “half past three”, “the bill passed the committee” | Yes |
+| WhomWho | Whom is coming to dinner? → Who | Sentence-opening “whom” + be + “-ing”, or + a reviewed third-person verb. Preserve “Whom did you invite?”, “Whom is this for?” | Yes |
+| ModalVerbForm | He should has finished → have; He can sings → sing; She must to go → go | A subject pronoun before the modal. “will/shall” stay with the port's advisory rule. Preserve “His will has been read”, “You can to some extent rely on it” | Yes |
+| BeAgree | I am agree with you → agree; She is agree → agrees | A form of “be” directly before “agree/disagree”. Preserve “We are agreed on the price”, “I am in agreement” | Yes |
+| DependOn | It depends of the weather → on | “depend/depends/depended/depending of”. Preserve “It depends, of course, on…” | Yes |
+| InterestingInterested | I am interesting in this job → interested | A personal subject with “be”, optionally one adverb, then “interesting in”. Preserve “This is interesting in many ways”, “It is interesting in that…” | Yes |
+| ExplainTo | He explained me the problem → to me; She said me that → to me | explain/say + me/us/him/them + a reviewed continuation. Preserve “explained the problem to me”, “told me that” | Yes |
+| BorrowLend | Can you borrow me a pen? → lend | borrow + me/us/him/them + a determiner or amount. Preserve “Can I borrow a pen?”, “She borrowed my pen” | Yes |
+| ThankGod | Thanks God it is Friday → Thank | Sentence-opening “Thanks God”. Preserve “Thanks, God bless you” | Yes |
+| AWomen | A women called this morning → woman | a/another/one/this/that/each/every + “women” before a verb, a boundary or “who/with/from”. Preserve “Two women called”, “This women's group”, “a women in tech meetup” | Yes |
+| BearWith | Please bare with me → bear | “bare with” + me/us/him/her/them. Preserve “bare feet”, “bare with no pictures” | Yes |
+| MoreComparative | is more easy to use → easier | A linking verb or degree word before “more” + a reviewed “-er” adjective, then “than/to/and/or/but/for” or a boundary. Preserve “more small businesses”, “more hard work ahead”, “more efficient” | Yes |
+| EveryPlural | Every students must sign → student | every/each + a plural-only noun before a verb, a boundary or a preposition. Preserve “every two weeks”, “every few days”, “every means”, “each of the students” | Yes |
+
+Widened families use the same rule IDs:
+
+- ToLoseTooLoose: “not to loose your keys”, “Did you loose your phone?”,
+  “Loosing the data” (a verb governor before, something one can be deprived of
+  after); “too loose”, “loose ends” and “a loose cable” stay.
+- NounVerbConfusion: “had a strange affect on him”, “the affects of the storm”,
+  “the new policy will effect everyone”, “will not effect our plans”; “showed a
+  strong affect on his face” and “will effect the transfer” stay.
+- PossessiveYour and YourPredicateAdjective: “Is this you're coat?”, “Thanks
+  for you help”, “I hope your well”; “I hope your well is not dry” stays.
+- PronounVerbAgreement and PronounInflectionBe: “He don't like” → “doesn't”,
+  “We was late” → “were”, for a pronoun in subject position.
+- NounSubjectAgreement: “People is” → “are” and “The news are” → “is” at the
+  start of a clause; “Each of the students have” → “has” and “One of the servers
+  are” → “is”. “The number of people is growing” and “One of the reasons people
+  are leaving is pay” stay. A possessive is never the head noun, so “My
+  brother's are older” is no longer changed to “is”.
+- SubjectPronoun: “Me and him went” → “He and I”, “Her and I went” → “She and I”.
+- ThenThan: “better then nothing”, “rather go then stay”, “other then that”;
+  “the other then left” stays.
+- ToTwoToo: “This is to much”; “It matters to many people” stays.
+- WereWhere: “I know were you live”, “We where planning to leave”; “show you
+  where planning starts” stays.
+- LessFewer: “less people”. MissingTo: “I want buy a car”. UseToUsedTo: “I use
+  to work there”; “the tool I use to work faster” and “Did you use to live
+  here?” stay.
+
+On the seeded notes, findings rose from 42 to 63 of 65 common errors, from 12
+to 23 of 40 learner errors, and from 40 to 81 of 97 further probes, with no
+finding from these checks on 74 correct look-alike sentences or on about
+147,000 words of the repository's own documentation. The shared corpus now has
+**666 positives and 1,201 valid/ambiguous examples**. Word order, tense choice
+(“I am living here since 2019”) and missing articles remain out of scope.
 
 ## Source and execution contract
 

@@ -46,10 +46,10 @@ with the note’s selected analysis language. There is no automatic language det
 | Dependency / immutable pin | Upstream and notices | Emitted checks / scope | Fix support |
 | --- | --- | --- | --- |
 | Vale 3.20.0 | [Vale release](https://github.com/vale-cli/vale/releases/tag/v3.20.0), MIT in `third_party/vale/LICENSE` | Embedded Go library; in-memory Figaro rules, projected prose, compatible JSON output | Style rules are advisory; reviewed grammar actions require exact source validation |
-| Harper port 0.1.0 + Figaro grammar 8 | Apache-2.0 rules/dictionary in `internal/writing/styles/Harper`; [reviewed scope](WRITING_HARPER.md) | Fifteen selected YAML rules and 167 pure Go checks in the existing native worker | Bounded allowlisted literal replacements; exact, editable source only |
+| Harper port 0.1.0 + Figaro grammar 11 | Apache-2.0 rules/dictionary in `internal/writing/styles/Harper`; [reviewed scope](WRITING_HARPER.md) | Fifteen selected YAML rules and 184 pure Go checks in the existing native worker | Bounded allowlisted literal replacements; exact, editable source only |
 | write-good `c9ceca7f574248a201d5524b001099c5626c7519` | [Pinned style source](https://github.com/vale-cli/write-good/tree/c9ceca7f574248a201d5524b001099c5626c7519), MIT in `internal/writing/styles/LICENSE` | Seven rules: Passive, TooWordy, Cliches, Illusions, So, ThereIs, Weasel; E-Prime and Vale built-ins disabled | Detection only; compatible retext evidence can contribute a phrase fix |
 | retext-passive 5.0.0 | [Source](https://github.com/retextjs/retext-passive), MIT | `retext-passive` plus native rule IDs; participle-based possible passive detection | Advisory only |
-| retext-simplify 8.0.0 | [Source](https://github.com/retextjs/retext-simplify), MIT | `retext-simplify` plus native message subtypes; all native phrases map to contextual wordiness or vocabulary advice | Seven reviewed phrase forms offer verified alternatives, case matched, contiguous source only |
+| retext-simplify 8.0.0 | [Source](https://github.com/retextjs/retext-simplify), MIT | `retext-simplify` plus native message subtypes; all native phrases map to contextual wordiness or vocabulary advice | A reviewed phrase table offers its own alternatives, case matched, contiguous source only; other matches name theirs as advice |
 | retext-repeated-words 5.0.0 | [Source](https://github.com/retextjs/retext-repeated-words), MIT | `retext-repeated-words`; possible adjacent repetition, including upstream intentional-pattern exceptions | Keep one occurrence when the mapping is safe |
 | retext-indefinite-article 5.0.0 | [Source](https://github.com/retextjs/retext-indefinite-article), MIT | English “a/an” with reviewed pronunciation exceptions and protected-context guards | Replace only the article; withhold uncertain pronunciation families |
 | retext-contractions 6.0.0 | [Source](https://github.com/retextjs/retext-contractions), MIT | Missing/misplaced contraction apostrophes; correct straight/curly punctuation is not a grammar warning | Keep the existing apostrophe style, or follow the prevailing authored style |
@@ -151,16 +151,26 @@ aliased targets; only safe explicit display aliases remain eligible prose.
 ## Editorial scope and source safety
 
 Plain language exposes all native simplification matches as contextual advice. Automatic
-simplification edits remain restricted to this reviewed set:
+simplification edits are restricted to the `reviewed` table in `core/writingAnalysisModel.js`,
+which holds only phrases whose replacement is safe in any sentence and supplies the
+replacements itself, whichever package reported the phrase:
 
-- `in order to` → `to`
-- `due to the fact that` → a retext-provided shorter alternative
-- `at this point in time` → a retext-provided shorter alternative
-- `utilize`, `utilizes`, `utilized`, `utilizing` → the corresponding simpler word
+- `in order to` → `to`; `due to the fact that` → `because`, `since`
+- `at this point in time` → `now`, `at this point`; `at the present time` → `now`
+- `prior to` → `before`; `in the event that` → `if`; `in the near future` → `soon`
+- `in spite of the fact that`, `despite the fact that` → `although`
+- `in close proximity to` → `near`; `with the exception of` → `except for`
+- `on a daily basis` → `daily`; `on a regular basis` → `regularly`
+- `whilst` → `while`; `numerous` → `many`
+- the forms of `utilize`/`utilise` → `use`, and of `commence` → `start`, `begin`
 
-Other simplification observations remain visible without Apply. The known noun
-“request” → “ask” problem restricts editing, not the availability of contextual
-advice. The redundant-acronym package separately supplies its reviewed acronym
+Other simplification observations remain visible without Apply. Their message names up to
+three alternatives collected from every package that reported the phrase (retext-simplify's
+`expected` and a Microsoft.Wordiness substitution's parameter), the examples show each as
+**Possible wording**, and a match the package would delete says so. The known noun “request” →
+“ask” problem restricts editing, not the availability of contextual advice. A phrase finding
+strictly inside a wider visible one (“point in time” in “at this point in time”) is suppressed
+in favour of the wider advice; findings on exactly the same text stay separate reasons. The redundant-acronym package separately supplies its reviewed acronym
 alternatives. Native style and Slopless substitutions never become edits directly. The separate
 reviewed grammar allowlist admits only bounded literal replacements after exact-match and
 source-mapping validation.
@@ -226,9 +236,9 @@ consonant-sounding vowels (“a unicorn,” “a European”) and silent consona
 (“an hour,” “an honest answer”). Unknown `u`/`eu` families and dialect-dependent
 `herb`/`historic`, SQL, and URL pronunciations are withheld. Reviewed cases can
 span a soft wrap within eligible prose; context cannot cross protected spans.
-Fifteen reviewed Harper-port rules and 167 pure Go checks add conservative agreement, infinitive,
+Fifteen reviewed Harper-port rules and 184 pure Go checks add conservative agreement, infinitive,
 auxiliary, number, possessive, homophone, word-choice, compound-subject, question, phrase,
-word-boundary, ordinal, capitalization, and comma coverage (177 IDs). Reviewed
+word-boundary, ordinal, capitalization, comma and everyday-error coverage (199 IDs). Reviewed
 preposition/word-choice contexts and determiner-led noun-subject auxiliaries add usage coverage;
 fewer → less preserves countable noun compounds. Selected adjacent-pronoun conflicts remain
 advisory. These are selected patterns, not complete grammar analysis; see [the grammar
@@ -260,8 +270,8 @@ words. The local check preserves eligible long-sentence coverage when native sen
 disagree. The explanation distinguishes measured length from formula
 estimates and includes a general splitting/simplifying example; no automatic
 rewrite or reading-grade score is offered, and the estimates do not measure
-writing quality. Mapping/configuration version 25 includes package pins, editorial policy version 9,
-spelling vocabulary version 6,
+writing quality. Mapping/configuration version 29 includes package pins, editorial policy version 11,
+spelling vocabulary version 7,
 reviewed terms/acronym exceptions, and formula options so stale findings cannot survive a policy
 change. All prose
 lenses support English US/UK, save independently with the existing version 3
@@ -387,22 +397,49 @@ un- before a known past participle (`untagged`), re- before a known verb
 (`rescan`), multi- before a known word (`multiline`), and -able after a known
 verb (`reviewable`, `resizable`). Soft c/g stems and words with an -ible
 spelling stay flagged (`noticable`, `accessable`), and accented loanwords
-match their unaccented entry (`clichés`).
+match their unaccented entry (`clichés`). The plural rule excludes nouns that
+take no “s”, decided by `unpluralizedEnglishNoun` in
+`core/spellingVariantsModel.js`: an irregular plural (`childrens`, `womens`,
+any “-men” whose “-man” is a word) and a reviewed uncountable noun
+(`informations`, `equipments`). These get the possessive and the noun, or the
+noun alone, as replacements.
 
-The reviewed English vocabulary in `core/spellingVocabulary.js` (version 6)
+The reviewed English vocabulary in `core/spellingVocabulary.js` (version 7)
 recognizes common technical, keyboard/OS, interface and note-taking terms such
 as async, middleware, Cmd, backend, stylesheet, tooltip, strikethrough,
-backlinks, callouts, frontmatter and Kanban, plus a small list of general words
-the dictionary lacks. Names and acronyms such as macOS, GTK, WebKitGTK, UI and
-Gantt match only their exact casing. Acronym plurals require a recognized
-acronym stem. All-caps words are checked instead of exempted by shape.
+backlinks, callouts, frontmatter and Kanban, plus general words the dictionary
+lacks, including everyday workplace and technology words (rollout, runbook,
+onboarding, standup, signup, chatbot, hostname, wifi). Names such as macOS,
+WebKitGTK, Gantt, Covid and Wi-Fi match only their exact casing.
+
+Spelling does not flag what a dictionary cannot know. A word of two to five
+capitals, with an optional plural “s” or possessive, is an acronym in every
+language (DOM, SQS, APIs); the Clarity lens asks for its definition instead. A
+reviewed correction typed in capitals (TEH) and longer shouted words are still
+checked. `core/spellingModel.js` leaves out a reviewed unit symbol directly
+after a digit (`240 ms`, `16 px`, `50 MiB`) and a handle such as `@marco`. The
+handle stays prose for the other lenses, because masking it would withhold
+context-sensitive grammar for its whole paragraph.
+
+With one English variety active, `regionalSpelling` in
+`core/spellingVariantsModel.js` gives the other variety’s spelling of a word
+exactly one replacement (`grey` → `gray`, `center` → `centre`), which the
+active dictionary must know. It uses a reviewed pair list and ending patterns
+(-our/-or, -ise/-ize, -yse/-yze, doubled l, -ogue/-og); a pattern that could
+turn a typo into a word (`aftre`, `sence`, `thae`) is listed word by word
+instead. The observation carries `variety`, so the finding says which
+spelling it is, and is bulk-safe.
+
+An unfamiliar word the note keeps using is almost always a name or a term.
+`resolveWritingFindings` keeps one finding at its first occurrence (**Unfamiliar
+word**, with the count) when every occurrence is capitalised and there are two,
+or when there are three of any word; possessives count with their stem, and
+words with a reviewed or regional correction stay marked everywhere. An
+occurrence Ignore on that finding therefore silences the word for the note.
 Every replacement a lens offers is recognized, so applying one never creates a
 spelling finding: inclusive alternatives such as allowlist and blocklist,
 consistent-term forms such as ebook, and terminology product names in their
 exact casing (a miscased GraphQL is still flagged).
-Forward/reverse definitions in visible spelling prose recognize three-to-five-letter
-acronyms for the current note only. Adding or removing a definition immediately
-changes eligibility without storing document context in the word-suggestion cache.
 Shared technical masking protects URLs, email, explicit paths, known filename
 extensions, and identifiers including lower camel case; slash/dot-separated prose stays eligible.
 NFC lookup
@@ -424,7 +461,7 @@ invented possessive apostrophes are withheld, while reviewed contraction shapes
 remain available. Generated English alternatives cannot merely remove a final
 plural `s` from an unknown word. Recognition of a term never
 authorizes a rewrite. Analysis parsing and resolution remain worker-only; no scans are added
-to input handlers. Mapping/configuration version 25 invalidates older evidence.
+to input handlers. Mapping/configuration version 29 invalidates older evidence.
 
 ## Corpus context guards
 

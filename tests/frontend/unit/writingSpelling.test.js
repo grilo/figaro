@@ -5,6 +5,7 @@ import { resolveWritingFindings } from '../../../frontend/js/core/writingAnalysi
 import { createWritingResultsView } from '../../../frontend/js/views/writingResultsView.js';
 import { spellingPossessive, spellingSentenceStart } from '../../../frontend/js/core/spellingModel.js';
 import { acceptedSpelling } from '../../../frontend/js/core/spellingDictionaryModel.js';
+import { createWritingDecision } from '../../../frontend/js/core/writingDecisionsModel.js';
 import { inclusiveAlternatives } from '../../../frontend/js/core/writingPackagePolicy.js';
 import { termGroups, capitalizationGroups } from '../../../frontend/js/core/writingAdditionalRules.js';
 import { writingTerminology } from '../../../frontend/js/core/writingTextlintModel.js';
@@ -33,7 +34,9 @@ test('resolved spelling suggestions keep the likeliest correction first instead 
     const observations = await writingSpellingObservations(source, 'en-GB', async () => dictionary('en-GB'));
     const findings = resolveWritingFindings({ source, observations, preferences: { lenses: ['spelling'], language: 'en-GB' } })
         .groups.flatMap(group => group.findings);
-    for (const [actual, first] of [['dont', 'don\'t'], ['thats', 'that\'s'], ['color', 'colour']]) {
+    // The other variety's spelling has exactly one answer, safe at every occurrence.
+    expect(observations.find(item => item.actual === 'color')).toMatchObject({ replacements: ['colour'], bulkSafe: true, variety: 'en-GB' });
+    for (const [actual, first] of [['dont', 'don\'t'], ['thats', 'that\'s']]) {
         const item = observations.find(item => item.actual === actual), finding = findings.find(item => item.actual === actual);
         expect(item.replacements.length).toBeGreaterThan(1);
         expect(item.replacements[0]).toBe(first);
@@ -289,4 +292,63 @@ test('never searches for corrections of a token no dictionary word could match',
     const observations = await writingSpellingObservations(source, 'en-US', async () => checker);
     expect(observations.find(item => item.actual === sequence)).toMatchObject({ replacements: [] });
     expect(suggest.mock.calls.flat().some(word => word.length > 48)).toBe(false);
+});
+
+test.each([
+    ['en-US', 'The grey kerb by the theatre was organised by a jewellery maker.', { grey: 'gray', kerb: 'curb', theatre: 'theater', organised: 'organized', jewellery: 'jewelry' }, 'This is the British spelling. This note is checked as American English.'],
+    ['en-GB', 'The color of the center was organized.', { color: 'colour', center: 'centre', organized: 'organised' }, 'This is the American spelling. This note is checked as British English.'],
+])('%s offers the one regional spelling of a word, says which variety it is, and allows Apply to all', async (language, source, expected, message) => {
+    const observations = await writingSpellingObservations(source, language, async () => dictionary(language));
+    expect(Object.fromEntries(observations.map(item => [item.actual, item.replacements]))).toEqual(
+        Object.fromEntries(Object.entries(expected).map(([word, replacement]) => [word, [replacement]])));
+    expect(observations.every(item => item.bulkSafe && item.variety === language)).toBe(true);
+    const findings = resolveWritingFindings({ source, observations, preferences: { lenses: ['spelling'], language } }).groups.flatMap(group => group.findings);
+    expect(findings.map(finding => finding.message)).toEqual(observations.map(() => message));
+    // A capital at the sentence start keeps its case.
+    const [capital] = await writingSpellingObservations(language === 'en-US' ? 'Colour matters.' : 'Color matters.', language, async () => dictionary(language));
+    expect(capital.replacements).toEqual([language === 'en-US' ? 'Color' : 'Colour']);
+});
+
+test.each(['en-US', 'en-GB'])('%s flags an “s” added to a plural or uncountable noun and offers the noun or its possessive', async language => {
+    const source = 'The childrens toys and the informations, equipments and softwares arrived with the womens coats.';
+    const observations = await writingSpellingObservations(source, language, async () => dictionary(language));
+    expect(Object.fromEntries(observations.map(item => [item.actual, item.replacements]))).toEqual({
+        childrens: ['children\'s', 'children'], informations: ['information'], equipments: ['equipment'], softwares: ['software'], womens: ['women\'s', 'women'] });
+    // Regular plurals the small dictionary omits are still derived from their noun.
+    expect(await writingSpellingObservations('The installers, specimens and meetings were fine.', language, async () => dictionary(language))).toEqual([]);
+});
+
+test.each(['en-US', 'en-GB'])('%s leaves unit symbols after a number, handles and everyday modern words unflagged', async language => {
+    const getChecker = async () => dictionary(language);
+    const clean = 'Latency went from 180 ms to 240 ms at 16 px and 50 MiB, or 3 kB per 5 hrs. Ping @marco and @ana.silva about it. '
+        + 'The rollout needs a runbook before the cutover; the standup covers onboarding, the signup flow, a chatbot, the hostname, wifi and Wi-Fi since Covid.';
+    expect(await writingSpellingObservations(clean, language, getChecker)).toEqual([]);
+    // The same letters without a number, and a typo after a number, are still checked.
+    const checked = await writingSpellingObservations('The px value is wrong. In 2019 teh team moved. Mail marco soon.', language, getChecker);
+    expect(checked.map(item => item.actual)).toEqual(['px', 'teh', 'marco']);
+});
+
+test('an unfamiliar word used repeatedly is reviewed once, at its first occurrence, and Ignore there covers the note', async () => {
+    const source = 'Priya met Okafor. Priya and Okafor agreed that Priya\'s plan works. The reqs changed; reqs slipped. We recieve mail, and they recieve mail, and I recieve mail.';
+    const observations = await writingSpellingObservations(source, 'en-US', async () => dictionary('en-US'));
+    const resolve = decisions => resolveWritingFindings({ source, observations, decisions, language: 'en-US', preferences: { lenses: ['spelling'], language: 'en-US' } });
+    const result = resolve([]), shown = result.groups.flatMap(group => group.findings);
+    // Names twice, other words three times; “reqs” appears twice and a reviewed correction is one answer everywhere.
+    expect(shown.map(finding => [finding.actual, finding.from])).toEqual([
+        ['Priya', 0], ['Okafor', 10], ['reqs', source.indexOf('reqs')], ['reqs', source.lastIndexOf('reqs')],
+        ...[...source.matchAll(/recieve/g)].map(match => ['recieve', match.index])]);
+    expect(shown[0]).toMatchObject({ title: 'Unfamiliar word', repeated: 3,
+        message: '“Priya” appears 3 times in this note, so it is probably a name. Add it to your dictionary to stop checking it. Only this first occurrence is marked.' });
+    expect(shown[1]).toMatchObject({ title: 'Unfamiliar word', repeated: 2 });
+    expect(shown[2].title).toBe('Check spelling');
+    expect(result.findings.filter(finding => finding.suppressed === 'Repeated unfamiliar word; reviewed at its first occurrence').map(finding => finding.actual))
+        .toEqual(['Priya', 'Okafor', 'Priya\'s']);
+    const ignored = createWritingDecision(shown[0], source, 'en-US', 'occurrence', 'priya');
+    expect(resolve([ignored]).groups.flatMap(group => group.findings).map(finding => finding.actual)).not.toContain('Priya');
+    // A lowercase word needs three occurrences, and says it may also be a mistake.
+    const term = 'The frobnicator runs. A frobnicator stops. Each frobnicator waits.';
+    const [first, ...rest] = resolveWritingFindings({ source: term, observations: await writingSpellingObservations(term, 'en-US', async () => dictionary('en-US')),
+        language: 'en-US', preferences: { lenses: ['spelling'], language: 'en-US' } }).groups.flatMap(group => group.findings);
+    expect(rest).toEqual([]);
+    expect(first.message).toBe('“frobnicator” appears 3 times in this note. Add it to your dictionary if it is a term you use, or correct it. Only this first occurrence is marked.');
 });

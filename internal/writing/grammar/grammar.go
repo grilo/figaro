@@ -9,7 +9,7 @@ import (
 	"unicode"
 )
 
-const Version = "10"
+const Version = "11"
 const MaxTokens = 65536
 const MaxFindings = 32768
 
@@ -169,7 +169,7 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 		if modal && v.word == "of" && i+2 < len(tokens) && tokens[i+2].clause == t.clause && l.isParticiple(tokens[i+2].word) {
 			add("ModalOf", "Use “have” after this modal verb.", v, "have")
 		}
-		if in(t.word, "want wants wanted") && l.words[v.word]&base != 0 && (l.words[v.word]&noun == 0 || in(v.word, "go be do learn understand know say see ask tell leave return")) && v.actual == v.word {
+		if in(t.word, "want wants wanted") && l.words[v.word]&base != 0 && (l.words[v.word]&noun == 0 || in(v.word, "go be do learn understand know say see ask tell leave return buy get make take eat come")) && v.actual == v.word {
 			add("MissingTo", "Use “to” before this infinitive verb.", v, "to "+v.actual)
 		}
 		if len(findings) > MaxFindings {

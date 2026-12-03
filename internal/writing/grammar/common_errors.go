@@ -109,7 +109,7 @@ func (s *grammarScan) compoundObjectMe(i int) {
 func (s *grammarScan) lessFewer(i int) {
 	t, prev := s.tokens[i], s.at(i, -1).word
 	// After a noun, “less” can mean minus: “the price less fees.”
-	nounBefore := !in(prev, "far even still") && s.lex.words[prev]&noun != 0 && s.lex.words[prev]&(past|third) == 0 && !be(prev) && !modal(prev)
+	nounBefore := !in(prev, "far even still have has had") && s.lex.words[prev]&noun != 0 && s.lex.words[prev]&(past|third) == 0 && !be(prev) && !modal(prev)
 	// A hyphenated suffix (“watcher-less paths”) is not a quantifier.
 	suffix := t.from > 0 && strings.ContainsRune("-‐‑", s.chars[t.from-1])
 	if t.word != "less" || suffix || nounBefore || in(prev, "the no much or") || s.at(i, 1).word == "" || !s.lower(i+1) || s.followedByHyphen(i+1) {
@@ -117,7 +117,8 @@ func (s *grammarScan) lessFewer(i int) {
 	}
 	head := s.at(i, 1).word
 	labels := s.lex.words[head]
-	if labels&pluralNoun == 0 || labels&(singularNoun|adjective|adverb) != 0 || massUnit(head) != "" {
+	// “people” is labelled both ways (“a people”); after “less” it is the plural.
+	if head != "people" && (labels&pluralNoun == 0 || labels&(singularNoun|adjective|adverb) != 0 || massUnit(head) != "") {
 		return
 	}
 	if in(head, "years months weeks days hours minutes seconds dollars euros pounds cents miles kilometers kilometres meters metres feet inches calories bytes kilobytes megabytes gigabytes percent points degrees earnings savings winnings proceeds thanks news means series species data media criteria clothes goods funds resources") {

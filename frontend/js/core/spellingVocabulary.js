@@ -3,7 +3,7 @@ import { writingTerminology } from './writingTextlintModel.js';
 /** Reviewed English technical and general vocabulary supplements the bundled small dictionary.
  * Recognition only: these entries do not authorize replacements or infer identity.
  */
-export const spellingVocabularyVersion = '6';
+export const spellingVocabularyVersion = '7';
 const technicalWords = new Set([
     'args', 'backoff', 'backoffs', 'ctrl', 'debounce', 'debounced', 'debounces', 'debouncing',
     'fn', 'lifecycle', 'lifecycles', 'sigint', 'unref', 'whatwg',
@@ -39,10 +39,21 @@ const technicalWords = new Set([
 const exactWords = new Set([
     'CLI', 'CLIs', 'CSV', 'CSVs', 'Flatpak', 'GTK', 'Gantt', 'KDE', 'KaTeX', 'PKM', 'PNG', 'PNGs', 'SVG', 'SVGs',
     'UI', 'UIs', 'UTF', 'UX', 'Wayland', 'WebKit', 'WebKitGTK', 'WebView', 'iPadOS', 'macOS',
+    'Covid', 'Wi-Fi',
 ]);
 // Reviewed general English words that the bundled small dictionaries omit and
 // that no conservative derivation rule in spellingSuggestionsModel.js reaches.
-const generalWords = new Set(['transformative']);
+const generalWords = new Set(['transformative',
+    // Everyday workplace and technology words newer than the bundled dictionaries.
+    'addon', 'addons', 'audiobook', 'audiobooks', 'autocorrect', 'biometric', 'biometrics', 'bluetooth', 'captcha', 'captchas',
+    'chatbot', 'chatbots', 'cutover', 'cutovers', 'cybersecurity', 'deprioritize', 'deprioritized', 'donut', 'donuts',
+    'ethernet', 'fintech', 'handoff', 'handoffs', 'homeschool', 'hostname', 'hostnames', 'hotspot', 'hotspots',
+    'impactful', 'incentivize', 'incentivized', 'incentivizes', 'influencer', 'influencers', 'livestream', 'livestreams',
+    'lockdown', 'lockdowns', 'offboarding', 'ok', 'onboard', 'onboarded', 'onboarding', 'passcode', 'passcodes',
+    'rideshare', 'ridesharing', 'roadmap', 'roadmaps', 'rollout', 'rollouts', 'runbook', 'runbooks', 'signoff', 'signoffs',
+    'signup', 'signups', 'skillset', 'skillsets', 'standup', 'standups', 'staycation', 'superfood', 'superfoods',
+    'telehealth', 'timeframe', 'timeframes', 'touchpoint', 'touchpoints', 'uptime', 'vlog', 'vlogs',
+    'walkthrough', 'walkthroughs', 'wifi']);
 // Terminology fixes are exact product spellings; other casings stay flagged.
 const terminologyWords = new Set(writingTerminology);
 
