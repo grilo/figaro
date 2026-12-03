@@ -15,6 +15,11 @@ func (s *grammarScan) nounSubjectAgreement(i int) {
 	for offset := 1; offset <= 5; offset++ {
 		token := s.at(i, offset)
 		labels := s.lex.words[token.word]
+		// “The people who came yesterday were helpful”: the head is before
+		// the relative clause, not inside it.
+		if in(token.word, "who whom whose which that where when") {
+			break
+		}
 		if token.word == "" || token.actual != token.word || possessive(token.word) || labels&(noun|adjective|adverb) == 0 || in(token.word, "of in on with and or nor between among for from to at by near under over through about before after without within during against beside beneath behind beyond despite until since than as") {
 			break
 		}
@@ -39,6 +44,10 @@ func (s *grammarScan) nounSubjectAgreement(i int) {
 		return
 	}
 	w := s.tokens[head].word
+	// “The first two are done”: a number as head is plural whatever its label.
+	if numberCue(w) != 0 || in(w, "one dozen hundred thousand million") {
+		return
+	}
 	if in(w, "series species means fish sheep deer police staff team family group lot number couple pair majority minority percent cent dollars pounds years miles hours minutes news data media crew class government public people") || massUnit(w) != "" {
 		return
 	}

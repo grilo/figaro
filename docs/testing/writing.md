@@ -632,7 +632,7 @@ local dispatch measurements, not a guarantee for every document or platform.
 ## Curated grammar regression coverage
 
 [The grammar contract](../WRITING_HARPER.md#verification-and-maintenance) owns
-the 15-rule port corpus and 184 pure Go checks. Run `npm run test:focus --
+the 15-rule port corpus and 213 pure Go checks. Run `npm run test:focus --
 writing-grammar`, `go test ./internal/writing/...`, and the nested Vale race
 suite. The checked-in native bridge fixture is verified by Go and consumed by
 frontend projection/action tests. The shared reviewed minimal-pair corpus also runs directly against the pure
@@ -673,6 +673,17 @@ explicit link labels, masked code/technical text, Unicode repetition and
 multiline advisory spans. The native reference comparison includes the 60
 Harper families and MassNouns; the independent noun-subject rule has no claimed
 matching Harper rule ID. Report corpus judgments separately from native parity.
+
+Grammar policy 12 minimal pairs in the shared corpus own the 29 tense, article
+and word-order checks and their widened families. The pure corpus test runs
+them with the shipped tagger, because a fake cannot show how the model labels a
+sentence that contains an error. `TestTaggedChecksNeedTheTagger` owns the port:
+the three tagger checks abstain without it and no marker check changes.
+`TestTaggingPresentsTreebankSentences` owns the sentence shape given to the
+tagger, and `TestLearnerChecksDoNotRepeatOrMisreadPlurals` owns the single
+report of a correction two checks agree on and the plural relabelling.
+`TestWordListLookupMatchesWholeWords` owns the whole-word boundary of the
+lookup that every check uses.
 
 Grammar policy 11 minimal pairs in the shared corpus own the seventeen
 everyday-error checks and the widened families, each with its valid look-alikes;

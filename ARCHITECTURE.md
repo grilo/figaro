@@ -1702,7 +1702,7 @@ misses, and handles reviewed/uncertain article pronunciations; exact source
 mapping is separate from editorial suitability. The resolver owns the reviewed
 plain-language replacement table and gathers the alternatives named by each
 package for manual editing.
-Mapping version 29 includes curated grammar policy 11, the local formulaic frames, package pins, reviewed terms/acronym
+Mapping version 29 includes curated grammar policy 12, the local formulaic frames, package pins, reviewed terms/acronym
 exceptions, editorial policy version 11, spelling vocabulary version 7, and formula options in
 snapshot
 identity. The resolver keeps formula and length advice distinct, merging only equivalent
@@ -1862,7 +1862,7 @@ boundary for `.config/spelling-dictionary.json`, preserving unreadable data.
 
 ### Native grammar, Vale, workers and lens preferences
 
-`internal/writing/grammar` owns 160 bounded pure English decisions and lexical
+`internal/writing/grammar` owns 213 bounded pure English decisions and lexical
 transformations, including bounded noun/verb, homophone, and pronoun/question
 context, reviewed phrase mappings, and punctuation/number mechanics.
 `phrase_rules.go` prepares a first-word lookup eagerly with the lexicon;
@@ -1873,9 +1873,18 @@ Noun-subject checks require a bounded determiner/common-noun phrase and an
 adjacent auxiliary; they do not infer agreement across a preposition.
 Reviewed split-word and lexical corrections suppress only competing pronoun
 agreement at the same start.
+`learner_tense.go` and `learner_articles.go` hold the tense, article and
+word-order checks that need a marker in the sentence. `learner_tagged.go` holds
+the checks that need the reading a word has in its sentence; they depend on the
+`Tagger` port declared in `grammar.go`, a function from the words of one
+sentence to Penn Treebank labels, and abstain when the lexicon has none.
+`tagging.go` presents each sentence to it in the shape the model was trained on
+(punctuation and the parts of a contraction as separate words) and gives every
+token one label. The package still imports no model.
 Its possessive-gerund guard distinguishes bounded infinitive/auxiliary
 chains from the later finite predicate without performing I/O. `grammar_adapter.go` composes them
-with the existing Vale engine
+with the existing Vale engine, supplies the tagger port from the perceptron model that engine
+already loads (one shared copy),
 and translates rune spans into the bridge contract. `parts.go` plans the scan as a pure split of
 the projected prose after blank lines into parts of at most 64 KiB; the adapter reviews each part,
 adds its line offset, and keeps the previous scan's parts by content hash so an edit rescans only

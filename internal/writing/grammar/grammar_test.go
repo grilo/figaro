@@ -4,6 +4,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/jdkato/prose/v3/tag"
 )
 
 func testLexicon(t *testing.T) Lexicon {
@@ -12,7 +14,24 @@ func testLexicon(t *testing.T) Lexicon {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return NewLexicon(string(b))
+	return NewLexicon(string(b)).WithTagger(testTagger(t))
+}
+
+// The shipped tagger, as the native adapter wires it: a fake could not show
+// how a real model labels a sentence that contains an error.
+func testTagger(t *testing.T) Tagger {
+	t.Helper()
+	model, err := tag.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return func(words []string) []string {
+		labels := make([]string, len(words))
+		for i, token := range model.Tag(words) {
+			labels[i] = token.Tag
+		}
+		return labels
+	}
 }
 func TestConservativeGrammarCorrections(t *testing.T) {
 	lex := testLexicon(t)
@@ -128,5 +147,92 @@ func TestCommonErrorBoundaries(t *testing.T) {
 	got, err := lex.Analyze("The migration is almost done,\ntheir is one table left.")
 	if err != nil || len(got) != 1 || got[0].Rule != "TheirToThere" || got[0].Replacement != "there" {
 		t.Fatalf("comma-joined existential: %+v %v", got, err)
+	}
+}
+
+// The tagger is a port. Without one the checks that need it abstain and no
+// other check changes; with one, each token is labelled once.
+func TestTaggedChecksNeedTheTagger(t *testing.T) {
+	b, err := os.ReadFile("../styles/config/dictionaries/harper.dict")
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain := NewLexicon(string(b))
+	for _, source := range []string{"She very happy.", "Can you open window?", "My brother go to school every day.", "Yesterday my brother go to school."} {
+		if got, err := plain.Analyze(source); err != nil || len(got) > 0 {
+			t.Errorf("without a tagger %q: %+v %v", source, got, err)
+		}
+		if got, err := testLexicon(t).Analyze(source); err != nil || len(got) != 1 {
+			t.Errorf("with a tagger %q: %+v %v", source, got, err)
+		}
+	}
+	// A marker check does not depend on it.
+	if got, err := plain.Analyze("Yesterday I go to the store."); err != nil || len(got) != 1 || got[0].Rule != "PastTimeTense" {
+		t.Errorf("marker check: %+v %v", got, err)
+	}
+}
+
+func TestTaggingPresentsTreebankSentences(t *testing.T) {
+	var sentences [][]string
+	fake := func(words []string) []string {
+		sentences = append(sentences, append([]string{}, words...))
+		labels := make([]string, len(words))
+		for i, word := range words {
+			labels[i] = "T:" + word
+		}
+		return labels
+	}
+	chars := []rune("I don’t know, she said. We're here ￼ now\n\nNext part")
+	lex := Lexicon{tagger: fake}
+	tokens := []token{}
+	text, searched := string(chars), 0
+	for _, f := range strings.Fields("I don’t know she said We're here now Next part") {
+		at := searched + strings.Index(text[searched:], f)
+		searched = at + len(f)
+		from := len([]rune(text[:at]))
+		tokens = append(tokens, token{word: strings.ToLower(f), actual: f, from: from, to: from + len([]rune(f))})
+	}
+	tagTokens(lex.tagger, chars, tokens)
+	want := [][]string{{"I", "do", "n't", "know", ",", "she", "said", "."}, {"We", "'re", "here", "X", "now"}, {"Next", "part"}}
+	if len(sentences) != len(want) {
+		t.Fatalf("sentences: %q", sentences)
+	}
+	for i := range want {
+		if strings.Join(sentences[i], " ") != strings.Join(want[i], " ") {
+			t.Errorf("sentence %d: %q, want %q", i, sentences[i], want[i])
+		}
+	}
+	// A contraction keeps the label of its first part; sentences are numbered.
+	if tokens[1].pos != "T:do" || tokens[5].pos != "T:We" || tokens[0].sentence != 0 || tokens[5].sentence != 1 || tokens[8].sentence != 2 {
+		t.Errorf("labels: %+v", tokens)
+	}
+}
+
+// Corrections two checks agree on are reported once, and a dictionary plural
+// that the port labels singular is read as plural.
+func TestLearnerChecksDoNotRepeatOrMisreadPlurals(t *testing.T) {
+	lex := testLexicon(t)
+	got, err := lex.Analyze("I bought car last year.")
+	if err != nil || len(got) != 1 || got[0].Replacement != "a car" {
+		t.Errorf("repeat: %+v %v", got, err)
+	}
+	for _, source := range []string{"His definitions are clear.", "Their findings were published.", "The attachments are large."} {
+		if got, err := lex.Analyze(source); err != nil || len(got) > 0 {
+			t.Errorf("plural %q: %+v %v", source, got, err)
+		}
+	}
+}
+
+func TestWordListLookupMatchesWholeWords(t *testing.T) {
+	for _, c := range []struct {
+		word, list string
+		want       bool
+	}{
+		{"a", "an a", true}, {"an", "banana an", true}, {"ab", "abc ab", true}, {"ab", "abc xab", false},
+		{"", "a b", false}, {"same", "the same", true}, {"sam", "the same", false}, {"the", "the", true}, {"long", "", false},
+	} {
+		if got := in(c.word, c.list); got != c.want {
+			t.Errorf("in(%q, %q) = %v", c.word, c.list, got)
+		}
 	}
 }

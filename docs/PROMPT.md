@@ -2489,7 +2489,7 @@ once at its earliest matching line, and save/move projections refresh targets.
   labelled general example and Ignore, never a guessed expansion or automatic replacement. No
   number/unit spacing rule is bundled; `8.1Mib`, `10MB`, and `20ms` remain untouched.
 - Vale is compiled from adapted, pinned source into the Go backend. Its 42 bundled YAML rules,
-  pinned grammar dictionary, 184 pure Go grammar checks, and local sentence model initialize eagerly
+  pinned grammar dictionary, 213 pure Go grammar checks, part-of-speech tagger, and local sentence model initialize eagerly
   in memory; no executable extraction, helper process, host configuration, or vault text file is
   needed. Initialization never gates typing or shutdown.
 - Eager local workers run the pinned retext/textlint checks and existing conservative nspell logic;
@@ -2515,8 +2515,8 @@ once at its earliest matching line, and save/move projections refresh targets.
 
 - The mapping/configuration signature is version 29 and includes package pins, editorial policy
   version 11, spelling vocabulary version 7, reviewed terminology/acronym exceptions, and readability
-  thresholds. The signature also pins curated Harper 0.1.0 and Figaro grammar policy 11. Fifteen
-  reviewed Vale-port rules and 184 conservative Go checks are enabled under Proofreading; original
+  thresholds. The signature also pins curated Harper 0.1.0 and Figaro grammar policy 12. Fifteen
+  reviewed Vale-port rules and 213 conservative Go checks are enabled under Proofreading; original
   Harper Rust/Wasm is not bundled. The [grammar contract](WRITING_HARPER.md) defines the selected
   inventory, adapted participle, suppose, and modal rules, morphology, exact-span actions, per-rule
   Ignore identity, duplicate-article suppression, and whole-block withholding around masked
@@ -2646,6 +2646,28 @@ once at its earliest matching line, and save/move projections refresh targets.
   External filesystem renames are not inferred.
 
 #### 7.7a.7 Grammar-gap policy, saved decisions, and dictionary
+
+- **Learner-error policy:** Grammar policy 12 adds 29 independently authored checks for tense
+  choice, articles and word order. Each needs a marker that leaves one reading: a finished time
+  (PastTimeTense “Yesterday I go” → “went”; PerfectWithPastTime “have seen him yesterday” →
+  “saw”), “since” with a starting point (SincePresentTense “live here since 2010” → “have
+  lived”), a time or condition clause (FutureInTimeClause, ConditionalWould), a subject and verb
+  around a bare countable noun from a reviewed list (MissingArticle “She is teacher”, “It is good
+  idea”, “one of best movies”, “in morning”), a question mark (QuestionWordOrder “What you are
+  doing?”), or a verb that governs an indirect question (EmbeddedQuestionOrder “I don't know what
+  is it”). The others are StativeProgressive, BeBaseVerb (advice only), BornPast,
+  GerundAfterVerb, AgeHave, MakeToDo, TellSay, WantThat, ThereHave, UnneededArticle,
+  AdverbBeforeObject, EnoughOrder, TooMuchAdjective, FrequencyAdverbOrder, VeryWithVerb,
+  MissingSubjectIt, NegationWithoutDo, ForToInfinitive, SameAs, OthersBeforeNoun and MissingBe.
+  MissingBe (“She very happy”), MissingArticle after any verb (“Can you open window?”) and
+  noun-subject verb forms (“My brother go”, “The students goes”, “Yesterday my brother go”) use
+  the part-of-speech tagger and also require the dictionary to allow the reading it chose. A line
+  with no subject (“Call doctor”, “Fix bug in parser”) is a note, not an error. The policy widens
+  DidPast (“Does she likes”), MassNouns (“a good news” → “good news”), SubjectPronoun (“I and my
+  friend”), ModalVerbForm (“can't to come”), BeAgree (“am not agree”) and NounSubjectAgreement.
+  It also reads as plural the regular plurals that the dictionary labels singular
+  (“definitions”), and NounSubjectAgreement no longer takes a number or a word inside a relative
+  clause as the head noun. Minimal pairs are recorded in `docs/WRITING_HARPER.md`.
 
 - **Everyday-error policy:** Grammar policy 11 adds seventeen independently authored checks:
   WhoseWhos, BareParticiple (“I seen” → “saw”), ReasonIsBecause, PluralApostrophe (“the report’s

@@ -718,7 +718,11 @@
       "internal/writing/grammar/noun_agreement.go",
       "internal/writing/grammar/clauses.go",
       "internal/writing/grammar/common_errors.go",
-      "internal/writing/grammar/everyday_errors.go"
+      "internal/writing/grammar/everyday_errors.go",
+      "internal/writing/grammar/learner_tense.go",
+      "internal/writing/grammar/learner_articles.go",
+      "internal/writing/grammar/learner_tagged.go",
+      "internal/writing/grammar/tagging.go"
     ],
     "docs": [
       "docs/WRITING_HARPER.md#scope",
@@ -732,7 +736,10 @@
       "docs/WRITING_HARPER.md#contextual-usage-and-noun-subjects",
       "docs/WRITING_HARPER.md#broader-contexts-and-quality-follow-up",
       "docs/WRITING_HARPER.md#document-gap-corrections",
-      "docs/WRITING_HARPER.md#common-errors-from-the-proofreading-review"
+      "docs/WRITING_HARPER.md#common-errors-from-the-proofreading-review",
+      "docs/WRITING_HARPER.md#everyday-errors-from-the-lens-review",
+      "docs/WRITING_HARPER.md#tense-articles-and-word-order",
+      "docs/WRITING_HARPER.md#tagger-checks-and-policy-12-corrections"
     ],
     "history": [
       "docs/benchmarks/writing-grammar-expansion-2026-09-19.md#behavioral-comparison-with-native-harper",

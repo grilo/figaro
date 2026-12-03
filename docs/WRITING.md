@@ -131,8 +131,14 @@ me”), “less” with countable nouns (→ “fewer”), “last years prices�
 and “effects” used as a verb; “could care less” gets an explanation without an
 edit. Everyday slips are covered too: “he don’t”, “we was”, “I seen”, “who’s
 book”, “the report’s are”, “loose your keys”, “should has”, “more easy”, “every
-students” and “depends of”. These include 15 reviewed Harper-port rules and 184
-Figaro checks. Apply checks the exact current text and can
+students” and “depends of”. Errors carried over from other languages are
+checked where the sentence leaves one reading: tense with a time (“Yesterday I
+go”, “I have seen him yesterday”, “I live here since 2010”, “When I will
+arrive”), articles (“She is teacher”, “It is good idea”, “a good news”, “one of
+best movies”) and word order (“I don't know what is it”, “What you are doing?”,
+“I like very much pizza”, “She very happy”). Note-style lines without a subject,
+such as “Call doctor”, are left alone. These include 15 reviewed Harper-port
+rules and 213 Figaro checks. Apply checks the exact current text and can
 be undone; Ignore remembers only that rule at that occurrence. Uncertain cases
 and paragraphs with masked quoted/code context are left alone. See the
 [curated grammar scope](WRITING_HARPER.md) for examples and limits. When local

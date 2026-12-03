@@ -22,6 +22,20 @@ var phraseRules = []phraseRule{
 		{"to all intensive purposes", "to all intents and purposes"},
 	}},
 	{"BareInMind", [][2]string{{"bare in mind", "bear in mind"}}},
+	// Fixed expressions that lose their article in translation. phraseAllowed
+	// requires the end of the phrase after them (“in morning light” is a modifier).
+	{"MissingArticle", [][2]string{
+		{"in morning", "in the morning"}, {"in afternoon", "in the afternoon"}, {"in evening", "in the evening"},
+		{"at moment", "at the moment"}, {"on other hand", "on the other hand"}, {"as result", "as a result"},
+		{"as result of", "as a result of"}, {"for long time", "for a long time"}, {"most of time", "most of the time"},
+		{"on internet", "on the internet"}, {"in past", "in the past"}, {"in hurry", "in a hurry"},
+		{"as matter of fact", "as a matter of fact"},
+		{"to cinema", "to the cinema"}, {"to supermarket", "to the supermarket"}, {"to airport", "to the airport"},
+		{"to gym", "to the gym"}, {"to office", "to the office"}, {"to doctor", "to the doctor"}, {"to dentist", "to the dentist"},
+		{"to library", "to the library"}, {"to museum", "to the museum"}, {"to restaurant", "to the restaurant"},
+		{"to theatre", "to the theatre"}, {"to theater", "to the theater"}, {"to pharmacy", "to the pharmacy"},
+		{"to bathroom", "to the bathroom"}, {"to kitchen", "to the kitchen"}, {"to beach", "to the beach"},
+	}},
 	{"MootPoint", [][2]string{{"mute point", "moot point"}, {"point is mute", "point is moot"}}},
 	{"Itself", [][2]string{{"it self", "itself"}}},
 	{"Misunderstood", [][2]string{{"miss understood", "misunderstood"}}},

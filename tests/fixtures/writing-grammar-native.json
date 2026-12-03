@@ -1,5 +1,5 @@
 {
-  "generator": "Production writing engine via scripts/writing-native-profile.mjs; curated Harper 0.1.0 + Figaro grammar 11",
+  "generator": "Production writing engine via scripts/writing-native-profile.mjs; curated Harper 0.1.0 + Figaro grammar 12",
   "fixtures": [
     {
       "rule": "Harper.BetterOffWith",
@@ -898,7 +898,9 @@
         "Did they work yesterday?",
         "I did the work.",
         "She had gone home.",
-        "I did not know."
+        "I did not know.",
+        "Does she like coffee?",
+        "What does this mean?"
       ],
       "additional": [
         {
@@ -948,6 +950,27 @@
           "actual": "heard",
           "replacements": [
             "hear"
+          ]
+        },
+        {
+          "source": "Does she likes coffee?",
+          "actual": "likes",
+          "replacements": [
+            "like"
+          ]
+        },
+        {
+          "source": "He doesn't knows the answer.",
+          "actual": "knows",
+          "replacements": [
+            "know"
+          ]
+        },
+        {
+          "source": "I didn't saw the email until this morning.",
+          "actual": "saw",
+          "replacements": [
+            "see"
           ]
         }
       ],
@@ -1413,7 +1436,12 @@
         "They discussed source codes.",
         "They sold several real estates.",
         "A software rendered game was released.",
-        "An information based system was tested."
+        "An information based system was tested.",
+        "That is a good news source.",
+        "A news story broke last night.",
+        "A little luck would help.",
+        "It records both information and advice.",
+        "This is one software-rendered view."
       ],
       "additional": [
         {
@@ -1484,6 +1512,27 @@
           "actual": "info",
           "replacements": [
             "pieces of info"
+          ]
+        },
+        {
+          "source": "That is a good news.",
+          "actual": "a good news",
+          "replacements": [
+            "good news"
+          ]
+        },
+        {
+          "source": "We had a great fun.",
+          "actual": "a great fun",
+          "replacements": [
+            "great fun"
+          ]
+        },
+        {
+          "source": "I did a research about it.",
+          "actual": "a research",
+          "replacements": [
+            "research"
           ]
         }
       ],
@@ -3645,7 +3694,9 @@
         "Me and eBay work together.",
         "Me and iOS are different.",
         "He and I went to the store.",
-        "Give it to me and him."
+        "Give it to me and him.",
+        "My friend and I went to the park.",
+        "I and I alone am responsible."
       ],
       "additional": [
         {
@@ -3681,6 +3732,20 @@
           "actual": "Her and I",
           "replacements": [
             "She and I"
+          ]
+        },
+        {
+          "source": "I and my friend went to the park.",
+          "actual": "I and my friend",
+          "replacements": [
+            "My friend and I"
+          ]
+        },
+        {
+          "source": "Me and my brother play together.",
+          "actual": "Me and my brother",
+          "replacements": [
+            "My brother and I"
           ]
         }
       ],
@@ -10449,7 +10514,14 @@
         "The bottles of water are ready.",
         "The news from the islands is good.",
         "The number of people is growing.",
-        "One of the reasons people are leaving is pay."
+        "One of the reasons people are leaving is pay.",
+        "The team lead approves every change.",
+        "The staff work on Sundays.",
+        "The report cover page is missing.",
+        "His definitions are clear.",
+        "The first two are done when parsing.",
+        "The people who came yesterday were helpful.",
+        "Let the teacher explain the lesson."
       ],
       "additional": [
         {
@@ -10555,6 +10627,27 @@
           "actual": "are",
           "replacements": [
             "is"
+          ]
+        },
+        {
+          "source": "My brother go to school every day.",
+          "actual": "go",
+          "replacements": [
+            "goes"
+          ]
+        },
+        {
+          "source": "The students goes home early.",
+          "actual": "goes",
+          "replacements": [
+            "go"
+          ]
+        },
+        {
+          "source": "Her sister work in a hospital.",
+          "actual": "work",
+          "replacements": [
+            "works"
           ]
         }
       ],
@@ -11431,7 +11524,8 @@
         "His will has been read.",
         "She can sing well.",
         "She must go now.",
-        "You can to some extent rely on it."
+        "You can to some extent rely on it.",
+        "I can't wait to come."
       ],
       "additional": [
         {
@@ -11446,6 +11540,13 @@
           "actual": "to go",
           "replacements": [
             "go"
+          ]
+        },
+        {
+          "source": "I can't to come.",
+          "actual": "to come",
+          "replacements": [
+            "come"
           ]
         }
       ],
@@ -11485,7 +11586,8 @@
         "I agree with you.",
         "We are agreed on the price.",
         "They agree that it works.",
-        "I am in agreement with you."
+        "I am in agreement with you.",
+        "I do not agree with this decision."
       ],
       "additional": [
         {
@@ -11493,6 +11595,13 @@
           "actual": "is agree",
           "replacements": [
             "agrees"
+          ]
+        },
+        {
+          "source": "I am not agree with this decision.",
+          "actual": "am not agree",
+          "replacements": [
+            "do not agree"
           ]
         }
       ],
@@ -11907,6 +12016,2092 @@
             "Message": "Use a singular noun after “every” or “each”.",
             "Severity": "warning",
             "Match": "students",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.PastTimeTense",
+      "source": "Yesterday I go to the store.",
+      "actual": "go",
+      "replacements": [
+        "went"
+      ],
+      "valid": [
+        "Yesterday I went to the store.",
+        "Yesterday I read the whole book.",
+        "I hope it goes better than last week.",
+        "I think he left yesterday.",
+        "I need the notes you took yesterday.",
+        "I love the photos from yesterday.",
+        "Yesterday I think we agreed on the scope.",
+        "We ship the fix we wrote last week.",
+        "Last year the company report was late.",
+        "Last week we set a new record."
+      ],
+      "additional": [
+        {
+          "source": "Last week she visit her mother.",
+          "actual": "visit",
+          "replacements": [
+            "visited"
+          ]
+        },
+        {
+          "source": "Two days ago we finish the project.",
+          "actual": "finish",
+          "replacements": [
+            "finished"
+          ]
+        },
+        {
+          "source": "I go to the cinema yesterday.",
+          "actual": "go",
+          "replacements": [
+            "went"
+          ]
+        },
+        {
+          "source": "She goes to school yesterday.",
+          "actual": "goes",
+          "replacements": [
+            "went"
+          ]
+        },
+        {
+          "source": "We meet the client last week.",
+          "actual": "meet",
+          "replacements": [
+            "met"
+          ]
+        },
+        {
+          "source": "I am very tired yesterday.",
+          "actual": "am",
+          "replacements": [
+            "was"
+          ]
+        },
+        {
+          "source": "Yesterday my brother go to school.",
+          "actual": "go",
+          "replacements": [
+            "went"
+          ]
+        },
+        {
+          "source": "Last night the dog bark all night.",
+          "actual": "bark",
+          "replacements": [
+            "barked"
+          ]
+        },
+        {
+          "source": "Last year the company launch a new product.",
+          "actual": "launch",
+          "replacements": [
+            "launched"
+          ]
+        }
+      ],
+      "projectionText": "Yesterday I go to the store.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "went"
+              ]
+            },
+            "Span": [
+              13,
+              14
+            ],
+            "Check": "FigaroGrammar.PastTimeTense",
+            "Description": "",
+            "Link": "",
+            "Message": "Use the past tense with a finished time such as “yesterday” or “last week”.",
+            "Severity": "warning",
+            "Match": "go",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.PerfectWithPastTime",
+      "source": "I have seen him yesterday.",
+      "actual": "have seen",
+      "replacements": [
+        "saw"
+      ],
+      "valid": [
+        "I saw him yesterday.",
+        "I have not slept since yesterday.",
+        "I should have called you yesterday.",
+        "We have fixed the bug reported yesterday.",
+        "I have read last week's report.",
+        "We have finished more work than last week.",
+        "She has visited Paris many times since last year."
+      ],
+      "additional": [
+        {
+          "source": "She has visited Paris last year.",
+          "actual": "has visited",
+          "replacements": [
+            "visited"
+          ]
+        },
+        {
+          "source": "We have finished the project two days ago.",
+          "actual": "have finished",
+          "replacements": [
+            "finished"
+          ]
+        },
+        {
+          "source": "I've bought this laptop last month.",
+          "actual": "I've bought",
+          "replacements": [
+            "I bought"
+          ]
+        }
+      ],
+      "projectionText": "I have seen him yesterday.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "saw"
+              ]
+            },
+            "Span": [
+              3,
+              11
+            ],
+            "Check": "FigaroGrammar.PerfectWithPastTime",
+            "Description": "",
+            "Link": "",
+            "Message": "Use the simple past with a finished time such as “yesterday”; “have” with a past participle cannot say when.",
+            "Severity": "warning",
+            "Match": "have seen",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.SincePresentTense",
+      "source": "I live here since 2010.",
+      "actual": "live",
+      "replacements": [
+        "have lived"
+      ],
+      "valid": [
+        "I have lived here since 2010.",
+        "I work here since it pays well.",
+        "It is a long time since Monday.",
+        "I am staying here for two weeks.",
+        "We meet on Mondays since it suits everyone.",
+        "He has been sick since Monday."
+      ],
+      "additional": [
+        {
+          "source": "She works here since last year.",
+          "actual": "works",
+          "replacements": [
+            "has worked"
+          ]
+        },
+        {
+          "source": "I am living here since 2015.",
+          "actual": "am",
+          "replacements": [
+            "have been"
+          ]
+        },
+        {
+          "source": "He is sick since Monday.",
+          "actual": "is",
+          "replacements": [
+            "has been"
+          ]
+        },
+        {
+          "source": "I know him for ten years now.",
+          "actual": "know",
+          "replacements": [
+            "have known"
+          ]
+        },
+        {
+          "source": "They are married since 2015.",
+          "actual": "are",
+          "replacements": [
+            "have been"
+          ]
+        },
+        {
+          "source": "I have this phone since January.",
+          "actual": "have",
+          "replacements": [
+            "have had"
+          ]
+        },
+        {
+          "source": "I live here since 2023 and I love it.",
+          "actual": "live",
+          "replacements": [
+            "have lived"
+          ]
+        }
+      ],
+      "projectionText": "I live here since 2010.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "have lived"
+              ]
+            },
+            "Span": [
+              3,
+              6
+            ],
+            "Check": "FigaroGrammar.SincePresentTense",
+            "Description": "",
+            "Link": "",
+            "Message": "Use “have” or “has” with a past participle for something that began in the past and still continues.",
+            "Severity": "warning",
+            "Match": "live",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.FutureInTimeClause",
+      "source": "When I will arrive, I will call you.",
+      "actual": "will arrive",
+      "replacements": [
+        "arrive"
+      ],
+      "valid": [
+        "When I arrive, I will call you.",
+        "I don't know when he will arrive.",
+        "Tell me when you will arrive.",
+        "If you will excuse me, I have a call.",
+        "If it will help, I can come earlier.",
+        "When will I arrive?",
+        "Everything after it will be removed.",
+        "Before I will agree, I need the numbers."
+      ],
+      "additional": [
+        {
+          "source": "I will call you when I will arrive.",
+          "actual": "will arrive",
+          "replacements": [
+            "arrive"
+          ]
+        },
+        {
+          "source": "Wait until I will finish.",
+          "actual": "will finish",
+          "replacements": [
+            "finish"
+          ]
+        },
+        {
+          "source": "As soon as she will come, we will start.",
+          "actual": "will come",
+          "replacements": [
+            "comes"
+          ]
+        },
+        {
+          "source": "If I will see him, I will tell him.",
+          "actual": "will see",
+          "replacements": [
+            "see"
+          ]
+        }
+      ],
+      "projectionText": "When I will arrive, I will call you.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "arrive"
+              ]
+            },
+            "Span": [
+              8,
+              18
+            ],
+            "Check": "FigaroGrammar.FutureInTimeClause",
+            "Description": "",
+            "Link": "",
+            "Message": "After “when”, use the present tense for a future event, without “will”.",
+            "Severity": "warning",
+            "Match": "will arrive",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.ConditionalWould",
+      "source": "If I would have time, I would help you.",
+      "actual": "would have",
+      "replacements": [
+        "had"
+      ],
+      "valid": [
+        "If I had time, I would help you.",
+        "If you would sign here, we can finish.",
+        "If he would only listen, things would improve.",
+        "I asked if he would come."
+      ],
+      "additional": [
+        {
+          "source": "If she would be here, we could start.",
+          "actual": "would be",
+          "replacements": [
+            "were"
+          ]
+        },
+        {
+          "source": "If we would know the answer, we would tell you.",
+          "actual": "would know",
+          "replacements": [
+            "knew"
+          ]
+        }
+      ],
+      "projectionText": "If I would have time, I would help you.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "had"
+              ]
+            },
+            "Span": [
+              6,
+              15
+            ],
+            "Check": "FigaroGrammar.ConditionalWould",
+            "Description": "",
+            "Link": "",
+            "Message": "After “if”, use the past tense for an imagined condition; keep “would” for the result.",
+            "Severity": "warning",
+            "Match": "would have",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.StativeProgressive",
+      "source": "I am knowing the answer.",
+      "actual": "am knowing",
+      "replacements": [
+        "know"
+      ],
+      "valid": [
+        "I know the answer.",
+        "She is understanding and patient.",
+        "If you are wanting to change it, ask first.",
+        "The belonging of each item is recorded."
+      ],
+      "additional": [
+        {
+          "source": "This book is belonging to me.",
+          "actual": "is belonging",
+          "replacements": [
+            "belongs"
+          ]
+        },
+        {
+          "source": "I'm preferring tea.",
+          "actual": "I'm preferring",
+          "replacements": [
+            "I prefer"
+          ]
+        }
+      ],
+      "projectionText": "I am knowing the answer.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "know"
+              ]
+            },
+            "Span": [
+              3,
+              12
+            ],
+            "Check": "FigaroGrammar.StativeProgressive",
+            "Description": "",
+            "Link": "",
+            "Message": "This verb describes a state and takes the simple form, not “be” with “-ing”.",
+            "Severity": "warning",
+            "Match": "am knowing",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.BeBaseVerb",
+      "source": "I am go to school every day.",
+      "actual": "am go",
+      "replacements": [],
+      "valid": [
+        "I am going to school.",
+        "It is work in progress.",
+        "She is back in the office.",
+        "We are family in every sense."
+      ],
+      "additional": [
+        {
+          "source": "She is work in a bank.",
+          "actual": "is work",
+          "replacements": []
+        },
+        {
+          "source": "I was go to the shop.",
+          "actual": "was go",
+          "replacements": []
+        }
+      ],
+      "projectionText": "I am go to school every day.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              3,
+              7
+            ],
+            "Check": "FigaroGrammar.BeBaseVerb",
+            "Description": "",
+            "Link": "",
+            "Message": "“am” is not followed by a base verb. Use “go” or “am going”.",
+            "Severity": "warning",
+            "Match": "am go",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.BornPast",
+      "source": "I am born in 1990.",
+      "actual": "am",
+      "replacements": [
+        "was"
+      ],
+      "valid": [
+        "I was born in 1990.",
+        "A child is born in the town every week.",
+        "He is a born leader in every way."
+      ],
+      "additional": [
+        {
+          "source": "We are born in the same town.",
+          "actual": "are",
+          "replacements": [
+            "were"
+          ]
+        }
+      ],
+      "projectionText": "I am born in 1990.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              3,
+              9
+            ],
+            "Check": "Microsoft.Passive",
+            "Description": "",
+            "Link": "",
+            "Message": "'am born' looks like passive voice.",
+            "Severity": "suggestion",
+            "Match": "am born",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              3,
+              9
+            ],
+            "Check": "write-good.Passive",
+            "Description": "",
+            "Link": "",
+            "Message": "'am born' may be passive voice. Use active voice if you can.",
+            "Severity": "warning",
+            "Match": "am born",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "was"
+              ]
+            },
+            "Span": [
+              3,
+              4
+            ],
+            "Check": "FigaroGrammar.BornPast",
+            "Description": "",
+            "Link": "",
+            "Message": "Birth is in the past: use “was born” or “were born”.",
+            "Severity": "warning",
+            "Match": "am",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.GerundAfterVerb",
+      "source": "I enjoy to read books.",
+      "actual": "to read",
+      "replacements": [
+        "reading"
+      ],
+      "valid": [
+        "I enjoy reading books.",
+        "It is recommended to use a strong password.",
+        "Users are strongly advised to avoid this option.",
+        "She is considered to be the best.",
+        "We finished to great applause.",
+        "I suggest to the board that we wait."
+      ],
+      "additional": [
+        {
+          "source": "She suggested to use a different tool.",
+          "actual": "to use",
+          "replacements": [
+            "using"
+          ]
+        },
+        {
+          "source": "He avoids to talk about it.",
+          "actual": "to talk",
+          "replacements": [
+            "talking"
+          ]
+        },
+        {
+          "source": "We recommend to update the driver.",
+          "actual": "to update",
+          "replacements": [
+            "updating"
+          ]
+        },
+        {
+          "source": "I finished to write the report.",
+          "actual": "to write",
+          "replacements": [
+            "writing"
+          ]
+        }
+      ],
+      "projectionText": "I enjoy to read books.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "reading"
+              ]
+            },
+            "Span": [
+              9,
+              15
+            ],
+            "Check": "FigaroGrammar.GerundAfterVerb",
+            "Description": "",
+            "Link": "",
+            "Message": "This verb is followed by the -ing form, not by “to” and a verb.",
+            "Severity": "warning",
+            "Match": "to read",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.AgeHave",
+      "source": "I have 25 years old.",
+      "actual": "have",
+      "replacements": [
+        "am"
+      ],
+      "valid": [
+        "I am 25 years old.",
+        "I have 25 years of experience.",
+        "We had ten years of data."
+      ],
+      "additional": [
+        {
+          "source": "She has 30 years old.",
+          "actual": "has",
+          "replacements": [
+            "is"
+          ]
+        }
+      ],
+      "projectionText": "I have 25 years old.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "am"
+              ]
+            },
+            "Span": [
+              3,
+              6
+            ],
+            "Check": "FigaroGrammar.AgeHave",
+            "Description": "",
+            "Link": "",
+            "Message": "English states an age with “be”: “I am 25 years old”.",
+            "Severity": "warning",
+            "Match": "have",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.MakeToDo",
+      "source": "He made me to laugh.",
+      "actual": "to laugh",
+      "replacements": [
+        "laugh"
+      ],
+      "valid": [
+        "He made me laugh.",
+        "I made it to work on time.",
+        "She made them to order.",
+        "He made her a promise to return."
+      ],
+      "additional": [
+        {
+          "source": "The film made her to cry.",
+          "actual": "to cry",
+          "replacements": [
+            "cry"
+          ]
+        }
+      ],
+      "projectionText": "He made me to laugh.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "laugh"
+              ]
+            },
+            "Span": [
+              12,
+              19
+            ],
+            "Check": "FigaroGrammar.MakeToDo",
+            "Description": "",
+            "Link": "",
+            "Message": "Use the base verb directly after “make” and its object, without “to”.",
+            "Severity": "warning",
+            "Match": "to laugh",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.TellSay",
+      "source": "He told that he was tired.",
+      "actual": "told",
+      "replacements": [
+        "said"
+      ],
+      "valid": [
+        "He said that he was tired.",
+        "I was told that he was tired.",
+        "She told that joke again.",
+        "We have been told that it works."
+      ],
+      "additional": [
+        {
+          "source": "She told that she would come.",
+          "actual": "told",
+          "replacements": [
+            "said"
+          ]
+        }
+      ],
+      "projectionText": "He told that he was tired.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              17,
+              25
+            ],
+            "Check": "Microsoft.Passive",
+            "Description": "",
+            "Link": "",
+            "Message": "'was tired' looks like passive voice.",
+            "Severity": "suggestion",
+            "Match": "was tired",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              17,
+              25
+            ],
+            "Check": "write-good.Passive",
+            "Description": "",
+            "Link": "",
+            "Message": "'was tired' may be passive voice. Use active voice if you can.",
+            "Severity": "warning",
+            "Match": "was tired",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "said"
+              ]
+            },
+            "Span": [
+              4,
+              7
+            ],
+            "Check": "FigaroGrammar.TellSay",
+            "Description": "",
+            "Link": "",
+            "Message": "“Tell” needs the person told. Without one, use “say”.",
+            "Severity": "warning",
+            "Match": "told",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.WantThat",
+      "source": "I want that you help me.",
+      "actual": "that you help",
+      "replacements": [
+        "you to help"
+      ],
+      "valid": [
+        "I want you to help me.",
+        "I want that one.",
+        "I want that report today."
+      ],
+      "additional": [
+        {
+          "source": "She wants that he comes with us.",
+          "actual": "that he comes",
+          "replacements": [
+            "him to come"
+          ]
+        }
+      ],
+      "projectionText": "I want that you help me.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "you to help"
+              ]
+            },
+            "Span": [
+              8,
+              20
+            ],
+            "Check": "FigaroGrammar.WantThat",
+            "Description": "",
+            "Link": "",
+            "Message": "“Want” takes a person and “to” with a verb, not a “that” clause.",
+            "Severity": "warning",
+            "Match": "that you help",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.ThereHave",
+      "source": "There have many people in the room.",
+      "actual": "have",
+      "replacements": [
+        "are"
+      ],
+      "valid": [
+        "There are many people in the room.",
+        "There have been many attempts.",
+        "There has to be a better way.",
+        "There has never been a problem."
+      ],
+      "additional": [
+        {
+          "source": "There has a problem with the server.",
+          "actual": "has",
+          "replacements": [
+            "is"
+          ]
+        }
+      ],
+      "projectionText": "There have many people in the room.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "are"
+              ]
+            },
+            "Span": [
+              7,
+              10
+            ],
+            "Check": "FigaroGrammar.ThereHave",
+            "Description": "",
+            "Link": "",
+            "Message": "English says that something exists with “there is” or “there are”.",
+            "Severity": "warning",
+            "Match": "have",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.MissingArticle",
+      "source": "She is teacher.",
+      "actual": "teacher",
+      "replacements": [
+        "a teacher"
+      ],
+      "valid": [
+        "She is a teacher.",
+        "She is president of the society.",
+        "It is good news for everyone.",
+        "It is open source.",
+        "I have time tomorrow.",
+        "I need car insurance before Monday.",
+        "I need pen and paper.",
+        "She is best known for her essays.",
+        "It is best practice to back up first.",
+        "She is most likely going to win.",
+        "Same as before.",
+        "We walked in morning sunlight.",
+        "He paid in US dollars.",
+        "I went to cinema school for a year.",
+        "Call doctor.",
+        "Fix bug in parser.",
+        "We usually use map.",
+        "The event will take place on Friday.",
+        "There is little difference.",
+        "Trip to small village."
+      ],
+      "additional": [
+        {
+          "source": "It is good idea.",
+          "actual": "good",
+          "replacements": [
+            "a good"
+          ]
+        },
+        {
+          "source": "She is very nice person.",
+          "actual": "very",
+          "replacements": [
+            "a very"
+          ]
+        },
+        {
+          "source": "I have question about the report.",
+          "actual": "question",
+          "replacements": [
+            "a question"
+          ]
+        },
+        {
+          "source": "I bought car last year.",
+          "actual": "car",
+          "replacements": [
+            "a car"
+          ]
+        },
+        {
+          "source": "He gave me book.",
+          "actual": "book",
+          "replacements": [
+            "a book"
+          ]
+        },
+        {
+          "source": "My sister is nurse.",
+          "actual": "nurse",
+          "replacements": [
+            "a nurse"
+          ]
+        },
+        {
+          "source": "My sister is nurse and she likes it.",
+          "actual": "nurse",
+          "replacements": [
+            "a nurse"
+          ]
+        },
+        {
+          "source": "She works as teacher.",
+          "actual": "teacher",
+          "replacements": [
+            "a teacher"
+          ]
+        },
+        {
+          "source": "We live in small village.",
+          "actual": "small",
+          "replacements": [
+            "a small"
+          ]
+        },
+        {
+          "source": "I want to be pilot.",
+          "actual": "pilot",
+          "replacements": [
+            "a pilot"
+          ]
+        },
+        {
+          "source": "She is best student in the class.",
+          "actual": "best",
+          "replacements": [
+            "the best"
+          ]
+        },
+        {
+          "source": "This is one of best movies.",
+          "actual": "best",
+          "replacements": [
+            "the best"
+          ]
+        },
+        {
+          "source": "It is most important thing.",
+          "actual": "most",
+          "replacements": [
+            "the most"
+          ]
+        },
+        {
+          "source": "We use same method.",
+          "actual": "same",
+          "replacements": [
+            "the same"
+          ]
+        },
+        {
+          "source": "I wake up early in morning.",
+          "actual": "in morning",
+          "replacements": [
+            "in the morning"
+          ]
+        },
+        {
+          "source": "As result, we lost the client.",
+          "actual": "As result",
+          "replacements": [
+            "As a result"
+          ]
+        },
+        {
+          "source": "He lives in USA.",
+          "actual": "in USA",
+          "replacements": [
+            "in the USA"
+          ]
+        },
+        {
+          "source": "She went to cinema.",
+          "actual": "to cinema",
+          "replacements": [
+            "to the cinema"
+          ]
+        },
+        {
+          "source": "Can you open window?",
+          "actual": "window",
+          "replacements": [
+            "the window"
+          ]
+        },
+        {
+          "source": "She is wearing jacket.",
+          "actual": "jacket",
+          "replacements": [
+            "a jacket"
+          ]
+        },
+        {
+          "source": "Where is bathroom?",
+          "actual": "bathroom",
+          "replacements": [
+            "the bathroom"
+          ]
+        }
+      ],
+      "projectionText": "She is teacher.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "a teacher"
+              ]
+            },
+            "Span": [
+              8,
+              14
+            ],
+            "Check": "FigaroGrammar.MissingArticle",
+            "Description": "",
+            "Link": "",
+            "Message": "A singular countable noun needs “a”, “an”, “the” or another determiner.",
+            "Severity": "warning",
+            "Match": "teacher",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.UnneededArticle",
+      "source": "I play the football every day.",
+      "actual": "the football",
+      "replacements": [
+        "football"
+      ],
+      "valid": [
+        "I play the football manager game.",
+        "He plays football every day.",
+        "I went to the home of my uncle.",
+        "She waited by the car."
+      ],
+      "additional": [
+        {
+          "source": "I went to the home.",
+          "actual": "to the home",
+          "replacements": [
+            "home"
+          ]
+        },
+        {
+          "source": "I go to work by the car.",
+          "actual": "the car",
+          "replacements": [
+            "car"
+          ]
+        }
+      ],
+      "projectionText": "I play the football every day.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "football"
+              ]
+            },
+            "Span": [
+              8,
+              19
+            ],
+            "Check": "FigaroGrammar.UnneededArticle",
+            "Description": "",
+            "Link": "",
+            "Message": "A sport or game takes no article after “play”.",
+            "Severity": "warning",
+            "Match": "the football",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.EmbeddedQuestionOrder",
+      "source": "I don't know what is it.",
+      "actual": "is it",
+      "replacements": [
+        "it is"
+      ],
+      "valid": [
+        "I don't know what it is.",
+        "Do you know what is wrong?",
+        "I know who is coming tonight.",
+        "Tell me, why is he late?",
+        "I wonder what is happening there."
+      ],
+      "additional": [
+        {
+          "source": "Can you tell me where is the station?",
+          "actual": "is the station",
+          "replacements": [
+            "the station is"
+          ]
+        },
+        {
+          "source": "I wonder what does he want.",
+          "actual": "does he want",
+          "replacements": [
+            "he wants"
+          ]
+        },
+        {
+          "source": "I don't know how can I fix it.",
+          "actual": "can I",
+          "replacements": [
+            "I can"
+          ]
+        },
+        {
+          "source": "I asked where did she go.",
+          "actual": "did she go",
+          "replacements": [
+            "she went"
+          ]
+        }
+      ],
+      "projectionText": "I don't know what is it.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "it is"
+              ]
+            },
+            "Span": [
+              19,
+              23
+            ],
+            "Check": "FigaroGrammar.EmbeddedQuestionOrder",
+            "Description": "",
+            "Link": "",
+            "Message": "An indirect question keeps statement order: the subject comes before the verb.",
+            "Severity": "warning",
+            "Match": "is it",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.AdverbBeforeObject",
+      "source": "I like very much pizza.",
+      "actual": "very much pizza",
+      "replacements": [
+        "pizza very much"
+      ],
+      "valid": [
+        "I like pizza very much.",
+        "I would very much like some tea.",
+        "I like very much to walk in the rain.",
+        "She speaks very well of her team.",
+        "He plays well under pressure."
+      ],
+      "additional": [
+        {
+          "source": "She speaks very well English.",
+          "actual": "very well English",
+          "replacements": [
+            "English very well"
+          ]
+        },
+        {
+          "source": "I like so much this song.",
+          "actual": "so much this song",
+          "replacements": [
+            "this song so much"
+          ]
+        }
+      ],
+      "projectionText": "I like very much pizza.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "remove",
+              "Params": null
+            },
+            "Span": [
+              8,
+              11
+            ],
+            "Check": "Microsoft.Adverbs",
+            "Description": "",
+            "Link": "https://learn.microsoft.com/en-us/style-guide/word-choice/use-simple-words-concise-sentences",
+            "Message": "Remove 'very' if it's not important to the meaning of the statement.",
+            "Severity": "warning",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              8,
+              11
+            ],
+            "Check": "proselint.Very",
+            "Description": "",
+            "Link": "",
+            "Message": "Remove 'very'.",
+            "Severity": "error",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              8,
+              11
+            ],
+            "Check": "write-good.Weasel",
+            "Description": "",
+            "Link": "",
+            "Message": "'very' is a weasel word!",
+            "Severity": "warning",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "pizza very much"
+              ]
+            },
+            "Span": [
+              8,
+              22
+            ],
+            "Check": "FigaroGrammar.AdverbBeforeObject",
+            "Description": "",
+            "Link": "",
+            "Message": "Keep the verb and its object together; put the adverb after the object.",
+            "Severity": "warning",
+            "Match": "very much pizza",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.EnoughOrder",
+      "source": "The room is enough big.",
+      "actual": "enough big",
+      "replacements": [
+        "big enough"
+      ],
+      "valid": [
+        "The room is big enough.",
+        "There are enough big rooms for everyone.",
+        "We have enough good people."
+      ],
+      "additional": [
+        {
+          "source": "He is not enough old to drive.",
+          "actual": "enough old",
+          "replacements": [
+            "old enough"
+          ]
+        }
+      ],
+      "projectionText": "The room is enough big.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "big enough"
+              ]
+            },
+            "Span": [
+              13,
+              22
+            ],
+            "Check": "FigaroGrammar.EnoughOrder",
+            "Description": "",
+            "Link": "",
+            "Message": "“Enough” follows the adjective it measures.",
+            "Severity": "warning",
+            "Match": "enough big",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.TooMuchAdjective",
+      "source": "It is too much expensive.",
+      "actual": "too much",
+      "replacements": [
+        "too"
+      ],
+      "valid": [
+        "It is much too expensive.",
+        "It is too much hard work.",
+        "That is too much for me."
+      ],
+      "projectionText": "It is too much expensive.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              1,
+              5
+            ],
+            "Check": "write-good.TooWordy",
+            "Description": "",
+            "Link": "",
+            "Message": "'It is' is too wordy.",
+            "Severity": "warning",
+            "Match": "It is",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "too"
+              ]
+            },
+            "Span": [
+              7,
+              14
+            ],
+            "Check": "FigaroGrammar.TooMuchAdjective",
+            "Description": "",
+            "Link": "",
+            "Message": "Before an adjective use “too” alone, or “much too”.",
+            "Severity": "warning",
+            "Match": "too much",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.FrequencyAdverbOrder",
+      "source": "Always I wake up early.",
+      "actual": "Always I",
+      "replacements": [
+        "I always"
+      ],
+      "valid": [
+        "I always wake up early.",
+        "Always check the logs first.",
+        "I have always wanted a dog.",
+        "She vowed never to return.",
+        "I said never mind.",
+        "They were always at home."
+      ],
+      "additional": [
+        {
+          "source": "I go always to the gym.",
+          "actual": "go always",
+          "replacements": [
+            "always go"
+          ]
+        },
+        {
+          "source": "I eat never meat.",
+          "actual": "eat never",
+          "replacements": [
+            "never eat"
+          ]
+        },
+        {
+          "source": "I have also a dog.",
+          "actual": "have also",
+          "replacements": [
+            "also have"
+          ]
+        },
+        {
+          "source": "In the morning I drink always coffee.",
+          "actual": "drink always",
+          "replacements": [
+            "always drink"
+          ]
+        }
+      ],
+      "projectionText": "Always I wake up early.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "I always"
+              ]
+            },
+            "Span": [
+              1,
+              8
+            ],
+            "Check": "FigaroGrammar.FrequencyAdverbOrder",
+            "Description": "",
+            "Link": "",
+            "Message": "An adverb of frequency goes before the main verb.",
+            "Severity": "warning",
+            "Match": "Always I",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.QuestionWordOrder",
+      "source": "What you are doing?",
+      "actual": "you are",
+      "replacements": [
+        "are you"
+      ],
+      "valid": [
+        "What are you doing?",
+        "What you are doing is wrong, isn't it?",
+        "What makes this work?",
+        "Who wants this cake?",
+        "When pigs fly?",
+        "How come you are here?"
+      ],
+      "additional": [
+        {
+          "source": "Why you didn't call me?",
+          "actual": "you didn't",
+          "replacements": [
+            "didn't you"
+          ]
+        },
+        {
+          "source": "Where he lives?",
+          "actual": "he lives",
+          "replacements": [
+            "does he live"
+          ]
+        },
+        {
+          "source": "What you think?",
+          "actual": "you think",
+          "replacements": [
+            "do you think"
+          ]
+        },
+        {
+          "source": "What means this word?",
+          "actual": "means this word",
+          "replacements": [
+            "does this word mean"
+          ]
+        },
+        {
+          "source": "How much costs this bag?",
+          "actual": "costs this bag",
+          "replacements": [
+            "does this bag cost"
+          ]
+        },
+        {
+          "source": "What time it is?",
+          "actual": "it is",
+          "replacements": [
+            "is it"
+          ]
+        }
+      ],
+      "projectionText": "What you are doing?\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "are you"
+              ]
+            },
+            "Span": [
+              6,
+              12
+            ],
+            "Check": "FigaroGrammar.QuestionWordOrder",
+            "Description": "",
+            "Link": "",
+            "Message": "A direct question puts “do”, “be” or a modal verb before the subject.",
+            "Severity": "warning",
+            "Match": "you are",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.VeryWithVerb",
+      "source": "I very like this film.",
+      "actual": "very",
+      "replacements": [
+        "really"
+      ],
+      "valid": [
+        "I very much like this film.",
+        "I really like this film.",
+        "It is very like him to say so."
+      ],
+      "additional": [
+        {
+          "source": "We very appreciate your help.",
+          "actual": "very",
+          "replacements": [
+            "really"
+          ]
+        }
+      ],
+      "projectionText": "I very like this film.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "remove",
+              "Params": null
+            },
+            "Span": [
+              3,
+              6
+            ],
+            "Check": "Microsoft.Adverbs",
+            "Description": "",
+            "Link": "https://learn.microsoft.com/en-us/style-guide/word-choice/use-simple-words-concise-sentences",
+            "Message": "Remove 'very' if it's not important to the meaning of the statement.",
+            "Severity": "warning",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              3,
+              6
+            ],
+            "Check": "proselint.Very",
+            "Description": "",
+            "Link": "",
+            "Message": "Remove 'very'.",
+            "Severity": "error",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              3,
+              6
+            ],
+            "Check": "write-good.Weasel",
+            "Description": "",
+            "Link": "",
+            "Message": "'very' is a weasel word!",
+            "Severity": "warning",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "really"
+              ]
+            },
+            "Span": [
+              3,
+              6
+            ],
+            "Check": "FigaroGrammar.VeryWithVerb",
+            "Description": "",
+            "Link": "",
+            "Message": "“Very” modifies adjectives and adverbs. With a verb, use “really” or “very much”.",
+            "Severity": "warning",
+            "Match": "very",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.MissingSubjectIt",
+      "source": "Is important to check the logs.",
+      "actual": "Is",
+      "replacements": [
+        "It is"
+      ],
+      "valid": [
+        "Is it important to check the logs?",
+        "Is important work being ignored?",
+        "It is important to check the logs.",
+        "What I think is a good idea may not suit you."
+      ],
+      "additional": [
+        {
+          "source": "Is possible that he forgot.",
+          "actual": "Is",
+          "replacements": [
+            "It is"
+          ]
+        },
+        {
+          "source": "Was difficult to find the office.",
+          "actual": "Was",
+          "replacements": [
+            "It was"
+          ]
+        },
+        {
+          "source": "I think is a good idea.",
+          "actual": "is",
+          "replacements": [
+            "it is"
+          ]
+        },
+        {
+          "source": "She says is important to practise.",
+          "actual": "is",
+          "replacements": [
+            "it is"
+          ]
+        }
+      ],
+      "projectionText": "Is important to check the logs.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "It is"
+              ]
+            },
+            "Span": [
+              1,
+              2
+            ],
+            "Check": "FigaroGrammar.MissingSubjectIt",
+            "Description": "",
+            "Link": "",
+            "Message": "An English sentence needs a subject: use “it” here.",
+            "Severity": "warning",
+            "Match": "Is",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.NegationWithoutDo",
+      "source": "I not understand the question.",
+      "actual": "not",
+      "replacements": [
+        "do not"
+      ],
+      "valid": [
+        "I do not understand the question.",
+        "I no longer work there.",
+        "We not only build it but also run it.",
+        "She insisted that he not go.",
+        "I no doubt missed something."
+      ],
+      "additional": [
+        {
+          "source": "She not like coffee.",
+          "actual": "not",
+          "replacements": [
+            "does not"
+          ]
+        },
+        {
+          "source": "I no have money.",
+          "actual": "no",
+          "replacements": [
+            "do not"
+          ]
+        }
+      ],
+      "projectionText": "I not understand the question.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "do not"
+              ]
+            },
+            "Span": [
+              3,
+              5
+            ],
+            "Check": "FigaroGrammar.NegationWithoutDo",
+            "Description": "",
+            "Link": "",
+            "Message": "A negative statement needs “do” or “does” before “not”.",
+            "Severity": "warning",
+            "Match": "not",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.ForToInfinitive",
+      "source": "I came here for to learn English.",
+      "actual": "for to",
+      "replacements": [
+        "to"
+      ],
+      "valid": [
+        "I came here to learn English.",
+        "It is what I was looking for to finish the job.",
+        "What is this for, to begin with?"
+      ],
+      "projectionText": "I came here for to learn English.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "to"
+              ]
+            },
+            "Span": [
+              13,
+              18
+            ],
+            "Check": "FigaroGrammar.ForToInfinitive",
+            "Description": "",
+            "Link": "",
+            "Message": "Use “to” alone to state a purpose.",
+            "Severity": "warning",
+            "Match": "for to",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.SameAs",
+      "source": "It is the same like before.",
+      "actual": "like",
+      "replacements": [
+        "as"
+      ],
+      "valid": [
+        "It is the same as before.",
+        "They look the same, like twins."
+      ],
+      "additional": [
+        {
+          "source": "It looks the same like mine.",
+          "actual": "like",
+          "replacements": [
+            "as"
+          ]
+        }
+      ],
+      "projectionText": "It is the same like before.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              1,
+              5
+            ],
+            "Check": "write-good.TooWordy",
+            "Description": "",
+            "Link": "",
+            "Message": "'It is' is too wordy.",
+            "Severity": "warning",
+            "Match": "It is",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "as"
+              ]
+            },
+            "Span": [
+              16,
+              19
+            ],
+            "Check": "FigaroGrammar.SameAs",
+            "Description": "",
+            "Link": "",
+            "Message": "Use “as” after “the same”.",
+            "Severity": "warning",
+            "Match": "like",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.OthersBeforeNoun",
+      "source": "Others people think differently.",
+      "actual": "Others",
+      "replacements": [
+        "Other"
+      ],
+      "valid": [
+        "Others think differently.",
+        "The others left early.",
+        "What it does to others means little."
+      ],
+      "additional": [
+        {
+          "source": "The others students left.",
+          "actual": "others",
+          "replacements": [
+            "other"
+          ]
+        }
+      ],
+      "projectionText": "Others people think differently.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "Other"
+              ]
+            },
+            "Span": [
+              1,
+              6
+            ],
+            "Check": "FigaroGrammar.OthersBeforeNoun",
+            "Description": "",
+            "Link": "",
+            "Message": "Before a noun, use “other”; “others” stands alone.",
+            "Severity": "warning",
+            "Match": "Others",
+            "Line": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "FigaroGrammar.MissingBe",
+      "source": "She very happy.",
+      "actual": "She very",
+      "replacements": [
+        "She is very"
+      ],
+      "valid": [
+        "She was very happy.",
+        "You coming?",
+        "Me too.",
+        "She alone understood the risk.",
+        "He in turn rejected the offer.",
+        "We the people ask for more."
+      ],
+      "additional": [
+        {
+          "source": "He a doctor.",
+          "actual": "He a",
+          "replacements": [
+            "He is a"
+          ]
+        },
+        {
+          "source": "They in the kitchen.",
+          "actual": "They in",
+          "replacements": [
+            "They are in"
+          ]
+        },
+        {
+          "source": "I so tired today.",
+          "actual": "I so",
+          "replacements": [
+            "I am so"
+          ]
+        },
+        {
+          "source": "She going to school.",
+          "actual": "She going",
+          "replacements": [
+            "She is going"
+          ]
+        },
+        {
+          "source": "We ready for the meeting.",
+          "actual": "We ready",
+          "replacements": [
+            "We are ready"
+          ]
+        }
+      ],
+      "projectionText": "She very happy.\n\n",
+      "native": {
+        "stdin.txt": [
+          {
+            "Action": {
+              "Name": "remove",
+              "Params": null
+            },
+            "Span": [
+              5,
+              8
+            ],
+            "Check": "Microsoft.Adverbs",
+            "Description": "",
+            "Link": "https://learn.microsoft.com/en-us/style-guide/word-choice/use-simple-words-concise-sentences",
+            "Message": "Remove 'very' if it's not important to the meaning of the statement.",
+            "Severity": "warning",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              5,
+              8
+            ],
+            "Check": "proselint.Very",
+            "Description": "",
+            "Link": "",
+            "Message": "Remove 'very'.",
+            "Severity": "error",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "",
+              "Params": null
+            },
+            "Span": [
+              5,
+              8
+            ],
+            "Check": "write-good.Weasel",
+            "Description": "",
+            "Link": "",
+            "Message": "'very' is a weasel word!",
+            "Severity": "warning",
+            "Match": "very",
+            "Line": 1
+          },
+          {
+            "Action": {
+              "Name": "replace",
+              "Params": [
+                "She is very"
+              ]
+            },
+            "Span": [
+              1,
+              8
+            ],
+            "Check": "FigaroGrammar.MissingBe",
+            "Description": "",
+            "Link": "",
+            "Message": "This sentence has no verb. Add a form of “be” after the subject.",
+            "Severity": "warning",
+            "Match": "She very",
             "Line": 1
           }
         ]

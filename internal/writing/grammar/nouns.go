@@ -118,7 +118,8 @@ func (s *grammarScan) nounConstructions(i int) {
 	// The mass noun can modify a participial compound: a software rendered
 	// game, an information based system. Its article belongs to the final noun.
 	modifier = modifier || s.lex.isParticiple(s.at(i, 1).word) && s.lex.words[s.at(i, 2).word]&(singularNoun|pluralNoun) != 0 && !s.finite(i+2)
-	if unit := massUnit(t.word); unit != "" && s.lower(i) && count != 0 && !in(s.at(i, -1).word, "this that") && !modifier {
+	// “both information and advice” pairs two nouns; it does not count one.
+	if unit := massUnit(t.word); unit != "" && s.lower(i) && count != 0 && !in(s.at(i, -1).word, "this that both") && !modifier && !s.followedByHyphen(i) {
 		prev := s.at(i, -1)
 		if count == 1 {
 			determiner := prev.actual

@@ -287,7 +287,7 @@
   }
 
   // frontend/js/core/writingGrammarModel.js
-  var writingGrammarVersion = "harper-0.1.0-curated-1+figaro-11";
+  var writingGrammarVersion = "harper-0.1.0-curated-1+figaro-12";
   var rule = (title, fixes = true, context = "block") => Object.freeze({ title, fixes, context });
   var writingGrammarRules = Object.freeze({
     "Harper.BetterOffWith": rule("Check \u201Cbetter off with\u201D"),
@@ -311,7 +311,7 @@
     "FigaroGrammar.InflectedVerbAfterTo": rule("Check verb after \u201Cto\u201D"),
     "FigaroGrammar.ModalOf": rule("Check \u201Chave\u201D after modal verb"),
     "FigaroGrammar.MissingTo": rule("Check missing \u201Cto\u201D"),
-    "FigaroGrammar.DidPast": rule("Check verb after \u201Cdid\u201D"),
+    "FigaroGrammar.DidPast": rule("Check verb after \u201Cdid\u201D or \u201Cdoes\u201D"),
     "FigaroGrammar.DoubleModal": rule("Review adjacent modal verbs", false),
     "FigaroGrammar.ModalBeAdjective": rule("Check missing \u201Cbe\u201D"),
     "FigaroGrammar.OughtToBe": rule("Check \u201Cought to be\u201D"),
@@ -491,7 +491,36 @@
     "FigaroGrammar.AWomen": rule("Check \u201Cwoman/women\u201D"),
     "FigaroGrammar.BearWith": rule("Check \u201Cbear with\u201D"),
     "FigaroGrammar.MoreComparative": rule("Check comparative form"),
-    "FigaroGrammar.EveryPlural": rule("Check singular after \u201Cevery/each\u201D")
+    "FigaroGrammar.EveryPlural": rule("Check singular after \u201Cevery/each\u201D"),
+    "FigaroGrammar.PastTimeTense": rule("Check tense with a past time"),
+    "FigaroGrammar.PerfectWithPastTime": rule("Check \u201Chave\u201D with a past time"),
+    "FigaroGrammar.SincePresentTense": rule("Check tense with \u201Csince\u201D or \u201Cfor\u201D"),
+    "FigaroGrammar.FutureInTimeClause": rule("Check \u201Cwill\u201D after \u201Cwhen\u201D or \u201Cif\u201D"),
+    "FigaroGrammar.ConditionalWould": rule("Check \u201Cwould\u201D after \u201Cif\u201D"),
+    "FigaroGrammar.StativeProgressive": rule("Check \u201C-ing\u201D form of a state verb"),
+    "FigaroGrammar.BeBaseVerb": rule("Review \u201Cbe\u201D before a base verb", false),
+    "FigaroGrammar.BornPast": rule("Check \u201Cwas born\u201D"),
+    "FigaroGrammar.GerundAfterVerb": rule("Check \u201C-ing\u201D form after verb"),
+    "FigaroGrammar.AgeHave": rule("Check \u201Cbe\u201D with an age"),
+    "FigaroGrammar.MakeToDo": rule("Check verb after \u201Cmake\u201D"),
+    "FigaroGrammar.TellSay": rule("Check \u201Ctell/say\u201D"),
+    "FigaroGrammar.WantThat": rule("Check \u201Cwant\u201D with \u201Cthat\u201D"),
+    "FigaroGrammar.ThereHave": rule("Check \u201Cthere is/are\u201D"),
+    "FigaroGrammar.MissingArticle": rule("Check missing article"),
+    "FigaroGrammar.UnneededArticle": rule("Check unneeded article"),
+    "FigaroGrammar.EmbeddedQuestionOrder": rule("Check word order in indirect question"),
+    "FigaroGrammar.AdverbBeforeObject": rule("Check adverb before object"),
+    "FigaroGrammar.EnoughOrder": rule("Check position of \u201Cenough\u201D"),
+    "FigaroGrammar.TooMuchAdjective": rule("Check \u201Ctoo much\u201D before adjective"),
+    "FigaroGrammar.FrequencyAdverbOrder": rule("Check adverb position"),
+    "FigaroGrammar.QuestionWordOrder": rule("Check word order in question"),
+    "FigaroGrammar.VeryWithVerb": rule("Check \u201Cvery\u201D with a verb"),
+    "FigaroGrammar.MissingSubjectIt": rule("Check missing subject \u201Cit\u201D"),
+    "FigaroGrammar.NegationWithoutDo": rule("Check \u201Cdo\u201D in negative"),
+    "FigaroGrammar.ForToInfinitive": rule("Check \u201Cfor to\u201D"),
+    "FigaroGrammar.SameAs": rule("Check \u201Cthe same as\u201D"),
+    "FigaroGrammar.OthersBeforeNoun": rule("Check \u201Cother/others\u201D"),
+    "FigaroGrammar.MissingBe": rule("Check missing \u201Cbe\u201D")
   });
   var writingGrammarKinds = Object.freeze(Object.fromEntries(Object.keys(writingGrammarRules).map((name2) => [name2, `grammar.${name2.toLowerCase()}`])));
 

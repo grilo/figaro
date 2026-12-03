@@ -1,6 +1,6 @@
 // Reviewed grammar policy. Adding a native rule never implicitly enables its
 // diagnostics or replacement actions in the editor.
-export const writingGrammarVersion = 'harper-0.1.0-curated-1+figaro-11';
+export const writingGrammarVersion = 'harper-0.1.0-curated-1+figaro-12';
 const rule = (title, fixes = true, context = 'block') => Object.freeze({ title, fixes, context });
 export const writingGrammarRules = Object.freeze({
     'Harper.BetterOffWith': rule('Check “better off with”'),
@@ -24,7 +24,7 @@ export const writingGrammarRules = Object.freeze({
     'FigaroGrammar.InflectedVerbAfterTo': rule('Check verb after “to”'),
     'FigaroGrammar.ModalOf': rule('Check “have” after modal verb'),
     'FigaroGrammar.MissingTo': rule('Check missing “to”'),
-    'FigaroGrammar.DidPast': rule('Check verb after “did”'),
+    'FigaroGrammar.DidPast': rule('Check verb after “did” or “does”'),
     'FigaroGrammar.DoubleModal': rule('Review adjacent modal verbs', false),
     'FigaroGrammar.ModalBeAdjective': rule('Check missing “be”'),
     'FigaroGrammar.OughtToBe': rule('Check “ought to be”'),
@@ -205,6 +205,35 @@ export const writingGrammarRules = Object.freeze({
     'FigaroGrammar.BearWith': rule('Check “bear with”'),
     'FigaroGrammar.MoreComparative': rule('Check comparative form'),
     'FigaroGrammar.EveryPlural': rule('Check singular after “every/each”'),
+    'FigaroGrammar.PastTimeTense': rule('Check tense with a past time'),
+    'FigaroGrammar.PerfectWithPastTime': rule('Check “have” with a past time'),
+    'FigaroGrammar.SincePresentTense': rule('Check tense with “since” or “for”'),
+    'FigaroGrammar.FutureInTimeClause': rule('Check “will” after “when” or “if”'),
+    'FigaroGrammar.ConditionalWould': rule('Check “would” after “if”'),
+    'FigaroGrammar.StativeProgressive': rule('Check “-ing” form of a state verb'),
+    'FigaroGrammar.BeBaseVerb': rule('Review “be” before a base verb', false),
+    'FigaroGrammar.BornPast': rule('Check “was born”'),
+    'FigaroGrammar.GerundAfterVerb': rule('Check “-ing” form after verb'),
+    'FigaroGrammar.AgeHave': rule('Check “be” with an age'),
+    'FigaroGrammar.MakeToDo': rule('Check verb after “make”'),
+    'FigaroGrammar.TellSay': rule('Check “tell/say”'),
+    'FigaroGrammar.WantThat': rule('Check “want” with “that”'),
+    'FigaroGrammar.ThereHave': rule('Check “there is/are”'),
+    'FigaroGrammar.MissingArticle': rule('Check missing article'),
+    'FigaroGrammar.UnneededArticle': rule('Check unneeded article'),
+    'FigaroGrammar.EmbeddedQuestionOrder': rule('Check word order in indirect question'),
+    'FigaroGrammar.AdverbBeforeObject': rule('Check adverb before object'),
+    'FigaroGrammar.EnoughOrder': rule('Check position of “enough”'),
+    'FigaroGrammar.TooMuchAdjective': rule('Check “too much” before adjective'),
+    'FigaroGrammar.FrequencyAdverbOrder': rule('Check adverb position'),
+    'FigaroGrammar.QuestionWordOrder': rule('Check word order in question'),
+    'FigaroGrammar.VeryWithVerb': rule('Check “very” with a verb'),
+    'FigaroGrammar.MissingSubjectIt': rule('Check missing subject “it”'),
+    'FigaroGrammar.NegationWithoutDo': rule('Check “do” in negative'),
+    'FigaroGrammar.ForToInfinitive': rule('Check “for to”'),
+    'FigaroGrammar.SameAs': rule('Check “the same as”'),
+    'FigaroGrammar.OthersBeforeNoun': rule('Check “other/others”'),
+    'FigaroGrammar.MissingBe': rule('Check missing “be”'),
 });
 
 export const writingGrammarKinds = Object.freeze(Object.fromEntries(Object.keys(writingGrammarRules)

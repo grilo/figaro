@@ -338,6 +338,11 @@ func (s *grammarScan) learnerPhrases(i int) {
 	t, prev, next := s.tokens[i], s.at(i, -1).word, s.at(i, 1).word
 	switch t.word {
 	case "agree", "disagree":
+		// “I am not agree with this.”
+		if negated := s.at(i, -2).word; prev == "not" && in(negated, "am is are was were") && s.at(i, -3).word != "" {
+			do := map[string]string{"am": "do", "are": "do", "is": "does", "was": "did", "were": "did"}[negated]
+			s.emit("BeAgree", "“Agree” is a verb here and takes “do”, not a form of “be”.", i-2, i, do+" not "+t.word)
+		}
 		if in(prev, "am is are was were") && s.at(i, -2).word != "" && (s.terminal(i) || s.followedByComma(i) || in(next, "with to that on about")) {
 			replacement := t.word
 			if prev == "is" {

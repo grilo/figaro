@@ -9,7 +9,7 @@ import (
 	"unicode"
 )
 
-const Version = "11"
+const Version = "12"
 const MaxTokens = 65536
 const MaxFindings = 32768
 
@@ -36,6 +36,19 @@ const (
 type Lexicon struct {
 	words   map[string]tags
 	phrases map[string][]phrasePattern
+	tagger  Tagger
+}
+
+// Tagger labels the words of one sentence with Penn Treebank parts of speech.
+// The dictionary lists every reading of a word; a tagger chooses the one used
+// in this sentence. It is a port so that this package stays free of the model.
+type Tagger func(words []string) []string
+
+// WithTagger enables the checks that need to know which reading is meant.
+// Without one they abstain; no other check changes.
+func (l Lexicon) WithTagger(tagger Tagger) Lexicon {
+	l.tagger = tagger
+	return l
 }
 
 // NewLexicon reads the pinned Harper dictionary's tab-separated lexical labels.
@@ -83,6 +96,16 @@ func NewLexicon(dictionary string) Lexicon {
 		words[word] |= noun | singularNoun
 		words[word+"s"] |= noun | pluralNoun
 	}
+	// The port labels some regular plurals as singular (“definitions”,
+	// “findings”, “attachments”), which made a correct plural verb after them
+	// look wrong. A noun ending in “s” whose stem is a singular noun is plural.
+	for word, labels := range words {
+		stem := strings.TrimSuffix(word, "s")
+		if len(word) > 4 && stem != word && !strings.HasSuffix(stem, "s") && labels&singularNoun != 0 && labels&pluralNoun == 0 &&
+			words[stem]&singularNoun != 0 && word != "sweepstakes" {
+			words[word] = labels&^singularNoun | pluralNoun
+		}
+	}
 	return Lexicon{words: words, phrases: newPhraseIndex()}
 }
 
@@ -93,6 +116,9 @@ type Finding struct {
 type token struct {
 	word, actual     string
 	from, to, clause int
+	// pos and sentence are set only when the lexicon has a tagger.
+	pos      string
+	sentence int
 }
 
 // Analyze returns rune offsets. Punctuation, masked text and paragraph breaks
@@ -115,7 +141,7 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 			i++
 		}
 		actual := string(chars[start:i])
-		tokens = append(tokens, token{strings.ToLower(strings.ReplaceAll(actual, "’", "'")), actual, start, i, clause})
+		tokens = append(tokens, token{word: strings.ToLower(strings.ReplaceAll(actual, "’", "'")), actual: actual, from: start, to: i, clause: clause})
 		if len(tokens) > MaxTokens {
 			return nil, ErrWorkLimit
 		}
@@ -176,11 +202,14 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 			return nil, ErrWorkLimit
 		}
 	}
+	if l.tagger != nil {
+		tagTokens(l.tagger, chars, tokens)
+	}
 	s := newGrammarScan(l, chars, tokens, findings)
 	if err := s.expand(); err != nil {
 		return nil, err
 	}
-	findings = preferWordBoundaryCorrections(s.findings)
+	findings = withoutRepeats(preferWordBoundaryCorrections(s.findings))
 	// Keep the native coordinate adapter linear even when a later rule examines
 	// an earlier token. Stable ordering also gives repeated occurrences one order.
 	sort.SliceStable(findings, func(i, j int) bool { return findings[i].From < findings[j].From })
@@ -189,7 +218,46 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 	}
 	return findings, nil
 }
-func in(word, list string) bool { return word != "" && strings.Contains(" "+list+" ", " "+word+" ") }
+
+// Two checks can reach the same correction by different evidence (a reviewed
+// verb list and the tagger); the writer sees it once.
+func withoutRepeats(findings []Finding) []Finding {
+	type key struct {
+		rule, replacement string
+		from, to          int
+	}
+	seen := make(map[key]bool, len(findings))
+	result := findings[:0]
+	for _, finding := range findings {
+		k := key{finding.Rule, finding.Replacement, finding.From, finding.To}
+		if !seen[k] {
+			seen[k] = true
+			result = append(result, finding)
+		}
+	}
+	return result
+}
+
+// in reports whether word is one of the space-separated words of list. Every
+// check calls it for every token, so it searches in place without allocating.
+func in(word, list string) bool {
+	if word == "" {
+		return false
+	}
+	for from := 0; from+len(word) <= len(list); {
+		at := strings.Index(list[from:], word)
+		if at < 0 {
+			return false
+		}
+		at += from
+		end := at + len(word)
+		if (at == 0 || list[at-1] == ' ') && (end == len(list) || list[end] == ' ') {
+			return true
+		}
+		from = at + 1
+	}
+	return false
+}
 
 // A base form after “he”, “she” or “it” is a verb needing “-s” only when it
 // cannot be another part of speech there. The dictionary's adjective and

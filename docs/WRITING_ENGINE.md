@@ -46,7 +46,7 @@ with the note’s selected analysis language. There is no automatic language det
 | Dependency / immutable pin | Upstream and notices | Emitted checks / scope | Fix support |
 | --- | --- | --- | --- |
 | Vale 3.20.0 | [Vale release](https://github.com/vale-cli/vale/releases/tag/v3.20.0), MIT in `third_party/vale/LICENSE` | Embedded Go library; in-memory Figaro rules, projected prose, compatible JSON output | Style rules are advisory; reviewed grammar actions require exact source validation |
-| Harper port 0.1.0 + Figaro grammar 11 | Apache-2.0 rules/dictionary in `internal/writing/styles/Harper`; [reviewed scope](WRITING_HARPER.md) | Fifteen selected YAML rules and 184 pure Go checks in the existing native worker | Bounded allowlisted literal replacements; exact, editable source only |
+| Harper port 0.1.0 + Figaro grammar 12 | Apache-2.0 rules/dictionary in `internal/writing/styles/Harper`; [reviewed scope](WRITING_HARPER.md) | Fifteen selected YAML rules and 213 pure Go checks in the existing native worker | Bounded allowlisted literal replacements; exact, editable source only |
 | write-good `c9ceca7f574248a201d5524b001099c5626c7519` | [Pinned style source](https://github.com/vale-cli/write-good/tree/c9ceca7f574248a201d5524b001099c5626c7519), MIT in `internal/writing/styles/LICENSE` | Seven rules: Passive, TooWordy, Cliches, Illusions, So, ThereIs, Weasel; E-Prime and Vale built-ins disabled | Detection only; compatible retext evidence can contribute a phrase fix |
 | retext-passive 5.0.0 | [Source](https://github.com/retextjs/retext-passive), MIT | `retext-passive` plus native rule IDs; participle-based possible passive detection | Advisory only |
 | retext-simplify 8.0.0 | [Source](https://github.com/retextjs/retext-simplify), MIT | `retext-simplify` plus native message subtypes; all native phrases map to contextual wordiness or vocabulary advice | A reviewed phrase table offers its own alternatives, case matched, contiguous source only; other matches name theirs as advice |
@@ -236,9 +236,10 @@ consonant-sounding vowels (“a unicorn,” “a European”) and silent consona
 (“an hour,” “an honest answer”). Unknown `u`/`eu` families and dialect-dependent
 `herb`/`historic`, SQL, and URL pronunciations are withheld. Reviewed cases can
 span a soft wrap within eligible prose; context cannot cross protected spans.
-Fifteen reviewed Harper-port rules and 184 pure Go checks add conservative agreement, infinitive,
+Fifteen reviewed Harper-port rules and 213 pure Go checks add conservative agreement, infinitive,
 auxiliary, number, possessive, homophone, word-choice, compound-subject, question, phrase,
-word-boundary, ordinal, capitalization, comma and everyday-error coverage (199 IDs). Reviewed
+word-boundary, ordinal, capitalization, comma, everyday-error and learner-error (tense, article,
+word-order) coverage (228 IDs). Reviewed
 preposition/word-choice contexts and determiner-led noun-subject auxiliaries add usage coverage;
 fewer → less preserves countable noun compounds. Selected adjacent-pronoun conflicts remain
 advisory. These are selected patterns, not complete grammar analysis; see [the grammar

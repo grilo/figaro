@@ -6,8 +6,27 @@ import (
 	"io/fs"
 
 	"figaro/internal/writing/grammar"
+	"github.com/jdkato/prose/v3/tag"
 	"github.com/vale-cli/vale/v3/embedded"
 )
+
+// partOfSpeechTagger adapts the perceptron tagger that the embedded Vale
+// engine already loads; both share one copy of its model. The pure grammar
+// package sees only the function.
+func partOfSpeechTagger() (grammar.Tagger, error) {
+	model, err := tag.New()
+	if err != nil {
+		return nil, err
+	}
+	return func(words []string) []string {
+		tokens := model.Tag(words)
+		labels := make([]string, len(tokens))
+		for i, token := range tokens {
+			labels[i] = token.Tag
+		}
+		return labels
+	}, nil
+}
 
 type grammarAnalyzer struct {
 	vale    *embedded.Engine
@@ -27,7 +46,11 @@ func newGrammarAnalyzer(rules fs.FS) (*grammarAnalyzer, error) {
 	if err != nil {
 		return nil, err
 	}
-	analyzer := &grammarAnalyzer{vale: vale, lexicon: grammar.NewLexicon(string(dictionary))}
+	tagger, err := partOfSpeechTagger()
+	if err != nil {
+		return nil, err
+	}
+	analyzer := &grammarAnalyzer{vale: vale, lexicon: grammar.NewLexicon(string(dictionary)).WithTagger(tagger)}
 	analyzer.review = analyzer.analyzePart
 	return analyzer, nil
 }

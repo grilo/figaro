@@ -12,7 +12,11 @@ func (s *grammarScan) verbConstructions(i int) {
 		}
 		word := s.at(i, v-i)
 		if word.word != "" && !in(word.word, "is are am was were been being") {
-			if replacement := s.lex.lemma(word.word); replacement != "" && !in(word.word, "goes does has") && (s.lex.isParticiple(word.word) || s.lex.words[word.word]&past != 0 || irregularLemmas[word.word] != "") {
+			replacement := s.lex.lemma(word.word)
+			if word.word == "saw" && in(s.at(i, v-i+1).word, "the a an it him her them you us me this that my your his our their any anything nothing") {
+				replacement = "see" // “saw” is also a base verb, but not with these objects
+			}
+			if replacement != "" && !in(word.word, "goes does has") && (s.lex.isParticiple(word.word) || s.lex.words[word.word]&past != 0 || irregularLemmas[word.word] != "") {
 				s.emit("DidPast", "Use the base form of the verb after “did”, including questions and negatives.", v, v, replacement)
 			}
 		}

@@ -10,6 +10,15 @@ remain as originally published.
 
 ### Added
 
+- Proofreading now checks the tense, article and word-order errors that
+  writers carry over from other languages, each with a correction:
+  “Yesterday I go”, “I have seen him yesterday”, “I live here since 2010”,
+  “When I will arrive”, “She is teacher”, “It is good idea”, “one of best
+  movies”, “a good news”, “I don't know what is it”, “What you are doing?”,
+  “I like very much pizza”, “enough big”, “I not understand”, “She very
+  happy” and “My brother go to school”. A check runs only where the sentence
+  leaves one reading, so note-style lines such as “Call doctor” and “Fix bug
+  in parser” are left alone.
 - Proofreading catches many more everyday grammar errors, each with a
   correction: “he don't”, “we was”, “I seen”, “people is”, “each of the
   students have”, “me and him went”, “who's book” and “whose going”, “the
@@ -69,6 +78,12 @@ remain as originally published.
   are left alone, and “He past the exam” is corrected to “passed”.
 - Grammar & punctuation no longer changes “are” to “is” after an elliptical
   possessive such as “My brother's are older.”
+- Grammar & punctuation no longer changes a correct plural verb to singular
+  after plurals such as “definitions”, “findings” and “attachments” (“His
+  definitions are clear”), after a number (“The first two are done”), or after
+  a relative clause (“The people who came yesterday were helpful”).
+- Grammar & punctuation no longer asks for “pieces of” in “both information
+  and advice” or before a hyphenated modifier such as “software-rendered”.
 - Very long notes (about 50,000 words and more) no longer lose their grammar,
   passive-voice and plain-language results with “Some checks are unavailable”.
   Editing a long note also rechecks only the part that changed, and a long

@@ -30,6 +30,14 @@ func (s *grammarScan) followedByHyphen(i int) bool {
 func (s *grammarScan) phraseAllowed(rule string, first, last int) bool {
 	prev, next := s.at(first, -1).word, s.at(last, 1).word
 	switch rule {
+	case "MissingArticle":
+		if s.tokens[last].word == "of" && next != "" {
+			return true
+		}
+		if s.tokens[first].word == "to" && !in(prev, "go goes went going gone come comes came coming get gets got walk walked drive drove run ran") {
+			return false
+		}
+		return s.terminal(last) || s.followedByComma(last) || in(next, "and or but i we you he she they it when because so if then every today tomorrow yesterday")
 	case "EveryTime", "PassersBy":
 		return !s.identifierEdge(first)
 	case "DueDiligence":
@@ -144,7 +152,7 @@ func (s *grammarScan) phraseAllowed(rule string, first, last int) bool {
 func preferWordBoundaryCorrections(findings []Finding) []Finding {
 	starts := make(map[int]bool)
 	for _, finding := range findings {
-		if in(finding.Rule, "Misunderstood Misunderstand Misused SeamToSeem DoesOrDose HopHope PiqueInterest DoMistake") && finding.Replacement != "" {
+		if in(finding.Rule, "Misunderstood Misunderstand Misused SeamToSeem DoesOrDose HopHope PiqueInterest DoMistake PastTimeTense SincePresentTense") && finding.Replacement != "" {
 			starts[finding.From] = true
 		}
 	}

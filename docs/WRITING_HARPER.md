@@ -3,7 +3,7 @@
 ## Scope
 
 Proofreading adds 15 reviewed rules from **vale-cli/Harper 0.1.0** (derived from
-Harper 2.7) and 184 conservative Figaro grammar checks: 199 rule IDs in total.
+Harper 2.7) and 213 conservative Figaro grammar checks: 228 rule IDs in total.
 The second batch added 28 independent implementations reviewed against native
 Harper 2.10.0; the third expands their context and adds five pronoun/question
 checks. Policy 5 added 60 phrase, construction, word-boundary, and punctuation
@@ -332,7 +332,7 @@ matches in the repository's Markdown or about 1,000 dependency READMEs.
 
 ### Everyday errors from the lens review
 
-Policy 11 has **199 rule IDs**: 15 Vale-port rules and 184 pure Go checks. A
+Policy 11 had 199 rule IDs: 15 Vale-port rules and 184 pure Go checks. A
 review that seeded 175 common native-speaker and learner errors into fresh notes
 found 81 with no finding. Seventeen independently authored checks and fourteen
 widened families close most of them; each requires a reviewed cue on both
@@ -388,9 +388,99 @@ Widened families use the same rule IDs:
 On the seeded notes, findings rose from 42 to 63 of 65 common errors, from 12
 to 23 of 40 learner errors, and from 40 to 81 of 97 further probes, with no
 finding from these checks on 74 correct look-alike sentences or on about
-147,000 words of the repository's own documentation. The shared corpus now has
-**666 positives and 1,201 valid/ambiguous examples**. Word order, tense choice
-(“I am living here since 2019”) and missing articles remain out of scope.
+147,000 words of the repository's own documentation. The shared corpus then had
+666 positives and 1,201 valid/ambiguous examples. Word order, tense choice and
+missing articles were out of scope until policy 12, below.
+
+### Tense, articles and word order
+
+Policy 12 has **228 rule IDs**: 15 Vale-port rules and 213 pure Go checks. It
+adds 29 independently authored checks for errors that writers carry over from
+other languages. None can be decided from one word, so each needs a marker that
+leaves a single reading and abstains without it. A line with no subject (“Call
+doctor”, “Fix bug in parser”) is a note and is never reviewed for articles.
+
+| Check | Reviewed example | Marker and boundary | Apply |
+| --- | --- | --- | --- |
+| PastTimeTense | Yesterday I go → went; We meet the client last week → met | A finished time opening the sentence, or closing a clause with no other verb. Preserve “Yesterday I read it”, “I think he left yesterday”, “the notes you took yesterday”, “the photos from yesterday” | Yes |
+| PerfectWithPastTime | I have seen him yesterday → saw; I've bought it last month → I bought | A pronoun + have/has + participle, then a finished time. Preserve “since yesterday”, “should have called yesterday”, “the bug reported yesterday” | Yes |
+| SincePresentTense | I live here since 2010 → have lived; He is sick since Monday → has been; I know him for ten years now → have known | Present tense, then “since” + a starting point or “for … now” closing the clause. Preserve “since it pays well”, “It is a long time since Monday” | Yes |
+| FutureInTimeClause | When I will arrive, I will call → arrive; until I will finish → finish | until/as soon as anywhere; when/after/once/if opening a sentence, or “when” after “will” with no verb of asking or knowing. Preserve “I don't know when he will arrive”, “If you will excuse me”, “If it will help” | Yes |
+| ConditionalWould | If I would have time, I would help → had | Sentence-opening “if” + I/we/he/she/they/it + “would” + verb. Preserve “If you would sign here”, “If he would only listen” | Yes |
+| StativeProgressive | I am knowing the answer → know | be + knowing/belonging/consisting/seeming/preferring. “Wanting” and “needing” are common informal usage and stay | Yes |
+| BeBaseVerb | I am go to school | A personal subject + be + a reviewed base verb + its complement. Two readings (“go”, “am going”), so advice only | No |
+| BornPast | I am born in 1990 → was | A personal subject + am/is/are + “born” + in/on/at | Yes |
+| GerundAfterVerb | I enjoy to read → reading; We recommend to update → updating | enjoy/avoid/suggest/finish/recommend/consider + “to” + verb. Preserve the passive “It is recommended to use” | Yes |
+| AgeHave | I have 25 years old → am | have + a number + “years old”. Preserve “25 years of experience” | Yes |
+| MakeToDo | He made me to laugh → laugh | make + a person + “to” + verb. Preserve “made it to work”, “made them to order” | Yes |
+| TellSay | He told that he was tired → said | tell + “that” + a subject, not passive. Preserve “was told that”, “told that joke” | Yes |
+| WantThat | I want that you help me → you to help | want + “that” + a person + verb. Preserve “I want that one” | Yes |
+| ThereHave | There have many people → are | Sentence-opening “there have/has” + an amount. Preserve “There have been”, “There has to be” | Yes |
+| MissingArticle | She is teacher → a teacher; It is good idea → a good; one of best movies → the best; We use same method → the same; in morning → in the morning; in USA → in the USA | A subject and verb before a bare noun from a reviewed countable list, and the end of the phrase after it; a superlative; “same”; reviewed fixed expressions. Preserve “She is president of…”, “It is good news”, “I need car insurance”, “best known for”, “Same as before”, “in morning sunlight” | Yes |
+| UnneededArticle | I play the football → football; went to the home → home; go by the car → car | play + “the” + a sport; a verb of movement + “to the home” or “by the” + a vehicle. Preserve “the football manager game”, “the home of my uncle”, “waited by the car” | Yes |
+| EmbeddedQuestionOrder | I don't know what is it → it is; tell me where is the station → the station is; I wonder what does he want → he wants | A verb of knowing or asking directly before the question word. Preserve “Do you know what is wrong?”, “I know who is coming” | Yes |
+| QuestionWordOrder | What you are doing? → are you; Where he lives? → does he live; What means this word? → does this word mean | A sentence-opening question word, a question mark and one clause. Preserve “What you are doing is wrong, isn't it?”, “What makes this work?” | Yes |
+| AdverbBeforeObject | I like very much pizza → pizza very much; She speaks very well English → English very well | A reviewed verb, a degree adverb, then a short object that closes the clause. Preserve “I would very much like”, “speaks very well of” | Yes |
+| EnoughOrder | is enough big → big enough | A linking verb + “enough” + a reviewed adjective. Preserve “enough big rooms” | Yes |
+| TooMuchAdjective | too much expensive → too | “too much” + a reviewed adjective closing the phrase. Preserve “too much hard work” | Yes |
+| FrequencyAdverbOrder | Always I wake up → I always; I go always to the gym → always go; I have also a dog → also have | Sentence-opening “Always” + subject; a subject + verb + always/never + object. Preserve “Always check the logs”, “vowed never to return” | Yes |
+| VeryWithVerb | I very like this film → really | A subject + “very” + a reviewed verb. Preserve “very much like” | Yes |
+| MissingSubjectIt | Is important to check → It is; I think is a good idea → it is | Sentence-opening Is/Was + a reviewed adjective + to/that/for, not a question; think/say + “is”. Preserve “Is important work being ignored?” | Yes |
+| NegationWithoutDo | I not understand → do not; I no have money → do not | A clause-opening subject + not/no + a base verb. Preserve “I no longer”, “We not only”, “insisted that he not go” | Yes |
+| ForToInfinitive | came here for to learn → to | “for to” + verb. Preserve “what I was looking for to finish” | Yes |
+| SameAs | the same like before → as | “same like”. Preserve “the same, like twins” | Yes |
+| OthersBeforeNoun | Others people think → Other | “others” + a plural noun. Preserve “Others think”, “to others means little” | Yes |
+| MissingBe | She very happy → She is very; He a doctor → He is a; She going to school → She is going | Tagger. A sentence-opening subject, a predicate, and no word in the sentence that could be its verb. Preserve “You coming?”, “Me too”, “He in turn rejected it” | Yes |
+
+### Tagger checks and policy 12 corrections
+
+Three checks use a part-of-speech tagger, the perceptron model that the
+embedded Vale engine already loads; the pure package sees it as a function and
+abstains without it. A tagger trained on edited prose mislabels some words in a
+sentence that contains an error (“We ready” is labelled as a verb), so each
+check also requires the dictionary to allow the reading the tagger chose.
+
+- MissingBe, in the table above.
+- MissingArticle after any verb with a subject: “Can you open window?” → “the
+  window”, “She is wearing jacket” → “a jacket”. The noun list holds everyday
+  things only; words that technical writing uses bare as names (“we use map”,
+  “return error”) stay with the short verb list of the marker check.
+- NounSubjectAgreement and PastTimeTense for a noun subject that opens the
+  sentence: “My brother go to school” → “goes”, “The students goes home” → “go”,
+  “Yesterday my brother go” → “went”. What follows the verb must be its object,
+  so “The team lead approves” and “The report cover page” stay, as do
+  collectives (“The staff work”).
+
+Widened families use the same rule IDs: DidPast (“Does she likes” → “like”,
+“didn't saw the email” → “see”), MassNouns (“a good news” → “good news”, “a
+research” → “research”; “a news story” and “a little luck” stay),
+SubjectPronoun (“I and my friend” → “My friend and I”), ModalVerbForm (“can't
+to come”) and BeAgree (“am not agree” → “do not agree”).
+
+Policy 12 also corrects three sources of wrong advice. The dictionary labels
+129 regular plurals as singular (“definitions”, “findings”, “attachments”), so
+“His definitions are clear” was changed to “is”; a noun ending in “s” whose
+stem is a singular noun is now read as plural. NounSubjectAgreement no longer
+takes a number (“The first two are done”) or a word inside a relative clause
+(“The people who came yesterday were helpful”) as the head noun. MassNouns
+leaves “both information and advice” and “software-rendered” alone.
+
+Measured on the pure checks with 338 seeded learner sentences, findings rose
+from 26 to 301; these sets guided the rules. On a further 58 sentences written
+afterwards, findings rose from 11 to 32 before any adjustment. The checks
+produced no finding on 483 correct look-alike sentences, and none that was a
+false alarm on about 560,000 words of repository documentation and dependency
+READMEs. With the tagger and the new checks, the pure pass over a 62,000-word
+text went from 0.21 s to 0.29 s; the word-list lookup every check uses no longer
+allocates, which recovered about a third of the added time. The shared corpus
+now has **801 positives and 1,367 valid/ambiguous examples**.
+
+Still out of scope: tense that only the meaning decides (“He said he will
+come”), articles for nouns outside the reviewed lists or without a subject and
+verb (“Where does shop open?”, “Close door, please”), generic “the” (“The life
+is beautiful”), and free word order (“Tomorrow will come my brother”). A
+paragraph that contains inline code or another masked span is still withheld
+from these checks as a whole.
 
 ## Source and execution contract
 
