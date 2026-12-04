@@ -194,6 +194,11 @@ test('renders file attention as a supplemental themed state without changing row
 });
 
 test('catalogues themed comboboxes, seamless steppers, and animated writing disclosures', async ({ page }, testInfo) => {
+    // Several hundred computed-style and layout probes across three themes take
+    // about 32 s on an idle machine, at v1.48.0 as now. The default 45 s left
+    // too little for a busy one, so this has the budget of the other long
+    // browser tests. The probes and assertions are unchanged.
+    test.setTimeout(2 * 60 * 1000);
     await page.goto('/design-system/');
 
     await expect(page.getByRole('heading', { name: 'Every visible pattern, in one place.' })).toBeVisible();
