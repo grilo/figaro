@@ -88,6 +88,12 @@ func TestLongTextIsReviewedInPartsWithWholeTextLinesAndUnchangedPartsReused(t *t
 // A note of about 60,000 words used to fail every scan: one regular
 // expression walked the whole text and exceeded its 100 ms match budget.
 func TestVeryLongNoteCompletesWithExactLateFindings(t *testing.T) {
+	// The match budget is wall-clock time and the race detector slows regular
+	// expression matching about fifteen times, so under it this would measure
+	// the detector. The uninstrumented run of the same suite keeps the check.
+	if raceDetector {
+		t.Skip("wall-clock match budget; runs without the race detector")
+	}
 	rules, err := fs.Sub(bundled, "styles")
 	if err != nil {
 		t.Fatal(err)

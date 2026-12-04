@@ -694,7 +694,9 @@ own policy 10's agreement boundary: no “-s” on an adverb, preposition or bar
 adjective after the pronoun. `internal/writing/parts_test.go` owns the native
 scan plan: parts cut only after blank lines with whole-text line offsets, reuse
 of unchanged parts, no partial result after a failure, and a 360 KiB note that
-completes with exact late findings.
+completes with exact late findings. That last test checks a wall-clock match
+budget, so it is skipped under the race detector, which slows matching about
+fifteen times; the coverage run in the same verification executes it.
 
 Grammar policy 9 minimal pairs in the shared corpus own the common-error checks
 (weather/whether, object “me,” fewer, possessive time expressions, advisory

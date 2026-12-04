@@ -108,9 +108,12 @@ regex matches have 100 ms budgets, complete match walks have a one-second budget
 and 65,536-match limit, NLP expansion is limited to 65,536 blocks, and collected
 alerts to 32,768. Input and bridge output retain their 4 MiB bounds. Hitting a
 limit returns a recoverable error, never a successful truncated scan.
-The adapter reviews projected prose in parts of at most 64 KiB, cut only after
+The adapter reviews projected prose in parts of at most 8 KiB, cut only after
 a blank line, so these budgets apply to a part and not to the note's length; a
-single block longer than that stays whole. It keeps the previous scan's parts
+single block longer than that stays whole. The slowest single match takes about
+10 ms on an 8 KiB part and 50–100 ms on a 64 KiB one on a fast desktop
+processor, so the smaller part keeps the 100 ms budget out of reach on slower
+machines; it also lowers the total cost and what an edit rescans. It keeps the previous scan's parts
 by content hash and rescans only those that changed. Rules that compare across
 the text (Microsoft.Acronyms, proselint.Spelling) compare within a part; the
 resolver still accepts an acronym defined anywhere in the note. Rule workers

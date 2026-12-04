@@ -5,7 +5,12 @@ import "strings"
 // analysisPartBytes bounds the prose one native pass sees. A regular expression
 // walks its whole input between matches, so its 100 ms match budget and the
 // grammar token limit must apply to a bounded part, not to the note's length.
-const analysisPartBytes = 64 << 10
+//
+// The size leaves room for slower machines. The slowest single match grows
+// with the part: about 10 ms at 8 KiB and 50–100 ms at 64 KiB on a fast
+// desktop processor, where 64 KiB left almost none of the budget. Smaller
+// parts also cost less in total and an edit rescans less.
+const analysisPartBytes = 8 << 10
 
 type analysisPart struct {
 	text string

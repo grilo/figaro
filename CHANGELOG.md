@@ -87,7 +87,8 @@ remain as originally published.
 - Very long notes (about 50,000 words and more) no longer lose their grammar,
   passive-voice and plain-language results with “Some checks are unavailable”.
   Editing a long note also rechecks only the part that changed, and a long
-  note that uses many acronyms is reviewed several times faster.
+  note that uses many acronyms is reviewed several times faster. The parts are
+  small enough to stay within the time limits on slower computers.
 
 ## [1.48.0] - 2026-11-28
 

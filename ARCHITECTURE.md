@@ -1886,7 +1886,7 @@ chains from the later finite predicate without performing I/O. `grammar_adapter.
 with the existing Vale engine, supplies the tagger port from the perceptron model that engine
 already loads (one shared copy),
 and translates rune spans into the bridge contract. `parts.go` plans the scan as a pure split of
-the projected prose after blank lines into parts of at most 64 KiB; the adapter reviews each part,
+the projected prose after blank lines into parts of at most 8 KiB; the adapter reviews each part,
 adds its line offset, and keeps the previous scan's parts by content hash so an edit rescans only
 its own part. The pure
 `grammar_alerts.go` transformation suppresses generic doubled-determiner advice
