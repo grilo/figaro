@@ -8,6 +8,10 @@ remain as originally published.
 
 ## [Unreleased]
 
+_No changes yet._
+
+## [1.49.0] - 2026-12-04
+
 ### Added
 
 - Proofreading now checks the tense, article and word-order errors that
@@ -2888,7 +2892,8 @@ remain as originally published.
   remains.
 - Legacy workspace-tab keys are removed from `settings.json`.
 
-[Unreleased]: https://github.com/grilo/figaro/compare/v1.48.0...HEAD
+[Unreleased]: https://github.com/grilo/figaro/compare/v1.49.0...HEAD
+[1.49.0]: https://github.com/grilo/figaro/compare/v1.48.0...v1.49.0
 [1.48.0]: https://github.com/grilo/figaro/compare/v1.47.1...v1.48.0
 [1.47.1]: https://github.com/grilo/figaro/compare/v1.47.0...v1.47.1
 [1.47.0]: https://github.com/grilo/figaro/compare/v1.46.3...v1.47.0
