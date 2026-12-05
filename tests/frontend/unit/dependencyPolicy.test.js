@@ -116,8 +116,17 @@ describe('locked npm dependency policy', () => {
         expect(lock.packages['node_modules/markdown-it'].version).toBe('15.0.3');
         expect(browserRuntime).toContain('Figaro vendored markdown-it 15.0.3 browser runtime');
         expect(browserRuntime).not.toContain('markdown-it 14.3.0');
-        expect(rendererPackages.map(name => lock.packages[`node_modules/${name}`].peerDependencies['markdown-it']))
-            .toEqual(rendererPackages.map(() => '^15.0.0'));
+        // Plugins may raise their floor within 15.x; the locked runtime must still satisfy it.
+        const lockedVersion = lock.packages['node_modules/markdown-it'].version.split('.').map(Number);
+        const satisfiesCaret = range => {
+            const floor = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(range)?.slice(1).map(Number);
+            if (!floor || floor[0] !== lockedVersion[0]) return false;
+            return lockedVersion[1] > floor[1] || (lockedVersion[1] === floor[1] && lockedVersion[2] >= floor[2]);
+        };
+        const unsatisfied = rendererPackages
+            .map(name => [name, lock.packages[`node_modules/${name}`].peerDependencies['markdown-it']])
+            .filter(([, range]) => !satisfiesCaret(range));
+        expect(unsatisfied).toEqual([]);
     });
 
     test('locks and vendors the reviewed browser-only rich-paste converter', () => {
