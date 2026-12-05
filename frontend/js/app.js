@@ -76,7 +76,7 @@ import { configureLinkStyleWorkspace, initLinkStylePreference } from './linkStyl
 import { setAutoCommitEnabled } from './automation.js';
 import {
     initWindowChrome, closeNativeWindow, setWindowCloseRequestHandler,
-    NATIVE_CLOSE_REQUESTED_EVENT, acknowledgeNativeCloseRequest, declineNativeCloseRequest,
+    NATIVE_CLOSE_REQUESTED_EVENT, announceNativeCloseListener, acknowledgeNativeCloseRequest, declineNativeCloseRequest,
 } from './windowChrome.js';
 import { initEditorBreadcrumb } from './editorBreadcrumb.js';
 import { initPureEditingChrome } from './pureEditingChrome.js';
@@ -646,6 +646,7 @@ function installStartupSaveProtection() {
         // the host first; it forwards them here instead of closing.
         nativeClose: {
             listen: handler => window.runtime?.EventsOn?.(NATIVE_CLOSE_REQUESTED_EVENT, () => { void handler(); }),
+            listening: announceNativeCloseListener,
             acknowledge: acknowledgeNativeCloseRequest,
             decline: declineNativeCloseRequest,
         },

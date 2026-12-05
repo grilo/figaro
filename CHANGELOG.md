@@ -38,6 +38,11 @@ remain as originally published.
   your family”, “as fast as he can to catch the bus” and “going too far”.
 - Proofreading again flags a word spelled two ways (such as colour and color)
   anywhere in a long note, not only when both spellings are close together.
+- Figaro now quits when the session, a service manager or `kill` asks it to
+  while the window is still loading. Such a request used to wait for an
+  answer the page could not give yet, and later requests were ignored, so
+  only a forced kill ended the process. A repeated request now also gets
+  through when the page has stopped responding.
 
 ## [1.49.0] - 2026-12-04
 

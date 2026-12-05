@@ -74,11 +74,18 @@ test('quitting with an unsaved drawing asks first and saves it through its edito
 
 describe('a close the operating system asks for', () => {
     function native(overrides = {}) {
-        let request;
-        const nativeClose = { listen: handler => { request = handler; }, acknowledge: jest.fn(), decline: jest.fn() };
+        let request, heard = false;
+        const nativeClose = { listen: handler => { request = handler; }, listening: jest.fn(() => { heard = Boolean(request); }), acknowledge: jest.fn(), decline: jest.fn() };
         const h = harness({ nativeClose, ...overrides });
-        return { ...h, nativeClose, request: () => request() };
+        return { ...h, nativeClose, request: () => request(), heard: () => heard };
     }
+
+    test('tells the host it listens only once the listener is installed, so an earlier close is not held', () => {
+        const h = native();
+        expect(h.nativeClose.listening).toHaveBeenCalledTimes(1);
+        expect(h.heard()).toBe(true);
+        expect(h.nativeClose.acknowledge).not.toHaveBeenCalled();
+    });
 
     test('is acknowledged at once, then asks about unsaved notes and saves before closing', async () => {
         let answer;

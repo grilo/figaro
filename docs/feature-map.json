@@ -1994,6 +1994,7 @@
       "scripts/package-desktop.sh",
       "frontend/js/log.js",
       "internal/desktop/window_close_gate.go",
+      "internal/desktop/quit_signals.go",
       "internal/desktop/update_download.go",
       "frontend/index.html"
     ],
@@ -2014,7 +2015,7 @@
     "extraChecks": [
       "Run go test ./internal/desktop ./internal/updates ./internal/repositorycheck for the bridge guard, updater (including a fake GitHub API), and release-workflow contracts.",
       "Linux builds need GTK 4 and WebKitGTK 6.0 headers; launch packaged builds under xvfb-run and confirm no [security] refusals for Figaro's own bridge calls.",
-      "The restart swap, Windows and macOS packaging, a real GitHub check, and a close the operating system asks for (Alt+F4, window-manager or taskbar close, the macOS close button, Quit) are manual on packaged builds; the close gate is unit-tested in window_close_gate_test.go, and the operating-system close was checked only in the packaged Linux build (WebKitGTK), so Windows and macOS still need it.",
+      "The restart swap, Windows and macOS packaging, a real GitHub check, and a close the operating system asks for (Alt+F4, window-manager or taskbar close, the macOS close button, Quit) are manual on packaged builds; the close gate is unit-tested in window_close_gate_test.go and signal forwarding in quit_signals_test.go, and the operating-system close was checked only in the packaged Linux build (WebKitGTK), so Windows and macOS still need it.",
       "Main-window content security policy changes need the browser check npx playwright test tests/e2e/noExternalContent.spec.js and a packaged start on each platform (WebKitGTK, WebView2, WKWebView), because a wrong policy stops the app from loading."
     ],
     "symbols": {

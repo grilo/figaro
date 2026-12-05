@@ -70,10 +70,15 @@ type nativeFileDrop struct {
 // adding exported lifecycle methods to the bound frontend facade.
 type desktopLifecycle struct {
 	app *App
+	// started runs once the application can quit cleanly.
+	started func()
 }
 
 func (l *desktopLifecycle) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	l.app.startup(ctx)
+	if l.started != nil {
+		l.started()
+	}
 	return nil
 }
 
@@ -128,6 +133,8 @@ func Run(bundledAssets AssetFS, wailsConfiguration []byte, launchArgs []string) 
 		// Quit from the application menu, the dock or the session. The window
 		// button reaches the same exit flow through the page itself.
 		ShouldQuit: func() bool { return app == nil || !app.holdNativeClose() },
+		// Figaro forwards every SIGINT and SIGTERM itself (see below).
+		DisableDefaultSignalHandler: true,
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),
 			Middleware: application.ChainMiddleware(
@@ -193,7 +200,12 @@ func Run(bundledAssets AssetFS, wailsConfiguration []byte, launchArgs []string) 
 	}
 
 	wailsApp.RegisterService(application.NewService(app))
-	wailsApp.RegisterService(application.NewService(&desktopLifecycle{app: app}))
+	// A termination signal is a quit like any other and passes ShouldQuit.
+	// Each one asks again, so a signal the gate held is not the last word.
+	wailsApp.RegisterService(application.NewService(&desktopLifecycle{
+		app:     app,
+		started: func() { listenForQuitSignals(wailsApp.Quit) },
+	}))
 
 	// Position is deliberately absent from windowState. Wails centers the
 	// initial window on Windows, macOS, and Linux before applying this state.

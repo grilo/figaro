@@ -835,7 +835,9 @@ npx playwright test \
 - `internal/desktop/window_close_gate_test.go` owns the gate for a close the
   operating system asks for: forwarded to the page once, held while the page
   answers, asked again after a decline, never trapped by a page that does not
-  acknowledge within the grace period, and allowed before the page is ready.
+  acknowledge within the grace period, and allowed until the page has said it
+  listens. `internal/desktop/quit_signals_test.go` owns that every termination
+  signal asks for a quit of its own.
 - `tests/frontend/unit/editorSaveProtection.test.js` owns the one exit flow
   behind the window button, a forwarded close, and any other way of leaving;
   `tests/frontend/unit/windowChrome.test.js` owns the page's answers to the
@@ -874,7 +876,8 @@ taskbar, the macOS close button, and **Quit** from the menu, dock, or session;
 confirm that each offers **Save and exit**, **Keep editing**, and **Exit
 without saving**, that **Keep editing** leaves the window open and a second
 close asks again, and that **Restart now** after a staged update does the
-same.
+same. Also send `SIGTERM` to a build that is still loading its window, and
+confirm that the process exits.
 
 ## File revision continuity
 

@@ -125,6 +125,7 @@ export const BACKEND_METHODS = Object.freeze([
     'WindowClose',
     'WindowCloseAcknowledged',
     'WindowCloseDeclined',
+    'WindowCloseListening',
     'WindowGetPosition',
     'WindowGetSize',
     'WindowMaximize',

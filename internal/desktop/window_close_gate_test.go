@@ -44,6 +44,7 @@ func TestNativeCloseIsNeverTrappedByAPageThatDoesNotAnswer(t *testing.T) {
 func TestNativeCloseProceedsOnceThePageApprovedAndAsksAgainAfterADecline(t *testing.T) {
 	now := time.Unix(1000, 0)
 	gate := newWindowCloseGate(func() time.Time { return now })
+	gate.listen()
 
 	if decision := gate.request(true); decision != windowCloseAsk {
 		t.Fatalf("first close = %v, want it forwarded", decision)
@@ -85,6 +86,7 @@ func TestHoldNativeCloseForwardsTheRequestToThePageOnce(t *testing.T) {
 	app.desktopRuntime.configureForTest(context.Background(), true, nil, func(name string, _ ...any) {
 		events = append(events, name)
 	})
+	app.WindowCloseListening()
 
 	if !app.holdNativeClose() {
 		t.Fatal("the first native close should be held")
@@ -117,5 +119,30 @@ func TestHoldNativeCloseLetsTheWindowCloseBeforeThePageIsReady(t *testing.T) {
 	})
 	if app.holdNativeClose() || len(events) != 0 {
 		t.Fatalf("a close before the page is ready must proceed without an event; events = %v", events)
+	}
+}
+
+// The native runtime is ready long before the page has loaded and subscribed.
+// A quit in between (SIGTERM, a session ending) used to be forwarded to a page
+// that could not hear it and was then held for good.
+func TestHoldNativeCloseLetsAQuitThroughUntilThePageListens(t *testing.T) {
+	app, _ := newTestApp(t)
+	var events []string
+	app.desktopRuntime.configureForTest(context.Background(), true, nil, func(name string, _ ...any) {
+		events = append(events, name)
+	})
+
+	if app.holdNativeClose() || len(events) != 0 {
+		t.Fatalf("a close before the page listens must proceed without an event; events = %v", events)
+	}
+
+	app.WindowCloseListening()
+	if !app.holdNativeClose() || len(events) != 1 || events[0] != nativeCloseRequestedEventName {
+		t.Fatalf("a close once the page listens should be forwarded; events = %v", events)
+	}
+	// Keep editing does not make the page stop listening.
+	app.WindowCloseDeclined()
+	if !app.holdNativeClose() || len(events) != 2 {
+		t.Fatalf("a close after Keep editing should be forwarded again; events = %v", events)
 	}
 }

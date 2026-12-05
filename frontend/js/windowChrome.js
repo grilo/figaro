@@ -34,6 +34,11 @@ export function closeNativeWindow() {
 /** The native event the host sends when it holds a close for this page to answer. */
 export const NATIVE_CLOSE_REQUESTED_EVENT = 'native:close-requested';
 
+/** Tell the host this page now listens for a close request; earlier ones proceed. */
+export function announceNativeCloseListener() {
+    return callNative('WindowCloseListening');
+}
+
 /** Tell the host this page received its close request and is answering it. */
 export function acknowledgeNativeCloseRequest() {
     return callNative('WindowCloseAcknowledged');

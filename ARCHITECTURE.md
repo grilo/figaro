@@ -747,17 +747,23 @@ window, and the application's `ShouldQuit`; both call `App.holdNativeClose`.
 `window_close_gate.go` keeps the decision pure:
 `nextWindowCloseDecision(state, pageReady, now)` answers proceed, ask, or hold.
 The first request emits `native:close-requested` and holds; the page answers
-through the `WindowCloseAcknowledged` and `WindowCloseDeclined` bindings. A
-close proceeds when the page is not ready yet, when the page has approved its
-own exit, or when it is requested again after a forwarded request has stayed
-unacknowledged for the 3-second `windowCloseAnswerGrace`, so a page that never
-answers cannot trap the window. Once acknowledged, a request holds until the
+through the `WindowCloseAcknowledged` and `WindowCloseDeclined` bindings. The
+page is ready only once it has subscribed to that event and said so through
+`WindowCloseListening`; the native runtime is up seconds earlier, while the
+page still loads. A close proceeds when the page is not ready yet, when the
+page has approved its own exit, or when it is requested again after a
+forwarded request has stayed unacknowledged for the 3-second
+`windowCloseAnswerGrace`, so a page that never answers cannot trap the window.
+`Run` disables Wails' signal handler, which acts on the first signal only and
+swallows the rest; `quit_signals.go` turns every SIGINT and SIGTERM into its
+own `Quit`, so a repeated signal reaches the gate as a repeated close. Once acknowledged, a request holds until the
 page declines it, which lets the next close ask again, or approves its exit.
 `WindowClose` and `UpdateRestart` approve the gate before they leave, so the
 teardown's own close event is not forwarded back; a restart that fails
 withdraws the approval. On the page, `usecases/editorSaveProtection.js` owns
 the single `requestExit(exit)` flow behind the window button, the forwarded
-close (its optional `nativeClose` port: listen, acknowledge, decline), and the
+close (its optional `nativeClose` port: listen, listening, acknowledge,
+decline), and the
 update restart, which `updateSettings.js` reaches through
 `requestApplicationExit` in `windowChrome.js`. Beyond its unit coverage, the
 path has been checked in the packaged Linux build (WebKitGTK) only; the native

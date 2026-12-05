@@ -574,8 +574,9 @@ and owned dirty buffers retain their existing activation path.
 ### 2.4 Exit Protection
 
 - Every way of leaving runs one flow: the window's own close button, a close the operating system
-  asks for (**Alt+F4**, the window manager or taskbar, the macOS close button, and **Quit** from
-  the menu, dock, or session), and the restart that installs an update (§21).
+  asks for (**Alt+F4**, the window manager or taskbar, the macOS close button, **Quit** from
+  the menu, dock, or session, and a termination signal such as `SIGTERM` or **Ctrl+C**), and the
+  restart that installs an update (§21).
 - With unsaved notes or Excalidraw drawings the flow offers **Save and exit**, **Keep editing**, or
   **Exit without saving**. Without unsaved work it leaves at once.
 - **Save and exit** leaves only after every requested write succeeds and no newer edit remains
@@ -583,9 +584,10 @@ and owned dirty buffers retain their existing activation path.
   buffers intact.
 - **Keep editing** leaves Figaro open, and a later close asks again.
 - The host holds an operating-system close until the page answers it. A close that arrives before
-  the page is ready proceeds, and so does a repeated close once the page has left an earlier one
-  unacknowledged for three seconds, so an unresponsive page cannot make the window impossible to
-  close.
+  the page has said it listens for one proceeds: the window is still loading and nothing can be
+  unsaved. So does a repeated close once the page has left an earlier one unacknowledged for three
+  seconds, so an unresponsive page cannot make the window impossible to close. Every termination
+  signal counts as a close of its own, so a second one is such a repeat.
 
 ---
 

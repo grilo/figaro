@@ -41,6 +41,8 @@ export function installEditorSaveProtection({ listen, registerClose, loadInterva
         const exiting = await requestExit().catch(() => false);
         if (exiting === false) nativeClose.decline();
     });
+    // Until the host hears this it lets a close proceed: nobody could answer.
+    nativeClose?.listening();
     listen('beforeunload', async () => {
         configureInterval(0);
         for (const tab of tabs()) {

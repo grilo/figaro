@@ -1,6 +1,6 @@
 import {
     initWindowChrome, resetWindowChromeForTests, requestApplicationExit, setWindowCloseRequestHandler,
-    acknowledgeNativeCloseRequest, declineNativeCloseRequest,
+    announceNativeCloseListener, acknowledgeNativeCloseRequest, declineNativeCloseRequest,
 } from '../frontend/js/windowChrome.js';
 import { getState, setState } from '../frontend/js/state.js';
 
@@ -125,10 +125,13 @@ describe('native window chrome', () => {
         expect(flow).toHaveBeenCalledWith(restart);
         expect(restart).toHaveBeenCalledTimes(1);
 
+        window.go.desktop.App.WindowCloseListening = jest.fn();
         window.go.desktop.App.WindowCloseAcknowledged = jest.fn();
         window.go.desktop.App.WindowCloseDeclined = jest.fn();
+        await announceNativeCloseListener();
         await acknowledgeNativeCloseRequest();
         await declineNativeCloseRequest();
+        expect(window.go.desktop.App.WindowCloseListening).toHaveBeenCalledTimes(1);
         expect(window.go.desktop.App.WindowCloseAcknowledged).toHaveBeenCalledTimes(1);
         expect(window.go.desktop.App.WindowCloseDeclined).toHaveBeenCalledTimes(1);
     });

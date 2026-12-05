@@ -38,7 +38,8 @@ type windowCloseState struct {
 }
 
 // nextWindowCloseDecision is the pure rule for a close the operating system
-// asks for. pageReady reports whether the page can receive events at all.
+// asks for. pageReady reports whether the page is listening for a forwarded
+// close; until then nothing can be unsaved and there is nobody to ask.
 func nextWindowCloseDecision(state windowCloseState, pageReady bool, now time.Time) (windowCloseDecision, windowCloseState) {
 	if state.approved || !pageReady {
 		return windowCloseProceed, state
@@ -60,7 +61,10 @@ func nextWindowCloseDecision(state windowCloseState, pageReady bool, now time.Ti
 type windowCloseGate struct {
 	mu    sync.Mutex
 	state windowCloseState
-	now   func() time.Time
+	// listening is set once the page has subscribed to forwarded closes. The
+	// native runtime is up seconds before that, while the page still loads.
+	listening bool
+	now       func() time.Time
 }
 
 func newWindowCloseGate(now func() time.Time) *windowCloseGate {
@@ -70,12 +74,21 @@ func newWindowCloseGate(now func() time.Time) *windowCloseGate {
 	return &windowCloseGate{now: now}
 }
 
-func (g *windowCloseGate) request(pageReady bool) windowCloseDecision {
+// request answers one close. runtimeReady reports whether the native runtime
+// can deliver events; the page must also have said that it listens.
+func (g *windowCloseGate) request(runtimeReady bool) windowCloseDecision {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	decision, next := nextWindowCloseDecision(g.state, pageReady, g.now())
+	decision, next := nextWindowCloseDecision(g.state, runtimeReady && g.listening, g.now())
 	g.state = next
 	return decision
+}
+
+// listen records that the page subscribed to forwarded closes.
+func (g *windowCloseGate) listen() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.listening = true
 }
 
 // acknowledge records that the page is answering the forwarded close.
@@ -122,6 +135,12 @@ func (a *App) holdNativeClose() bool {
 	default:
 		return false
 	}
+}
+
+// WindowCloseListening tells the host the page now listens for a forwarded
+// close. A close that arrives earlier proceeds instead of waiting for it.
+func (a *App) WindowCloseListening() {
+	a.closeGate.listen()
 }
 
 // WindowCloseAcknowledged tells the host the page received a forwarded close
