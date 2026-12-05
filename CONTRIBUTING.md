@@ -474,8 +474,10 @@ release metadata, the Git index, commits, tags, and remotes alone; builds/tests
 may update generated artifacts. Checks can run on a feature branch. Browser
 checks always start their own test server with a fresh vault (`CI=1`) on port
 `34125` (override with `FIGARO_RELEASE_PLAYWRIGHT_PORT`), as GitHub Actions
-does, so a pass cannot depend on state left by an earlier local run. Failed or
-unavailable checks must be reported, and required native checks remain separate.
+does, so a pass cannot depend on state left by an earlier local run. On a
+machine that other work is loading, set `FIGARO_PLAYWRIGHT_WORKERS` as
+[docs/TESTING.md](docs/TESTING.md) describes. Failed or unavailable checks
+must be reported, and required native checks remain separate.
 
 Publish from `main`:
 

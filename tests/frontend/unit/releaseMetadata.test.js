@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import yaml from 'js-yaml';
+import { workerCount } from '../../e2e/support/workerCount.js';
 
 const read = path => fs.readFileSync(path, 'utf8');
 
@@ -84,6 +85,16 @@ describe('release metadata and documentation', () => {
         expect(playwrightConfig).toContain("['html', { outputFolder: 'playwright-report', open: 'never' }]");
         expect(playwrightConfig).toContain("screenshot: process.env.CI ? 'only-on-failure' : 'off'");
         expect(playwrightConfig).toContain("trace: process.env.CI ? 'retain-on-failure' : 'off'");
+    });
+
+    test('lets a loaded machine run the browser checks with fewer workers', () => {
+        expect(read('playwright.config.js')).toContain('workers: workerCount(process.env.FIGARO_PLAYWRIGHT_WORKERS),');
+        expect(workerCount(undefined)).toBeUndefined();
+        expect(workerCount('')).toBeUndefined();
+        expect(workerCount('2')).toBe(2);
+        for (const value of ['0', '-1', '1.5', 'many']) {
+            expect(() => workerCount(value)).toThrow('FIGARO_PLAYWRIGHT_WORKERS');
+        }
     });
 
     test('rebuilds production assets and gates coverage and platform contracts in automation', () => {

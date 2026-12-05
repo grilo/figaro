@@ -544,6 +544,16 @@ CI=1 FIGARO_PLAYWRIGHT_PORT=34125 npm run test:pdf
 Release verification always does this (`scripts/verify-release.sh`, port
 `34125` unless `FIGARO_RELEASE_PLAYWRIGHT_PORT` is set).
 
+Playwright starts one browser per two processor cores. When other work is
+loading the machine, those browsers starve one another: long tests time out
+and the frame-timing checks fail, with a different set failing on each run.
+Set `FIGARO_PLAYWRIGHT_WORKERS` to run the same tests with fewer browsers at a
+time, also under `make release-check` and `make release`:
+
+```bash
+FIGARO_PLAYWRIGHT_WORKERS=2 npm run test:pdf
+```
+
 `cmd/devserver` sends `Cache-Control: no-store`; its focused Go test protects
 that contract so catalogue and browser checks cannot silently reuse stale
 assets after a source edit. Normal requests retain inspectable source modules;

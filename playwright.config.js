@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { workerCount } from './tests/e2e/support/workerCount.js';
 
 const port = Number.parseInt(process.env.FIGARO_PLAYWRIGHT_PORT || '34115', 10);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -10,6 +11,7 @@ export default defineConfig({
     testDir: './tests/e2e',
     timeout: 45000,
     fullyParallel: false,
+    workers: workerCount(process.env.FIGARO_PLAYWRIGHT_WORKERS),
     reporter: process.env.CI
         ? [
             ['dot'],
