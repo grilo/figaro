@@ -9,7 +9,9 @@ func (s *grammarScan) homophones(i int) {
 		// "You programmers are welcome" is valid apposition. Only reviewed
 		// non-human possession heads justify changing the bare pronoun "you".
 		youSubject := t.word != "you" || s.subjectPosition(i) && head >= 0 && s.at(head, 1).word != "" && s.finite(head+1) && in(s.tokens[head].word, "comment comments feedback idea ideas proposal proposals plan plans work code knowledge imagination note notes report reports combination approach approaches design designs argument arguments assumption assumptions result results suggestion suggestions car cars house houses home homes")
-		if youSubject && s.possessiveSlot(i, head) {
+		// “When it's necessary good students can help”: a predicate adjective.
+		predicate := in(next.word, "necessary possible impossible important essential obvious clear true likely unlikely")
+		if youSubject && !predicate && s.possessiveSlot(i, head) {
 			rule, replacement := "", ""
 			switch t.word {
 			case "it's":
@@ -41,6 +43,10 @@ func (s *grammarScan) homophones(i int) {
 		case "their":
 			rule, replacement = "TheirToTheyre", "they're"
 		case "your":
+			// “for you and your family”: a second possession, not a clause.
+			if prev.word == "and" && (pronoun(s.at(i, -2).word) || in(s.at(i, -2).word, "me him her us them")) {
+				break
+			}
 			rule, replacement = "YourPredicateAdjective", "you're"
 		}
 		if rule != "" {
@@ -88,7 +94,7 @@ func (s *grammarScan) homophones(i int) {
 		s.emit("ThenThan", "Use “then” when referring to that time.", i, i, "then")
 	}
 	if t.word == "too" {
-		infinitive := in(prev.word, "want wants wanted need needs needed going able ready willing try tries tried hope hopes hoped plan plans planned intend intends intended") && s.lex.words[next.word]&base != 0 && s.lower(i+1)
+		infinitive := in(prev.word, "want wants wanted need needs needed going able ready willing try tries tried hope hopes hoped plan plans planned intend intends intended") && s.lex.words[next.word]&base != 0 && s.lower(i+1) && !in(next.word, "far much many few little long late early soon fast slow hard")
 		preposition := in(prev.word, "go goes went going come came coming walk walked walking drive drove driving return returned returning send sent sending give gave giving talk talking spoke speak listen listening close next according due") && in(next.word, "a an the my your our their his her its me him us them you")
 		if infinitive || preposition {
 			s.emit("ToTwoToo", "Use “to” for this infinitive or preposition; “too” means also or excessively.", i, i, "to")

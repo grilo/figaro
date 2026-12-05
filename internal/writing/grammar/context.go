@@ -45,15 +45,31 @@ func (s *grammarScan) at(i, offset int) token {
 	return s.tokens[j]
 }
 
-func (s *grammarScan) initial(i int) bool {
-	if i == 0 {
-		return true
+func (s *grammarScan) initial(i int) bool { return sentenceInitial(s.chars, s.tokens, i) }
+
+// sentenceInitial reports the first word of a sentence. A masked span between
+// the sentence break and the word stands for the real first word (a code span
+// as the subject), so the word after it does not open the sentence.
+func sentenceInitial(chars []rune, tokens []token, i int) bool {
+	from := 0
+	if i > 0 {
+		if tokens[i-1].clause == tokens[i].clause {
+			return false
+		}
+		from = tokens[i-1].to
 	}
-	if s.tokens[i-1].clause == s.tokens[i].clause {
-		return false
+	initial := i == 0
+	for k := from; k < tokens[i].from; k++ {
+		switch c := chars[k]; {
+		case c == '.' || c == '!' || c == '?' || c == '\n' && k+1 < tokens[i].from && chars[k+1] == '\n':
+			initial = true
+		case c == '\r' && k+3 < tokens[i].from && chars[k+1] == '\n' && chars[k+2] == '\r' && chars[k+3] == '\n':
+			initial = true
+		case c == '\uFFFC':
+			initial = false
+		}
 	}
-	gap := string(s.chars[s.tokens[i-1].to:s.tokens[i].from])
-	return strings.ContainsAny(gap, ".!?") || strings.Contains(gap, "\n\n") || strings.Contains(gap, "\r\n\r\n")
+	return initial
 }
 
 // afterComma reports a clause that begins directly after a comma.
@@ -82,7 +98,9 @@ func (s *grammarScan) terminal(i int) bool {
 	return true
 }
 
-func (s *grammarScan) emit(rule, message string, first, last int, replacement string) {
+// emit records a finding. Alternatives follow the default replacement, in
+// order, where the sentence allows more than one correction.
+func (s *grammarScan) emit(rule, message string, first, last int, replacement string, alternatives ...string) {
 	if first < 0 || last >= len(s.tokens) || last < first || s.tokens[first].clause != s.tokens[last].clause {
 		return
 	}
@@ -91,9 +109,12 @@ func (s *grammarScan) emit(rule, message string, first, last int, replacement st
 	// Vale's bridge describes one line per alert. A cross-line removal remains
 	// useful advice, anchored to its first word, without inventing an invalid span.
 	if strings.ContainsAny(actual, "\r\n") {
-		b, actual, replacement = a, a.actual, ""
+		b, actual, replacement, alternatives = a, a.actual, "", nil
 	}
-	s.findings = append(s.findings, Finding{rule, message, actual, replacement, a.from, b.to})
+	if replacement == "" {
+		alternatives = nil
+	}
+	s.findings = append(s.findings, Finding{rule, message, actual, replacement, a.from, b.to, alternatives})
 }
 
 func (s *grammarScan) matchStyle(replacement, actual string) string {
@@ -229,6 +250,14 @@ func (s *grammarScan) nominalHead(start int) int {
 		if in(t.word, "a an the not many few all most more less enough some any every each another both no none several") {
 			return -1
 		}
+		// “It's something nobody wants”: an indefinite pronoun is never owned.
+		if in(t.word, "something anything nothing everything someone anyone everyone somebody anybody everybody nobody") {
+			return -1
+		}
+		// A connecting adverb starts another clause: “it's widely used so nobody minds”.
+		if in(t.word, "so then thus hence however therefore otherwise instead when where why how as than") {
+			return -1
+		}
 		if ordinal(t.word) || t.word == "own" && s.at(j, 1).word != "" {
 			continue
 		}
@@ -237,8 +266,16 @@ func (s *grammarScan) nominalHead(start int) int {
 		}
 		labels := s.lex.words[t.word]
 		if labels&(singularNoun|pluralNoun) != 0 {
-			if labels&gerund != 0 && massUnit(t.word) == "" && (s.at(j, 1).word == "" || !s.finite(j+1)) {
-				return -1
+			if labels&gerund != 0 && massUnit(t.word) == "" {
+				following := s.at(j, 1).word
+				if following == "" || !s.finite(j+1) {
+					return -1
+				}
+				// “storing strings”, “running costs”: a plural noun after the
+				// gerund is the head (or the object of a verb), never its verb.
+				if s.lex.words[following]&pluralNoun != 0 && !be(following) && !modal(following) && !in(following, "has does") {
+					continue
+				}
 			}
 			if labels&adjective != 0 && s.at(j, 1).word != "" && !s.finite(j+1) {
 				following := s.at(j, 1).word
@@ -270,6 +307,10 @@ func (s *grammarScan) possessiveSlot(i, head int) bool {
 	// A following finite verb disambiguates a possessive subject from a
 	// contraction with a predicate noun: "they're doctors" stays untouched.
 	if s.subjectPosition(i) && s.at(head, 1).word != "" && s.finite(head+1) {
+		return true
+	}
+	if after := s.at(head, 1).word; s.subjectPosition(i) && head > i+1 && s.lex.words[s.tokens[head].word]&pluralNoun != 0 &&
+		s.lex.words[after]&base != 0 && s.lex.words[after]&(noun|adjective) == 0 && s.lex.words[s.tokens[head-1].word]&gerund != 0 {
 		return true
 	}
 	prev := s.at(i, -1).word

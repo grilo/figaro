@@ -1,7 +1,10 @@
 // Reviewed grammar policy. Adding a native rule never implicitly enables its
 // diagnostics or replacement actions in the editor.
-export const writingGrammarVersion = 'harper-0.1.0-curated-1+figaro-12';
-const rule = (title, fixes = true, context = 'block') => Object.freeze({ title, fixes, context });
+export const writingGrammarVersion = 'harper-0.1.0-curated-1+figaro-13';
+// `context` names how much visible prose a finding needs: its clause, its
+// whole sentence for a check that reads part-of-speech tags, or only its own
+// range ('local') for a check that bounds itself.
+const rule = (title, fixes = true, context = 'clause') => Object.freeze({ title, fixes, context });
 export const writingGrammarRules = Object.freeze({
     'Harper.BetterOffWith': rule('Check “better off with”'),
     'Harper.SimplePastToPastParticiple': rule('Check past participle'),
@@ -180,7 +183,7 @@ export const writingGrammarRules = Object.freeze({
     'FigaroGrammar.FriendOfMe': rule('Check possessive after “friend of”'),
     'FigaroGrammar.HaveAHardTime': rule('Check “have a hard time”'),
     'FigaroGrammar.HowDoesCompared': rule('Check verb after “do/does”'),
-    'FigaroGrammar.NounSubjectAgreement': rule('Check noun and verb agreement'),
+    'FigaroGrammar.NounSubjectAgreement': rule('Check noun and verb agreement', true, 'sentence'),
     'FigaroGrammar.UseToUsedTo': rule('Check “used to”'),
     'FigaroGrammar.WeatherWhether': rule('Check “weather/whether”'),
     'FigaroGrammar.CompoundObjectMe': rule('Check object pronoun “me”'),
@@ -205,7 +208,7 @@ export const writingGrammarRules = Object.freeze({
     'FigaroGrammar.BearWith': rule('Check “bear with”'),
     'FigaroGrammar.MoreComparative': rule('Check comparative form'),
     'FigaroGrammar.EveryPlural': rule('Check singular after “every/each”'),
-    'FigaroGrammar.PastTimeTense': rule('Check tense with a past time'),
+    'FigaroGrammar.PastTimeTense': rule('Check tense with a past time', true, 'sentence'),
     'FigaroGrammar.PerfectWithPastTime': rule('Check “have” with a past time'),
     'FigaroGrammar.SincePresentTense': rule('Check tense with “since” or “for”'),
     'FigaroGrammar.FutureInTimeClause': rule('Check “will” after “when” or “if”'),
@@ -219,7 +222,7 @@ export const writingGrammarRules = Object.freeze({
     'FigaroGrammar.TellSay': rule('Check “tell/say”'),
     'FigaroGrammar.WantThat': rule('Check “want” with “that”'),
     'FigaroGrammar.ThereHave': rule('Check “there is/are”'),
-    'FigaroGrammar.MissingArticle': rule('Check missing article'),
+    'FigaroGrammar.MissingArticle': rule('Check missing article', true, 'sentence'),
     'FigaroGrammar.UnneededArticle': rule('Check unneeded article'),
     'FigaroGrammar.EmbeddedQuestionOrder': rule('Check word order in indirect question'),
     'FigaroGrammar.AdverbBeforeObject': rule('Check adverb before object'),
@@ -233,29 +236,65 @@ export const writingGrammarRules = Object.freeze({
     'FigaroGrammar.ForToInfinitive': rule('Check “for to”'),
     'FigaroGrammar.SameAs': rule('Check “the same as”'),
     'FigaroGrammar.OthersBeforeNoun': rule('Check “other/others”'),
-    'FigaroGrammar.MissingBe': rule('Check missing “be”'),
+    'FigaroGrammar.QuantityPlural': rule('Check plural after a quantity'),
+    'FigaroGrammar.MissingBe': rule('Check missing “be”', true, 'sentence'),
 });
 
 export const writingGrammarKinds = Object.freeze(Object.fromEntries(Object.keys(writingGrammarRules)
     .map(name => [name, `grammar.${name.toLowerCase()}`])));
 
-// Masking a quote, code span or technical token can make unrelated words look
-// adjacent. Withhold context-sensitive grammar for that entire prose block.
+// The native engine ends a clause at punctuation and at a masked code span,
+// and reads no further. A hidden quotation or technical token reaches it as
+// spaces, which can make unrelated words look adjacent, so a finding is shown
+// only when its clause holds no hidden text. The rest of the paragraph, and a
+// code span beside the clause, do not withhold it.
+const clauseCharacter = /[\p{L}\p{N}\s\uD800-\uDFFF]/u;
+function containing(ranges, from, to) {
+    let low = 0, high = ranges.length - 1;
+    while (low <= high) {
+        const middle = (low + high) >> 1, range = ranges[middle];
+        if (range.end < to) low = middle + 1;
+        else if (range.start > from) high = middle - 1;
+        else return range;
+    }
+    return null;
+}
 export function createWritingGrammarContext(projection) {
-    const eligible = new Map();
-    return (from, to) => {
+    const units = projection.units, regions = projection.regions || [], sentences = projection.sentences || [];
+    const masked = unit => !unit || unit.from < 0 || unit.hidden;
+    const letter = /\p{L}/u, wordCharacter = /[\p{L}\p{N}]/u;
+    // An apostrophe inside a word belongs to it; any other mark ends the clause.
+    const joins = i => clauseCharacter.test(units[i].char) || /['’]/u.test(units[i].char)
+        && letter.test(units[i + 1]?.char || '') && wordCharacter.test(units[i - 1]?.char || '');
+    // Findings arrive in order, so the last clause usually answers the next one.
+    let clause = { start: 0, end: 0, visible: false };
+    return (from, to, context = 'clause') => {
         if (from < 0 || to <= from) return false;
-        const region = projection.regions?.find(item => item.start <= from && item.end >= to);
+        const region = containing(regions, from, to);
         if (!region) return false;
-        if (!eligible.has(region)) {
-            let safe = true;
-            for (let i = region.start; i < region.end; i++) {
-                const unit = projection.units[i];
-                if (!unit || unit.from < 0 || unit.hidden) { safe = false; break; }
+        for (let i = from; i < to; i++) if (masked(units[i])) return false;
+        if (clause.start > from || clause.end < to) {
+            let start = from, end = to, visible = true;
+            for (; start > region.start; start--) {
+                const unit = units[start - 1];
+                if (unit?.char === '\uFFFC') break;
+                if (masked(unit)) visible = false;
+                else if (!joins(start - 1)) break;
             }
-            eligible.set(region, safe);
+            for (; end < region.end; end++) {
+                const unit = units[end];
+                if (unit?.char === '\uFFFC') break;
+                if (masked(unit)) visible = false;
+                else if (!joins(end)) break;
+            }
+            clause = { start, end, visible };
         }
-        return eligible.get(region);
+        if (!clause.visible) return false;
+        if (context !== 'sentence') return true;
+        // Hidden words elsewhere in the sentence would change its tags.
+        const sentence = containing(sentences, from, to) || region;
+        for (let i = Math.max(sentence.start, region.start); i < Math.min(sentence.end, region.end); i++) if (units[i]?.hidden) return false;
+        return true;
     };
 }
 

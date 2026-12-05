@@ -278,7 +278,9 @@ func (s *grammarScan) pastTimeTense(i int) {
 			return
 		}
 		m := s.endMarker(v, s.pastMarker)
-		if m < 0 || !s.plainStretch(min(s.afterVerb(v), m), m) || m > v+1 && in(s.at(m, -1).word, markerPrepositions) {
+		// A distant time belongs to a nearer noun: “I am writing with
+		// reference to my stay in your hotel last week.”
+		if m < 0 || m-v > 8 || !s.plainStretch(min(s.afterVerb(v), m), m) || m > v+1 && in(s.at(m, -1).word, markerPrepositions) {
 			return
 		}
 	}

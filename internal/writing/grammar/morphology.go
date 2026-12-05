@@ -65,3 +65,32 @@ func (l Lexicon) plural(word string) string {
 	}
 	return ""
 }
+
+// irregularPasts holds every irregular past and participle form.
+var irregularPasts = func() map[string]bool {
+	forms := map[string]bool{}
+	for base, pair := range irregularForms {
+		for _, form := range pair {
+			if form != base {
+				forms[form] = true
+			}
+		}
+	}
+	for form := range irregularLemmas {
+		forms[form] = true
+	}
+	for _, form := range strings.Fields("fed led bled bred sped fled slid hid bit lit shot sat spat dug hung stuck struck stung swung clung flung spun won woke wore tore swore bore froze chose stole broke drove rode rose arose strode strove dove wove shone shook forgave forgot got sank drank rang sang sprang swam began shrank stank blew grew threw flew drew withdrew slew lay fell held dealt meant leant leapt dreamt knelt slept swept wept crept bent lent spent sent built burnt learnt smelt spelt spilt spoilt dwelt paid laid sold stood sought bound wound ground strung") {
+		forms[form] = true
+	}
+	return forms
+}()
+
+// pastLike reports a word that is a past form even where the dictionary
+// labels it only as a base verb (“intended”, “fed”).
+func (l Lexicon) pastLike(word string) bool {
+	if irregularPasts[word] {
+		return true
+	}
+	lemma := l.lemma(word)
+	return strings.HasSuffix(word, "ed") && lemma != "" && lemma != word
+}

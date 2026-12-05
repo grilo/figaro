@@ -4,12 +4,13 @@ package grammar
 
 import (
 	"errors"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
 )
 
-const Version = "12"
+const Version = "13"
 const MaxTokens = 65536
 const MaxFindings = 32768
 
@@ -31,6 +32,11 @@ const (
 	properNoun
 	comparative
 	superlative
+	// countable marks a reviewed singular noun that needs a determiner in the
+	// article checks' slots; everyday marks one that technical prose does not
+	// use bare as a name, so that any verb may precede it.
+	countable
+	everyday
 )
 
 type Lexicon struct {
@@ -106,12 +112,22 @@ func NewLexicon(dictionary string) Lexicon {
 			words[word] = labels&^singularNoun | pluralNoun
 		}
 	}
+	for word := range strings.FieldsSeq(countableNouns) {
+		words[word] |= countable
+	}
+	for word := range strings.FieldsSeq(taggedCountableNouns + " " + everydayNouns) {
+		words[word] |= countable | everyday
+	}
 	return Lexicon{words: words, phrases: newPhraseIndex()}
 }
 
 type Finding struct {
 	Rule, Message, Actual, Replacement string
 	From, To                           int
+	// Alternatives are further corrections, in order of likelihood, where the
+	// sentence leaves more than one right (“a car” or “the car”). Replacement
+	// is the default; there are alternatives only when there is a Replacement.
+	Alternatives []string
 }
 type token struct {
 	word, actual     string
@@ -148,7 +164,7 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 	}
 	findings := []Finding{}
 	add := func(rule, message string, t token, replacement string) {
-		findings = append(findings, Finding{rule, message, t.actual, replacement, t.from, t.to})
+		findings = append(findings, Finding{rule, message, t.actual, replacement, t.from, t.to, nil})
 	}
 	for i, t := range tokens {
 		if i+1 >= len(tokens) || t.clause != tokens[i+1].clause {
@@ -157,11 +173,7 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 		v := tokens[i+1]
 		// An unambiguous clause-initial pronoun avoids questions, compound subjects,
 		// object pronouns and embedded subjunctives such as "I insist that he go".
-		initial := i == 0
-		if i > 0 && tokens[i-1].clause != t.clause {
-			gap := string(chars[tokens[i-1].to:t.from])
-			initial = strings.ContainsAny(gap, ".!?") || strings.Contains(gap, "\n\n")
-		}
+		initial := sentenceInitial(chars, tokens, i)
 		if initial {
 			if t.word == "i" && (v.word == "is" || v.word == "are") {
 				add("IAmAgreement", "Use “am” with “I” in the present tense.", v, "am")
@@ -172,7 +184,7 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 			if in(t.word, "we they you") && (v.word == "is" || v.word == "am") {
 				add("PronounInflectionBe", "Match the present-tense form of “be” to the subject.", v, "are")
 			}
-			if in(t.word, "he she it") && l.words[v.word]&base != 0 && l.words[v.word]&past == 0 && irregularLemmas[v.word] == "" && !in(v.word, "read cut put hurt let set hit shut split spread cast cost quit broadcast input output upset burst fit beat bid shed rid thrust bet wet saw found fell lay rose bore bound wound ground out") && !in(v.word, "be am is are can may must shall will ought") {
+			if in(t.word, "he she it") && l.words[v.word]&base != 0 && l.words[v.word]&past == 0 && irregularLemmas[v.word] == "" && !in(v.word, "read cut put hurt let set hit shut split spread cast cost quit broadcast input output upset burst fit beat bid shed rid thrust bet wet saw found fell lay rose bore bound wound ground out") && !in(v.word, "be am is are can may must shall will ought") && !l.pastLike(v.word) {
 				if replacement := l.singular(v.word); replacement != "" && l.finiteAfterPronoun(tokens, i+1) {
 					add("PronounVerbAgreement", "Match the present-tense verb to this pronoun.", v, replacement)
 				}
@@ -195,7 +207,8 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 		if modal && v.word == "of" && i+2 < len(tokens) && tokens[i+2].clause == t.clause && l.isParticiple(tokens[i+2].word) {
 			add("ModalOf", "Use “have” after this modal verb.", v, "have")
 		}
-		if in(t.word, "want wants wanted") && l.words[v.word]&base != 0 && (l.words[v.word]&noun == 0 || in(v.word, "go be do learn understand know say see ask tell leave return buy get make take eat come")) && v.actual == v.word {
+		if in(t.word, "want wants wanted") && l.words[v.word]&base != 0 && (l.words[v.word]&noun == 0 || in(v.word, "go be do learn understand know say see ask tell leave return buy get make take eat come")) && v.actual == v.word &&
+			!in(v.word, "and or but nor so yet if as than that when while because") && !l.pastLike(v.word) {
 			add("MissingTo", "Use “to” before this infinitive verb.", v, "to "+v.actual)
 		}
 		if len(findings) > MaxFindings {
@@ -215,6 +228,9 @@ func (l Lexicon) Analyze(text string) ([]Finding, error) {
 	sort.SliceStable(findings, func(i, j int) bool { return findings[i].From < findings[j].From })
 	for i := range findings {
 		findings[i].Replacement = s.matchStyle(findings[i].Replacement, findings[i].Actual)
+		for j, alternative := range findings[i].Alternatives {
+			findings[i].Alternatives[j] = s.matchStyle(alternative, findings[i].Actual)
+		}
 	}
 	return findings, nil
 }
@@ -226,13 +242,21 @@ func withoutRepeats(findings []Finding) []Finding {
 		rule, replacement string
 		from, to          int
 	}
-	seen := make(map[key]bool, len(findings))
+	seen := make(map[key]int, len(findings))
 	result := findings[:0]
 	for _, finding := range findings {
 		k := key{finding.Rule, finding.Replacement, finding.From, finding.To}
-		if !seen[k] {
-			seen[k] = true
+		at, repeated := seen[k]
+		if !repeated {
+			seen[k] = len(result)
 			result = append(result, finding)
+			continue
+		}
+		// Keep every alternative either check offered, in first-seen order.
+		for _, alternative := range finding.Alternatives {
+			if !slices.Contains(result[at].Alternatives, alternative) {
+				result[at].Alternatives = append(slices.Clip(result[at].Alternatives), alternative)
+			}
 		}
 	}
 	return result

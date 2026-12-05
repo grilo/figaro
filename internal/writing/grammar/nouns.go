@@ -69,7 +69,8 @@ func (s *grammarScan) nounConstructions(i int) {
 		if start < len(s.tokens) && s.at(i, start-i).word != "" && in(s.tokens[verb].word, "is are was were there's") {
 			head := s.nominalHead(start + 1)
 			cue := numberCue(s.tokens[start].word)
-			if cue == 0 && s.lex.words[s.tokens[start].word]&pluralNoun != 0 {
+			// “There's data in the buffer”: these plurals are used as mass nouns.
+			if cue == 0 && s.lex.words[s.tokens[start].word]&pluralNoun != 0 && !in(s.tokens[start].word, "data media") {
 				head, cue = start, 2
 			}
 			if head >= 0 && cue != 0 && s.at(start, head-start).word != "" {

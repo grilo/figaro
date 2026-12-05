@@ -56,7 +56,7 @@ func (s *grammarScan) commaSplice(i int) {
 	if !s.independentClause(before) || !s.independentClause(after) {
 		return
 	}
-	s.findings = append(s.findings, Finding{"CommaSplice", "These clauses appear to stand on their own. Review whether this comma needs a conjunction, a semicolon, or a sentence break.", ",", "", comma, comma + 1})
+	s.findings = append(s.findings, Finding{"CommaSplice", "These clauses appear to stand on their own. Review whether this comma needs a conjunction, a semicolon, or a sentence break.", ",", "", comma, comma + 1, nil})
 }
 
 func (s *grammarScan) independentClause(text string) bool {

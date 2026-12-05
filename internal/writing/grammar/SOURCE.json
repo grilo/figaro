@@ -1,6 +1,6 @@
 {
   "implementation": "Pure Go grammar decisions with reviewed phrase mappings adapted from Harper and conservative contextual guards; no native Harper runtime or Rust source bundled",
-  "policyVersion": "12",
+  "policyVersion": "13",
   "reference": {
     "package": "Automattic/harper",
     "version": "2.10.0",
@@ -316,6 +316,7 @@
     "PointsOfView",
     "PossessiveYour",
     "PrincipleToPrincipalRoleNoun",
+    "QuantityPlural",
     "QuestionWordOrder",
     "QuiteQuiet",
     "ReasonForDoing",
@@ -372,7 +373,7 @@
     "WroteToRote",
     "YourPredicateAdjective"
   ],
-  "scope": "These 207 added IDs, alongside the original six pure checks, name reviewed subsets. Policy 12 adds 29 independently authored checks for tense, article and word-order errors that writers carry over from other languages (PastTimeTense, PerfectWithPastTime, SincePresentTense, FutureInTimeClause, ConditionalWould, StativeProgressive, BeBaseVerb, BornPast, GerundAfterVerb, AgeHave, MakeToDo, TellSay, WantThat, ThereHave, MissingArticle, UnneededArticle, EmbeddedQuestionOrder, AdverbBeforeObject, EnoughOrder, TooMuchAdjective, FrequencyAdverbOrder, QuestionWordOrder, VeryWithVerb, MissingSubjectIt, NegationWithoutDo, ForToInfinitive, SameAs, OthersBeforeNoun, MissingBe); MissingBe, a wider MissingArticle and noun-subject verb forms need the part-of-speech tagger and abstain without it. It widens DidPast, MassNouns, SubjectPronoun, ModalVerbForm, BeAgree and NounSubjectAgreement, relabels regular plurals that the dictionary marks singular, and stops NounSubjectAgreement reading a relative clause or a number as the head. Policy 11 adds 17 independently authored everyday-error checks (WhoseWhos, BareParticiple, ReasonIsBecause, PluralApostrophe, PastPassed, WhomWho, ModalVerbForm, BeAgree, DependOn, InterestingInterested, ExplainTo, BorrowLend, ThankGod, AWomen, BearWith, MoreComparative, EveryPlural) and widens the reviewed cues of ToLoseTooLoose, NounVerbConfusion, PossessiveYour, YourPredicateAdjective, PronounVerbAgreement, PronounInflectionBe, NounSubjectAgreement, SubjectPronoun, ThenThan, ToTwoToo, WereWhere, LessFewer, MissingTo and UseToUsedTo; a possessive is no longer the head noun for NounSubjectAgreement. Policy 10 adds no ID: PronounVerbAgreement no longer adds “-s” to a reviewed adverb or preposition after “he”, “she” or “it” (“It still works”, “He better go”, “He past the exam”), and inflects a word that is usually an adjective or particle (“open”, “back”) or “like” only before an object. Policy 9 adds independently authored WeatherWhether, CompoundObjectMe, LessFewer, TimePossessive and advisory CouldCareLess checks, and broadens ItsContraction, TheirToThere, NounVerbConfusion and CommaSplice with reviewed cues. Policy 8 extends noun-subject agreement across one bounded prepositional modifier and adds independently authored CountableAmount and advisory CommaSplice checks. Policy 7 broadens 29 existing families; earlier literal, regional, technical, compound and ambiguous-reading guards remain in force. Harper reference families are not claims of equivalent behavior.",
+  "scope": "These 208 added IDs, alongside the original six pure checks, name reviewed subsets. Policy 13 adds the independently authored QuantityPlural check for a singular noun after a word for more than one, lets a missing-article finding offer both articles, treats a masked span as the first word of its sentence, and narrows MissingTo, MissingArticle, NounSubjectAgreement, PronounVerbAgreement, AWomen, ItsPossessive, PossessiveYour, YourPredicateAdjective, ModalVerbForm, PastTimeTense, ThereIsAgreement and ToTwoToo after a review against learner and technical writing. Policy 12 adds 29 independently authored checks for tense, article and word-order errors that writers carry over from other languages (PastTimeTense, PerfectWithPastTime, SincePresentTense, FutureInTimeClause, ConditionalWould, StativeProgressive, BeBaseVerb, BornPast, GerundAfterVerb, AgeHave, MakeToDo, TellSay, WantThat, ThereHave, MissingArticle, UnneededArticle, EmbeddedQuestionOrder, AdverbBeforeObject, EnoughOrder, TooMuchAdjective, FrequencyAdverbOrder, QuestionWordOrder, VeryWithVerb, MissingSubjectIt, NegationWithoutDo, ForToInfinitive, SameAs, OthersBeforeNoun, MissingBe); MissingBe, a wider MissingArticle and noun-subject verb forms need the part-of-speech tagger and abstain without it. It widens DidPast, MassNouns, SubjectPronoun, ModalVerbForm, BeAgree and NounSubjectAgreement, relabels regular plurals that the dictionary marks singular, and stops NounSubjectAgreement reading a relative clause or a number as the head. Policy 11 adds 17 independently authored everyday-error checks (WhoseWhos, BareParticiple, ReasonIsBecause, PluralApostrophe, PastPassed, WhomWho, ModalVerbForm, BeAgree, DependOn, InterestingInterested, ExplainTo, BorrowLend, ThankGod, AWomen, BearWith, MoreComparative, EveryPlural) and widens the reviewed cues of ToLoseTooLoose, NounVerbConfusion, PossessiveYour, YourPredicateAdjective, PronounVerbAgreement, PronounInflectionBe, NounSubjectAgreement, SubjectPronoun, ThenThan, ToTwoToo, WereWhere, LessFewer, MissingTo and UseToUsedTo; a possessive is no longer the head noun for NounSubjectAgreement. Policy 10 adds no ID: PronounVerbAgreement no longer adds “-s” to a reviewed adverb or preposition after “he”, “she” or “it” (“It still works”, “He better go”, “He past the exam”), and inflects a word that is usually an adjective or particle (“open”, “back”) or “like” only before an object. Policy 9 adds independently authored WeatherWhether, CompoundObjectMe, LessFewer, TimePossessive and advisory CouldCareLess checks, and broadens ItsContraction, TheirToThere, NounVerbConfusion and CommaSplice with reviewed cues. Policy 8 extends noun-subject agreement across one bounded prepositional modifier and adds independently authored CountableAmount and advisory CommaSplice checks. Policy 7 broadens 29 existing families; earlier literal, regional, technical, compound and ambiguous-reading guards remain in force. Harper reference families are not claims of equivalent behavior.",
   "tests": "tests/fixtures/writing-grammar.json",
   "independentRuleIDs": [
     "NounSubjectAgreement",
@@ -419,6 +420,7 @@
     "OthersBeforeNoun",
     "PastTimeTense",
     "PerfectWithPastTime",
+    "QuantityPlural",
     "QuestionWordOrder",
     "SameAs",
     "SincePresentTense",

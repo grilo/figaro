@@ -233,6 +233,9 @@
       "goes"
     ],
     "valid": [
+      "She intended to finish early.",
+      "He fed the cat before work.",
+      "She decided to stay.",
       "She goes to school every day.",
       "Does she go to school?",
       "I insist that she go to school.",
@@ -335,6 +338,9 @@
       "to go"
     ],
     "valid": [
+      "You can stop wherever you want and rest.",
+      "Take what you want and leave the rest.",
+      "They got the result they wanted and went home.",
       "I want to go home.",
       "I want help.",
       "I need work.",
@@ -583,6 +589,8 @@
       "are"
     ],
     "valid": [
+      "There's data in the buffer.",
+      "Emitted when there's data to read.",
       "There are two problems.",
       "There is a problem.",
       "There is a lot of work.",
@@ -870,6 +878,10 @@
       "its"
     ],
     "valid": [
+      "I think it's something everybody wants.",
+      "When it's necessary good planning helps.",
+      "It's nicely typed so users can figure out what to pass.",
+      "It's widely used so nobody minds.",
       "It's raining today.",
       "It's a dog.",
       "They doubt it's Tesla this year.",
@@ -1512,6 +1524,8 @@
       "Your"
     ],
     "valid": [
+      "You're storing strings.",
+      "If you're passing options with it, make sure to import the package.",
       "You're welcome.",
       "You're king now.",
       "You're a teacher.",
@@ -1569,6 +1583,7 @@
       "You're"
     ],
     "valid": [
+      "This is good news for you and your family.",
       "Your welcome was warm.",
       "Your right to vote matters.",
       "Your happy children waved.",
@@ -1772,6 +1787,7 @@
       "to"
     ],
     "valid": [
+      "That joke is going too far.",
       "I want to go home.",
       "It is too hot to drink.",
       "The task is to clean the house.",
@@ -5693,6 +5709,7 @@
       "Let's"
     ],
     "valid": [
+      "￼ lets go of the lock when the process exits.",
       "Let's go home.",
       "She lets him leave.",
       "She lets go.",
@@ -5912,6 +5929,11 @@
       "are"
     ],
     "valid": [
+      "That decision must have been difficult.",
+      "This whole argument could have been avoided.",
+      "The one she likes is the blue coat.",
+      "The rest of the players are tired.",
+      "The committee are meeting today.",
       "The spare chairs are ready.",
       "The team have finished.",
       "The sheep is ready.",
@@ -6598,6 +6620,8 @@
       "have"
     ],
     "valid": [
+      "He runs as fast as he can to catch the bus.",
+      "We did whatever we could to help them.",
       "He should have finished by now.",
       "His will has been read.",
       "She can sing well.",
@@ -6753,6 +6777,8 @@
       "woman"
     ],
     "valid": [
+      "They said that women should apply too.",
+      "There are jobs that women do better.",
       "A woman called this morning.",
       "Two women called this morning.",
       "This women's group meets weekly."
@@ -6826,6 +6852,7 @@
       "went"
     ],
     "valid": [
+      "I am writing to complain about the meal I had in your restaurant last week.",
       "Yesterday I went to the store.",
       "Yesterday I read the whole book.",
       "I hope it goes better than last week.",
@@ -7331,6 +7358,11 @@
       "a teacher"
     ],
     "valid": [
+      "She went to visit her cousin in Lisbon.",
+      "He called her sister last night.",
+      "She left her bag on the chair.",
+      "I am going to dress for dinner now.",
+      "He finds it hard to make conversation with strangers.",
       "She is a teacher.",
       "She is president of the society.",
       "It is good news for everyone.",
@@ -7350,7 +7382,32 @@
       "We usually use map.",
       "The event will take place on Friday.",
       "There is little difference.",
-      "Trip to small village."
+      "Trip to small village.",
+      "There is room for one more.",
+      "There was water in the basement.",
+      "Is there life on Mars?",
+      "There is time to finish it.",
+      "It's only a game.",
+      "It was first thing in the morning.",
+      "It was last week.",
+      "That is old hat.",
+      "She works in finance.",
+      "We stayed at home.",
+      "I am looking for work.",
+      "She went to bed early.",
+      "He went to college in Boston.",
+      "She plays piano in a band.",
+      "The bird took flight.",
+      "They played house all afternoon.",
+      "We moved house last year.",
+      "She keeps house for her father.",
+      "My father bought cars for the business.",
+      "Our neighbour needs help with the garden.",
+      "The teacher gave us homework.",
+      "We bought bread and milk.",
+      "They opened fire on the convoy.",
+      "My mother is head of the department.",
+      "The server sends request to the client."
     ],
     "additional": [
       {
@@ -7371,21 +7428,24 @@
         "source": "I have question about the report.",
         "actual": "question",
         "replacements": [
-          "a question"
+          "a question",
+          "the question"
         ]
       },
       {
         "source": "I bought car last year.",
         "actual": "car",
         "replacements": [
-          "a car"
+          "a car",
+          "the car"
         ]
       },
       {
         "source": "He gave me book.",
         "actual": "book",
         "replacements": [
-          "a book"
+          "a book",
+          "the book"
         ]
       },
       {
@@ -7413,7 +7473,8 @@
         "source": "We live in small village.",
         "actual": "small",
         "replacements": [
-          "a small"
+          "a small",
+          "the small"
         ]
       },
       {
@@ -7490,7 +7551,8 @@
         "source": "She is wearing jacket.",
         "actual": "jacket",
         "replacements": [
-          "a jacket"
+          "a jacket",
+          "the jacket"
         ]
       },
       {
@@ -7498,6 +7560,105 @@
         "actual": "bathroom",
         "replacements": [
           "the bathroom"
+        ]
+      },
+      {
+        "source": "My cousin bought motorcycle last summer.",
+        "actual": "motorcycle",
+        "replacements": [
+          "a motorcycle",
+          "the motorcycle"
+        ]
+      },
+      {
+        "source": "Her brother is very good dancer.",
+        "actual": "very",
+        "replacements": [
+          "a very"
+        ]
+      },
+      {
+        "source": "There was accident on the highway.",
+        "actual": "accident",
+        "replacements": [
+          "an accident"
+        ]
+      },
+      {
+        "source": "Is there bakery near the station?",
+        "actual": "bakery",
+        "replacements": [
+          "a bakery"
+        ]
+      },
+      {
+        "source": "It is first time we have met.",
+        "actual": "first",
+        "replacements": [
+          "the first"
+        ]
+      },
+      {
+        "source": "They live in cottage by the lake.",
+        "actual": "cottage",
+        "replacements": [
+          "a cottage",
+          "the cottage"
+        ]
+      },
+      {
+        "source": "We went to concert on Friday.",
+        "actual": "concert",
+        "replacements": [
+          "a concert",
+          "the concert"
+        ]
+      },
+      {
+        "source": "I went to station to meet him.",
+        "actual": "station",
+        "replacements": [
+          "the station"
+        ]
+      },
+      {
+        "source": "Do you have umbrella I could borrow?",
+        "actual": "umbrella",
+        "replacements": [
+          "an umbrella",
+          "the umbrella"
+        ]
+      },
+      {
+        "source": "He has sister and two brothers.",
+        "actual": "sister",
+        "replacements": [
+          "a sister",
+          "the sister"
+        ]
+      },
+      {
+        "source": "We need bigger tent for the trip.",
+        "actual": "bigger",
+        "replacements": [
+          "a bigger",
+          "the bigger"
+        ]
+      },
+      {
+        "source": "I'm writing essay about climate.",
+        "actual": "essay",
+        "replacements": [
+          "an essay",
+          "the essay"
+        ]
+      },
+      {
+        "source": "They visited castle last weekend.",
+        "actual": "castle",
+        "replacements": [
+          "a castle",
+          "the castle"
         ]
       }
     ]
@@ -7951,6 +8112,87 @@
         "actual": "We ready",
         "replacements": [
           "We are ready"
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "FigaroGrammar.QuantityPlural",
+    "source": "I have two brother and one sister.",
+    "actual": "brother",
+    "replacements": [
+      "brothers"
+    ],
+    "valid": [
+      "I have two brothers and one sister.",
+      "We bought a two bedroom house.",
+      "It is a ten minute walk from here.",
+      "Many student loans are unpaid.",
+      "The two car garage is full.",
+      "Many a time I wondered.",
+      "There are many fish in the lake.",
+      "These work well together.",
+      "Those who work hard win.",
+      "A lot of building has been done here.",
+      "Many bus and metro passes are cheaper.",
+      "Several hundred people came.",
+      "These kind of jokes are old."
+    ],
+    "additional": [
+      {
+        "source": "There are many car in the street.",
+        "actual": "car",
+        "replacements": [
+          "cars"
+        ]
+      },
+      {
+        "source": "These book are interesting.",
+        "actual": "book",
+        "replacements": [
+          "books"
+        ]
+      },
+      {
+        "source": "Several student came late.",
+        "actual": "student",
+        "replacements": [
+          "students"
+        ]
+      },
+      {
+        "source": "We visited many different place.",
+        "actual": "place",
+        "replacements": [
+          "places"
+        ]
+      },
+      {
+        "source": "I have a lot of friend.",
+        "actual": "friend",
+        "replacements": [
+          "friends"
+        ]
+      },
+      {
+        "source": "She has a few problem with it.",
+        "actual": "problem",
+        "replacements": [
+          "problems"
+        ]
+      },
+      {
+        "source": "I saw him two year ago.",
+        "actual": "year",
+        "replacements": [
+          "years"
+        ]
+      },
+      {
+        "source": "I read three book last month.",
+        "actual": "book",
+        "replacements": [
+          "books"
         ]
       }
     ]

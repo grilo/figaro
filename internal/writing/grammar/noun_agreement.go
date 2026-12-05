@@ -20,6 +20,11 @@ func (s *grammarScan) nounSubjectAgreement(i int) {
 		if in(token.word, "who whom whose which that where when") {
 			break
 		}
+		// “That situation must have been…”, “The one he dates is…”: a modal
+		// or a pronoun starts the verb phrase or a relative clause.
+		if modal(token.word) || pronoun(token.word) {
+			break
+		}
 		if token.word == "" || token.actual != token.word || possessive(token.word) || labels&(noun|adjective|adverb) == 0 || in(token.word, "of in on with and or nor between among for from to at by near under over through about before after without within during against beside beneath behind beyond despite until since than as") {
 			break
 		}
@@ -48,7 +53,7 @@ func (s *grammarScan) nounSubjectAgreement(i int) {
 	if numberCue(w) != 0 || in(w, "one dozen hundred thousand million") {
 		return
 	}
-	if in(w, "series species means fish sheep deer police staff team family group lot number couple pair majority minority percent cent dollars pounds years miles hours minutes news data media crew class government public people") || massUnit(w) != "" {
+	if in(w, "series species means fish sheep deer police staff team family group lot number couple pair majority minority percent cent dollars pounds years miles hours minutes news data media crew class government public people rest half remainder bulk proportion percentage variety range bunch handful host total part council committee management audience company band jury board crowd army navy press youth consortium") || massUnit(w) != "" {
 		return
 	}
 	labels := s.lex.words[w]

@@ -10,18 +10,34 @@ await writeFile('frontend/vendored/writing/words.js', `export const ordinaryWrit
 // Terminology accepts explicit arrays, but also imports Node-only file loaders.
 // Disable those optional effects in the browser; accidental file/default loading
 // must fail loudly. Restrict disabled filesystem effects to this dependency.
-// Keep the upstream tokenizer byte-for-byte; memoize its result through a
-// bounded Figaro adapter. Fail closed if an upgrade changes this seam.
+// Keep the upstream word and sentence splitters byte-for-byte; memoize their
+// results through a bounded Figaro adapter. Fail closed if an upgrade changes
+// these seams. Phrase rules re-tokenize their fixed phrase lists at every word;
+// that helper takes the same memoized normalized words.
 const sloplessTokenCache = {
     name: 'slopless-token-cache',
     setup(builder) {
+        const replaceOnce = (source, signature, replacement) => {
+            if (source.split(signature).length !== 2) throw new Error('Review the Slopless tokenizer adapter after upgrading.');
+            return source.replace(signature, replacement);
+        };
+        const cache = `import { writingSloplessCache } from ${JSON.stringify(resolve('frontend/js/writingSloplessCache.js'))};\n`;
         builder.onLoad({ filter: /slopless[\\/]dist[\\/]shared[\\/]text[\\/]tokens\.js$/ }, async args => {
             const source = await readFile(args.path, 'utf8');
-            const signature = 'export function wordTokens(text) {';
-            if (source.split(signature).length !== 2) throw new Error('Review the Slopless tokenizer adapter after upgrading.');
-            return { contents: `import { writingSloplessCache } from ${JSON.stringify(resolve('frontend/js/writingSloplessCache.js'))};\n`
-                + source.replace(signature, 'function uncachedWordTokens(text) {')
-                + '\nexport function wordTokens(text) { return writingSloplessCache.tokens(text, uncachedWordTokens); }', loader: 'js' };
+            return { contents: cache + replaceOnce(source, 'export function wordTokens(text) {', 'function uncachedWordTokens(text) {')
+                + '\nexport function wordTokens(text) { return writingSloplessCache.tokens(text, uncachedWordTokens); }'
+                + '\nexport function normalizedWordTokens(text) { return writingSloplessCache.normalized(text, uncachedWordTokens); }', loader: 'js' };
+        });
+        builder.onLoad({ filter: /slopless[\\/]dist[\\/]shared[\\/]text[\\/]sentences\.js$/ }, async args => {
+            const source = await readFile(args.path, 'utf8');
+            return { contents: cache + replaceOnce(source, 'export function splitSentences(text) {', 'function uncachedSplitSentences(text) {')
+                + '\nexport function splitSentences(text) { return writingSloplessCache.sentences(text, uncachedSplitSentences); }', loader: 'js' };
+        });
+        builder.onLoad({ filter: /slopless[\\/]dist[\\/]shared[\\/]matchers[\\/]phrases\.js$/ }, async args => {
+            const source = replaceOnce(await readFile(args.path, 'utf8'), 'import { wordTokens } from "../text/tokens.js";',
+                'import { normalizedWordTokens, wordTokens } from "../text/tokens.js";');
+            return { contents: replaceOnce(source, 'function phraseTokens(phrase) {\n    return wordTokens(phrase).map((token) => token.normalized);\n}',
+                'function phraseTokens(phrase) {\n    return normalizedWordTokens(phrase);\n}'), loader: 'js' };
         });
     },
 };

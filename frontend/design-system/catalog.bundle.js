@@ -287,8 +287,8 @@
   }
 
   // frontend/js/core/writingGrammarModel.js
-  var writingGrammarVersion = "harper-0.1.0-curated-1+figaro-12";
-  var rule = (title, fixes = true, context = "block") => Object.freeze({ title, fixes, context });
+  var writingGrammarVersion = "harper-0.1.0-curated-1+figaro-13";
+  var rule = (title, fixes = true, context = "clause") => Object.freeze({ title, fixes, context });
   var writingGrammarRules = Object.freeze({
     "Harper.BetterOffWith": rule("Check \u201Cbetter off with\u201D"),
     "Harper.SimplePastToPastParticiple": rule("Check past participle"),
@@ -467,7 +467,7 @@
     "FigaroGrammar.FriendOfMe": rule("Check possessive after \u201Cfriend of\u201D"),
     "FigaroGrammar.HaveAHardTime": rule("Check \u201Chave a hard time\u201D"),
     "FigaroGrammar.HowDoesCompared": rule("Check verb after \u201Cdo/does\u201D"),
-    "FigaroGrammar.NounSubjectAgreement": rule("Check noun and verb agreement"),
+    "FigaroGrammar.NounSubjectAgreement": rule("Check noun and verb agreement", true, "sentence"),
     "FigaroGrammar.UseToUsedTo": rule("Check \u201Cused to\u201D"),
     "FigaroGrammar.WeatherWhether": rule("Check \u201Cweather/whether\u201D"),
     "FigaroGrammar.CompoundObjectMe": rule("Check object pronoun \u201Cme\u201D"),
@@ -492,7 +492,7 @@
     "FigaroGrammar.BearWith": rule("Check \u201Cbear with\u201D"),
     "FigaroGrammar.MoreComparative": rule("Check comparative form"),
     "FigaroGrammar.EveryPlural": rule("Check singular after \u201Cevery/each\u201D"),
-    "FigaroGrammar.PastTimeTense": rule("Check tense with a past time"),
+    "FigaroGrammar.PastTimeTense": rule("Check tense with a past time", true, "sentence"),
     "FigaroGrammar.PerfectWithPastTime": rule("Check \u201Chave\u201D with a past time"),
     "FigaroGrammar.SincePresentTense": rule("Check tense with \u201Csince\u201D or \u201Cfor\u201D"),
     "FigaroGrammar.FutureInTimeClause": rule("Check \u201Cwill\u201D after \u201Cwhen\u201D or \u201Cif\u201D"),
@@ -506,7 +506,7 @@
     "FigaroGrammar.TellSay": rule("Check \u201Ctell/say\u201D"),
     "FigaroGrammar.WantThat": rule("Check \u201Cwant\u201D with \u201Cthat\u201D"),
     "FigaroGrammar.ThereHave": rule("Check \u201Cthere is/are\u201D"),
-    "FigaroGrammar.MissingArticle": rule("Check missing article"),
+    "FigaroGrammar.MissingArticle": rule("Check missing article", true, "sentence"),
     "FigaroGrammar.UnneededArticle": rule("Check unneeded article"),
     "FigaroGrammar.EmbeddedQuestionOrder": rule("Check word order in indirect question"),
     "FigaroGrammar.AdverbBeforeObject": rule("Check adverb before object"),
@@ -520,7 +520,8 @@
     "FigaroGrammar.ForToInfinitive": rule("Check \u201Cfor to\u201D"),
     "FigaroGrammar.SameAs": rule("Check \u201Cthe same as\u201D"),
     "FigaroGrammar.OthersBeforeNoun": rule("Check \u201Cother/others\u201D"),
-    "FigaroGrammar.MissingBe": rule("Check missing \u201Cbe\u201D")
+    "FigaroGrammar.QuantityPlural": rule("Check plural after a quantity"),
+    "FigaroGrammar.MissingBe": rule("Check missing \u201Cbe\u201D", true, "sentence")
   });
   var writingGrammarKinds = Object.freeze(Object.fromEntries(Object.keys(writingGrammarRules).map((name2) => [name2, `grammar.${name2.toLowerCase()}`])));
 

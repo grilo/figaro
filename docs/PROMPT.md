@@ -2489,7 +2489,7 @@ once at its earliest matching line, and save/move projections refresh targets.
   labelled general example and Ignore, never a guessed expansion or automatic replacement. No
   number/unit spacing rule is bundled; `8.1Mib`, `10MB`, and `20ms` remain untouched.
 - Vale is compiled from adapted, pinned source into the Go backend. Its 42 bundled YAML rules,
-  pinned grammar dictionary, 213 pure Go grammar checks, part-of-speech tagger, and local sentence model initialize eagerly
+  pinned grammar dictionary, 214 pure Go grammar checks, part-of-speech tagger, and local sentence model initialize eagerly
   in memory; no executable extraction, helper process, host configuration, or vault text file is
   needed. Initialization never gates typing or shutdown.
 - Eager local workers run the pinned retext/textlint checks and existing conservative nspell logic;
@@ -2515,11 +2515,11 @@ once at its earliest matching line, and save/move projections refresh targets.
 
 - The mapping/configuration signature is version 29 and includes package pins, editorial policy
   version 11, spelling vocabulary version 7, reviewed terminology/acronym exceptions, and readability
-  thresholds. The signature also pins curated Harper 0.1.0 and Figaro grammar policy 12. Fifteen
-  reviewed Vale-port rules and 213 conservative Go checks are enabled under Proofreading; original
+  thresholds. The signature also pins curated Harper 0.1.0 and Figaro grammar policy 13. Fifteen
+  reviewed Vale-port rules and 214 conservative Go checks are enabled under Proofreading; original
   Harper Rust/Wasm is not bundled. The [grammar contract](WRITING_HARPER.md) defines the selected
   inventory, adapted participle, suppose, and modal rules, morphology, exact-span actions, per-rule
-  Ignore identity, duplicate-article suppression, and whole-block withholding around masked
+  Ignore identity, duplicate-article suppression, and clause-level withholding around hidden
   contextual text. The first 28 added Figaro checks cover reviewed verb constructions, number/mass
   nouns, its/their/your contractions, then/than and to/too, contextual word choice, verb
   complements, and possessive/plural forms. Replacements preserve capitalization and authored
@@ -2647,6 +2647,41 @@ once at its earliest matching line, and save/move projections refresh targets.
 
 #### 7.7a.7 Grammar-gap policy, saved decisions, and dictionary
 
+- **Masked-text policy:** A grammar finding is withheld only when its clause (the words between
+  two punctuation marks) holds a hidden quotation, technical name, link target or hard line
+  break, because the native engine sees those as spaces. Inline code, mathematics and images end
+  a clause without withholding it, so “Run `npm test` first. She go home.” and “Less queries hit
+  the `db` table” are reviewed. A code span that opens a sentence stands for its first word:
+  “`git` lets go of the lock” is not an invitation. MissingBe, MissingArticle,
+  NounSubjectAgreement and PastTimeTense read part-of-speech tags and also need their sentence
+  free of hidden words. Other clauses and sentences of the same paragraph stay eligible.
+- **Quantity policy:** QuantityPlural, new in grammar policy 13, changes a singular everyday noun
+  to its plural after “many”, “several”, “various”, “numerous”, “these”, “those”, “a few”, “a lot
+  of”, “lots of”, “a couple of”, “a number of” and the numbers two to twelve (“two brother” →
+  “brothers”, “many car in the street”, “these book are”). The noun must end its phrase: “a two
+  bedroom house”, “ten minute walk”, “many student loans”, “many bus and metro passes”, “a lot of
+  building has been done” and invariant or unit nouns (“many fish”, “these kind of”) remain.
+- **Narrowed checks:** Policy 13 stops these correct sentences from being reported: “wherever you
+  want and rest” (MissingTo), “visit her cousin”, “going to dress”, “make conversation”
+  (MissingArticle), “That decision must have been difficult”, “The one she likes is…”, “The rest
+  of the players are…” (NounSubjectAgreement), “She intended to…”, “He fed the cat”
+  (PronounVerbAgreement), “They said that women should…” (AWomen), “You're storing strings”
+  (PossessiveYour), “It's widely used so nobody minds”, “it's something everybody wants”
+  (ItsPossessive), “for you and your family” (YourPredicateAdjective), “There's data in the
+  buffer” (ThereIsAgreement), “as fast as he can to catch the bus” (ModalVerbForm), “I am writing
+  about my stay last week” (PastTimeTense) and “going too far” (ToTwoToo).
+- **Article-choice policy:** Grammar policy 13 also lets a MissingArticle finding offer
+  “the” alone where the sentence decides it (a superlative, “same”, an ordinal after “be”, a
+  definite adjective, a thing there is one of here such as “open window”, a country name),
+  “a”/“an” alone where it decides that (a profession or description after “be”, “there is”), and
+  otherwise both as separate Apply actions, the more likely first (“I bought car” → “a car” or
+  “the car”). The reviewed countable nouns grow from 222 to 570, and those that may follow any
+  verb from 152 to 511; mass and dual nouns, nouns used bare in idioms, titles, body parts and
+  names that technical prose uses bare stay out. The check also reads a short noun subject (“My father bought new car”), “there is” and
+  “is there”, a verb whose preposition takes a place (“looking for apartment”, “stayed at hotel”),
+  a clause without “that” (“pen I can borrow”) and a comparative (“bigger table”). Note-style lines
+  without a subject remain unreviewed.
+
 - **Learner-error policy:** Grammar policy 12 adds 29 independently authored checks for tense
   choice, articles and word order. Each needs a marker that leaves one reading: a finished time
   (PastTimeTense “Yesterday I go” → “went”; PerfectWithPastTime “have seen him yesterday” →
@@ -2699,7 +2734,7 @@ once at its earliest matching line, and save/move projections refresh targets.
   noun compounds remain unchanged. CommaSplice establishes bounded finite-clause context, permits an
   opaque technical subject, and preserves conditional/relative clauses, short rhetorical lists,
   parenthetical remarks and serial coordination. These two checks explicitly use local source
-  eligibility; all other grammar rules retain whole-block protection. No punctuation rewrite is
+  eligibility; every other grammar rule needs its own clause free of hidden text. No punctuation rewrite is
   guessed. Perfect “had saw” becomes “had seen” only with an explicit object and bounded reviewed
   adverbs; tool nouns remain intact. Technical spelling recognizes args, backoff, Ctrl, debounce,
   fn, lifecycle, SIGINT, unref and WHATWG, including regular reviewed compounds. PascalCase and

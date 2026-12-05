@@ -1626,7 +1626,8 @@ captures its displayed analysis identity and
 uses the same fresh-source guard as pane actions. The editor eagerly registers
 the extension; the snapshot adapter publishes effects without re-running engines.
 `core/writingTokenCache.js` owns a bounded LRU computation cache; the vendor build
-wraps the unchanged pinned Slopless tokenizer through `writingSloplessCache.js`.
+wraps the unchanged pinned Slopless word and sentence splitters, and the phrase
+matcher's normalized-word helper, through `writingSloplessCache.js`.
 Each analysis clears it in `finally`, and callers receive copies. No package
 files in node_modules are modified. `core/writingParagraphModel.js` rebases a
 paragraph, while `writingParagraphRule.js` supplies the original rule with that
@@ -1687,7 +1688,8 @@ is introduced. Pure grammar keeps bounded noun-head and clause decisions separat
 from the native adapter. Its CountableAmount finding spans the complete local
 phrase; advisory-only CommaSplice establishes its own finite-clause evidence.
 The frontend grants local eligibility only to these two explicit rule entries;
-other grammar rules retain whole-block masking and exact-source action guards.
+every other grammar rule needs its clause free of hidden text (its sentence, for
+the four checks that read part-of-speech tags) and keeps exact-source action guards.
 `core/writingAdditionalRules.js` owns curated consistency, punctuation, and
 sentence-length rules over mapped prose, with no external effects. The eager
 runtime eagerly initializes pinned article, contraction, redundant-acronym,
@@ -1702,7 +1704,7 @@ misses, and handles reviewed/uncertain article pronunciations; exact source
 mapping is separate from editorial suitability. The resolver owns the reviewed
 plain-language replacement table and gathers the alternatives named by each
 package for manual editing.
-Mapping version 29 includes curated grammar policy 12, the local formulaic frames, package pins, reviewed terms/acronym
+Mapping version 29 includes curated grammar policy 13, the local formulaic frames, package pins, reviewed terms/acronym
 exceptions, editorial policy version 11, spelling vocabulary version 7, and formula options in
 snapshot
 identity. The resolver keeps formula and length advice distinct, merging only equivalent
@@ -1862,7 +1864,7 @@ boundary for `.config/spelling-dictionary.json`, preserving unreadable data.
 
 ### Native grammar, Vale, workers and lens preferences
 
-`internal/writing/grammar` owns 213 bounded pure English decisions and lexical
+`internal/writing/grammar` owns 214 bounded pure English decisions and lexical
 transformations, including bounded noun/verb, homophone, and pronoun/question
 context, reviewed phrase mappings, and punctuation/number mechanics.
 `phrase_rules.go` prepares a first-word lookup eagerly with the lexicon;
@@ -1881,6 +1883,10 @@ sentence to Penn Treebank labels, and abstain when the lexicon has none.
 `tagging.go` presents each sentence to it in the shape the model was trained on
 (punctuation and the parts of a contraction as separate words) and gives every
 token one label. The package still imports no model.
+The article checks read their reviewed noun lists as lexicon labels, set once
+when the lexicon is built. A `Finding` may carry ordered alternatives after its
+default replacement (“a car”, then “the car”); the adapter sends them in that
+order as the alert's replacement parameters, and the frontend offers each.
 Its possessive-gerund guard distinguishes bounded infinitive/auxiliary
 chains from the later finite predicate without performing I/O. `grammar_adapter.go` composes them
 with the existing Vale engine, supplies the tagger port from the perceptron model that engine
@@ -1888,17 +1894,21 @@ already loads (one shared copy),
 and translates rune spans into the bridge contract. `parts.go` plans the scan as a pure split of
 the projected prose after blank lines into parts of at most 8 KiB; the adapter reviews each part,
 adds its line offset, and keeps the previous scan's parts by content hash so an edit rescans only
-its own part. The pure
+its own part. Spelling consistency is the one rule a part cannot judge: the pure
+`consistency.go` reads its pairs from the embedded `Spelling.yml` when the analyzer is built and
+compares the whole text in one linear pass, whose alerts replace the per-part ones. The pure
 `grammar_alerts.go` transformation suppresses generic doubled-determiner advice
 only where a reviewed contraction correction starts at the same position.
 The memory loader adds
 15 pinned Harper rules and eagerly prepares their dictionary; content-addressed
 model names prevent cross-engine dictionary contamination.
 `core/writingGrammarModel.js` owns the reviewed action allowlist, per-rule kinds,
-and complete-context guard. The resolver withholds grammar for prose blocks with
-masked context and validates exact text before allowing a fix. Per-review Unicode
-column tables and block-eligibility caches avoid repeatedly scanning a long line
-for every finding; these caches never survive the immutable review input. The
+and clause-context guard. The native engine sees a hidden quotation or technical
+token as spaces, so the resolver withholds a grammar finding whose clause holds
+such text; a masked code span ends the clause in both layers, and prose beside it
+stays eligible. The resolver validates exact text before allowing a fix. Per-review
+Unicode column tables avoid repeatedly scanning a long line for every finding;
+they never survive the immutable review input. The
 [grammar contract](docs/WRITING_HARPER.md) lists scope and verification.
 
 Vale's adapted Go library is vendored in `third_party/vale`. The in-memory facade

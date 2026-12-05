@@ -2,6 +2,7 @@ package grammar
 
 import (
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -220,6 +221,39 @@ func TestLearnerChecksDoNotRepeatOrMisreadPlurals(t *testing.T) {
 		if got, err := lex.Analyze(source); err != nil || len(got) > 0 {
 			t.Errorf("plural %q: %+v %v", source, got, err)
 		}
+	}
+}
+
+// An article correction offers “the” or “a/an” alone where the sentence
+// decides it, and both, the more likely first, where it does not. Two checks
+// that agree on the default are reported once with every alternative.
+func TestArticleCorrectionsOfferEveryRightArticle(t *testing.T) {
+	lex := testLexicon(t)
+	for _, c := range []struct {
+		source  string
+		offered []string
+	}{
+		{"I bought car last year.", []string{"a car", "the car"}},
+		{"Can you open window?", []string{"the window"}},
+		{"There was dog in the yard.", []string{"a dog"}},
+		{"She is teacher.", []string{"a teacher"}},
+		{"We use same method.", []string{"the same"}},
+	} {
+		got, err := lex.Analyze(c.source)
+		if err != nil || len(got) != 1 || got[0].Rule != "MissingArticle" {
+			t.Errorf("%q: %+v %v", c.source, got, err)
+			continue
+		}
+		if offered := append([]string{got[0].Replacement}, got[0].Alternatives...); !slices.Equal(offered, c.offered) {
+			t.Errorf("%q: offered %q, want %q", c.source, offered, c.offered)
+		}
+	}
+	merged := withoutRepeats([]Finding{
+		{Rule: "MissingArticle", Replacement: "a car", From: 2, To: 5, Alternatives: []string{"the car"}},
+		{Rule: "MissingArticle", Replacement: "a car", From: 2, To: 5, Alternatives: []string{"the car", "my car"}},
+	})
+	if len(merged) != 1 || !slices.Equal(merged[0].Alternatives, []string{"the car", "my car"}) {
+		t.Errorf("merged: %+v", merged)
 	}
 }
 

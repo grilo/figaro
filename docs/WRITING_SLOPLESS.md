@@ -191,9 +191,10 @@ hide another word or sentence-opening advice.
 
 ### Long-note runtime adapter
 
-The vendor build wraps the pinned tokenizer with Figaro's bounded cache, cleared
-between package batches, preserving the original tokenization function and
-returning separate token objects to callers. Exact unchanged paragraphs also
+The vendor build wraps the pinned word and sentence splitters, and the phrase
+matcher's normalized words, with Figaro's bounded cache, cleared between package
+batches, preserving the original functions and returning separate token and
+sentence objects to callers. Exact unchanged paragraphs also
 reuse raw rule diagnostics across edits, rebased onto the current Markdown
 projection. All included rules operate within paragraphs, sentences, or strings;
 document-wide Figaro policy still receives the complete note. No Slopless rule is

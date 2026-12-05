@@ -476,7 +476,8 @@ second write; a real rooted failure separately proves first-file rollback and
 outside-path protection.
 
 `writingTokenCache`, `writingParagraphRule` and `writingWorkBudget` tests establish
-bounded reuse, independent token objects, unchanged relative offsets and bounded
+bounded reuse, independent token and sentence objects, cache hits without map
+rewrites, the vendored Slopless seams, unchanged relative offsets and bounded
 source-size deadlines. Worker lifecycle tests retain short-job timeouts, prove
 long-job cancellation/recovery and cap stalled resolution at thirty seconds.
 Native tests verify long-note budgets, prompt caller cancellation, bounded
@@ -632,7 +633,7 @@ local dispatch measurements, not a guarantee for every document or platform.
 ## Curated grammar regression coverage
 
 [The grammar contract](../WRITING_HARPER.md#verification-and-maintenance) owns
-the 15-rule port corpus and 213 pure Go checks. Run `npm run test:focus --
+the 15-rule port corpus and 214 pure Go checks. Run `npm run test:focus --
 writing-grammar`, `go test ./internal/writing/...`, and the nested Vale race
 suite. The checked-in native bridge fixture is verified by Go and consumed by
 frontend projection/action tests. The shared reviewed minimal-pair corpus also runs directly against the pure
@@ -674,6 +675,23 @@ multiline advisory spans. The native reference comparison includes the 60
 Harper families and MassNouns; the independent noun-subject rule has no claimed
 matching Harper rule ID. Report corpus judgments separately from native parity.
 
+`writingGrammar.test.js` owns which grammar findings hidden text withholds: its
+pure cases place a finding beside code spans, hidden words and a hard break,
+and the `mask:` bridge probes run the same shapes through the production
+engine. `grammar/masking_test.go` owns that a masked span is neither a sentence
+start nor a gap between words. The QuantityPlural row of the shared corpus owns
+the plural after a quantity and the compounds it must leave.
+`writingM2Evaluation.test.js` owns the M2 parsing, spacing and scoring behind
+the optional [learner-corpus evaluation](../WRITING_HARPER.md#learner-corpus-evaluation).
+
+Grammar policy 13 minimal pairs in the shared corpus own article choice and the
+wider noun lists; a positive lists every replacement in the order offered, and
+the corpus test applies each one and requires no finding after it.
+`TestArticleCorrectionsOfferEveryRightArticle` owns which contexts decide one
+article and the merging of alternatives when two checks agree. The bridge
+probes `policy13 article choice` and `policy13 article decided` own the order in
+which several replacements reach Proofreading as separate fixes.
+
 Grammar policy 12 minimal pairs in the shared corpus own the 29 tense, article
 and word-order checks and their widened families. The pure corpus test runs
 them with the shipped tagger, because a fake cannot show how the model labels a
@@ -697,6 +715,9 @@ of unchanged parts, no partial result after a failure, and a 360 KiB note that
 completes with exact late findings. That last test checks a wall-clock match
 budget, so it is skipped under the race detector, which slows matching about
 fifteen times; the coverage run in the same verification executes it.
+`TestSpellingConsistencyComparesAcrossPartsWithWholeTextLines` in the same file
+owns note-wide spelling consistency across parts and cached parts, and
+`consistency_test.go` owns its agreement with the embedded Vale rule on one text.
 
 Grammar policy 9 minimal pairs in the shared corpus own the common-error checks
 (weather/whether, object “me,” fewer, possessive time expressions, advisory

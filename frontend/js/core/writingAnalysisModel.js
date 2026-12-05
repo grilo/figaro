@@ -173,7 +173,7 @@ export function valeWritingObservations(output, projection) {
             }
             const grammar = writingGrammarRules[alert.Check];
             if (grammar && (projection.text.slice(from, to) !== actual
-                || !(grammar.context === 'local' ? mapWritingRange(projection, from, to) : grammarContext(from, to)))) return [];
+                || !(grammar.context === 'local' ? mapWritingRange(projection, from, to) : grammarContext(from, to, grammar.context)))) return [];
             return { engine: 'vale', version: '3.20.0', rule: alert.Check, from, to,
                 ...(grammar ? { intent: alert.Check } : {}),
                 package: grammar ? (alert.Check.startsWith('Harper.') ? 'Harper' : 'FigaroGrammar') : alert.Check?.startsWith('Microsoft.') ? 'Microsoft' : alert.Check?.startsWith('proselint.') ? 'proselint' : 'write-good',

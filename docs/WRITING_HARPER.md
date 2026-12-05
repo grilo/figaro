@@ -3,7 +3,7 @@
 ## Scope
 
 Proofreading adds 15 reviewed rules from **vale-cli/Harper 0.1.0** (derived from
-Harper 2.7) and 213 conservative Figaro grammar checks: 228 rule IDs in total.
+Harper 2.7) and 214 conservative Figaro grammar checks: 229 rule IDs in total.
 The second batch added 28 independent implementations reviewed against native
 Harper 2.10.0; the third expands their context and adds five pronoun/question
 checks. Policy 5 added 60 phrase, construction, word-boundary, and punctuation
@@ -394,7 +394,7 @@ missing articles were out of scope until policy 12, below.
 
 ### Tense, articles and word order
 
-Policy 12 has **228 rule IDs**: 15 Vale-port rules and 213 pure Go checks. It
+Policy 12 had **228 rule IDs**: 15 Vale-port rules and 213 pure Go checks. It
 adds 29 independently authored checks for errors that writers carry over from
 other languages. None can be decided from one word, so each needs a marker that
 leaves a single reading and abstains without it. A line with no subject (“Call
@@ -473,14 +473,126 @@ false alarm on about 560,000 words of repository documentation and dependency
 READMEs. With the tagger and the new checks, the pure pass over a 62,000-word
 text went from 0.21 s to 0.29 s; the word-list lookup every check uses no longer
 allocates, which recovered about a third of the added time. The shared corpus
-now has **801 positives and 1,367 valid/ambiguous examples**.
+then had 801 positives and 1,367 valid/ambiguous examples.
 
 Still out of scope: tense that only the meaning decides (“He said he will
 come”), articles for nouns outside the reviewed lists or without a subject and
 verb (“Where does shop open?”, “Close door, please”), generic “the” (“The life
-is beautiful”), and free word order (“Tomorrow will come my brother”). A
-paragraph that contains inline code or another masked span is still withheld
-from these checks as a whole.
+is beautiful”), and free word order (“Tomorrow will come my brother”). At
+policy 12 a paragraph that contained inline code or another masked span was
+withheld from these checks as a whole; [policy 13](#masked-text-and-policy-13-corrections)
+narrows that to the clause.
+
+### Article choice and policy 13 nouns
+
+Policy 13 has **229 rule IDs**: 15 Vale-port rules and 214 pure Go checks, one
+of them [new](#masked-text-and-policy-13-corrections). A finding can now carry ordered alternatives
+after its default replacement, and MissingArticle uses them where the sentence
+leaves both articles right; each reaches the writer as its own Apply action.
+
+| Context | Offered |
+| --- | --- |
+| Superlative, “same”, ordinal after “be” (“It is first time we met”), definite adjective (“current”, “next”), a thing there is one of here (“open window”, “went to station”), country name | “the” alone |
+| Profession or described noun after “be” (“She is teacher”, “It is good idea”), “there is” or “is there” (“There was accident”) | “a/an” alone |
+| Anything else (“I bought car last year”, “They live in cottage by the lake”) | “a/an”, then “the” |
+
+The reviewed countable nouns grow from 222 to 570, and those that may follow
+any verb (the tagger check) from 152 to 511. The added nouns are the
+dictionary's singular nouns that have a plural and appear in the Dale–Chall
+list of familiar words, plus common learner vocabulary, reviewed word by word.
+The dictionary cannot tell countable from mass, so the review left out mass and
+dual nouns (“coffee”, “paper”, “time”), nouns used bare in idioms (“bed”,
+“school”, “home”, meals, “took flight”, “keeps house”, “plays piano”), titles,
+body parts and names that technical prose uses bare (“map”, “file”, “key”).
+The lists are lexicon labels set once, so the lookup costs no more.
+
+The slots widen too: a short noun subject (“My cousin bought motorcycle”, “Her
+brother is very good dancer”; after “the” only a person), “there is” and “is
+there”, a verb whose preposition takes a place (“looking for apartment”,
+“stayed at hotel”, “went to concert”; not “at home”, “in person”, “by car”), a
+clause without “that” (“umbrella I could borrow”), a second noun with its own
+determiner (“sister and two brothers”; “pen and paper” stays), a comparative
+(“bigger tent”) and a contraction subject (“I'm writing essay”).
+
+Measured on the pure checks with sentences written for this change: on 30
+learner sentences that guided it, findings rose from 12 to 26; on 30 held out
+until the end, from 12 to 18. Neither set's 30 correct look-alikes, nor 130
+further idiom and technical look-alikes, produced a finding. On about 545,000
+words of repository documentation, dependency READMEs and licence texts the
+rule's 8 findings are unchanged: 4 quote deliberate errors and 4 are real (“keeps
+using same tree”). The pure pass over a 62,000-word text took the same time
+before and after. With these the shared corpus had 814 positives and 1,392
+valid/ambiguous examples.
+
+Still missed: nouns left out as mass or idiomatic (“sent me email”, “building
+new school”), adjectives outside the reviewed list (“honest man”), compounds
+(“open bank account”) and a noun before “and” and a verb (“opened door and
+walked in”).
+
+### Masked text and policy 13 corrections
+
+**Eligibility by clause.** The projection hides two kinds of text. Inline
+code, mathematics, raw HTML and images become one U+FFFC character; the pure
+checks end a clause there, as they do at punctuation, and never read across
+it. Quotations, technical tokens (paths, URLs, camelCase names, flags), wiki
+link targets and footnote references become spaces, which the pure checks
+cannot tell from ordinary spacing. `createWritingGrammarContext` therefore
+walks outward from a finding to the nearest punctuation mark or U+FFFC on
+each side and withholds the finding only when that clause, or the finding
+itself, holds hidden text or a hard line break. Up to policy 12 one masked
+span withheld every contextual finding in its paragraph.
+
+| Source | Result |
+| --- | --- |
+| Run `` `npm test` `` first. She go to `` `school` `` daily. | “go” → “goes” |
+| Less queries hit the `` `db` `` table. | “Less” → “Fewer” |
+| Call fooBar first. She go to school. | “go” → “goes” |
+| She fooBar go to school. | withheld: hidden word in the clause |
+| She "sometimes" go to school. | withheld: hidden quotation in the clause |
+| `` `git` `` lets go of the lock. | no finding: the code span is the subject |
+
+MissingBe, MissingArticle, NounSubjectAgreement and PastTimeTense read tags
+computed over the whole sentence, so they also need the sentence free of
+hidden words; a code span elsewhere in it is tagged as a name and does not
+withhold them. In the pure package `sentenceInitial` no longer treats the word
+after a masked span as the first word of its sentence, which is what kept
+“`` `git` `` lets go” from reading as an invitation.
+
+Measured through the production pipeline on about 630,000 words of repository
+documentation and 424 dependency READMEs, both dense with inline code: the
+change shows 17 further findings and each is a real error (“Depending of your
+application”, “does not includes”, “The methods returns”, “using same tree”,
+“it's result”). Fifty-two correct sentences written to put a code span in
+subject, object and modifier position produce no finding.
+
+**New check.**
+
+| ID | Example | Guard | Fix |
+| --- | --- | --- | --- |
+| QuantityPlural | I have two brother → brothers; many car in the street; these book are; a lot of friend | A reviewed everyday countable noun that ends its phrase, after “many”, “several”, “various”, “numerous”, “these”, “those”, “a few”, “a lot of”, “lots of”, “a couple of”, “a number of” or two to twelve. Preserve “a two bedroom house”, “ten minute walk”, “many student loans”, “many bus and metro passes”, “a lot of building has been done”, “many fish”, “these kind of” | Yes |
+
+**Corrections.** Wider visibility and a review against learner essays
+surfaced false alarms in existing checks. Each now has valid examples in the
+shared corpus:
+
+| Check | Now left alone |
+| --- | --- |
+| MissingTo | “wherever you want and rest”, “the result they wanted and went home” |
+| MissingArticle | “visit her cousin” (“her” before a noun is a possessive), “going to dress”, “make conversation” |
+| NounSubjectAgreement | “That decision must have been difficult”, “The one she likes is…”, “The rest of the players are…”, British collectives (“The committee are…”) |
+| PronounVerbAgreement | “She intended to…”, “He fed the cat”: past forms the dictionary labels only as base verbs |
+| AWomen | “They said that women should…”: “that” before a verb introduces a clause |
+| PossessiveYour, ItsPossessive | “You're storing strings”, “It's widely used so nobody minds”, “it's something everybody wants”, “When it's necessary good planning helps” |
+| YourPredicateAdjective | “for you and your family” |
+| ThereIsAgreement | “There's data in the buffer” |
+| ModalVerbForm | “as fast as he can to catch the bus”, “whatever we could to help” |
+| PastTimeTense | a time more than eight words after the verb (“I am writing about the meal I had in your restaurant last week”) |
+| ToTwoToo | “going too far” |
+
+The learner review used a corpus of annotated learner essays that is licensed
+for non-commercial research; the corpus and its figures stay outside the
+repository. The shared corpus now has **229 rows, 823 positives and
+1,437 valid/ambiguous examples**.
 
 ## Source and execution contract
 
@@ -495,8 +607,10 @@ from these checks as a whole.
   Enabling it after a cached result without native evidence starts the missing
   native analysis. Existing queue, cancellation, deadline, error/retry, saving,
   and shutdown behavior remains in effect.
-- A prose block containing masked quotation, inline code, or technical text is
-  withheld from the contextual grammar checks. CountableAmount is an explicit
+- A grammar finding is withheld when its clause holds a hidden quotation,
+  technical token or hard line break; a masked code span ends the clause
+  without withholding it ([masked text](#masked-text-and-policy-13-corrections)).
+  CountableAmount is an explicit
   exception: its finding spans its complete visible phrase. CommaSplice is
   advisory-only and verifies its own bounded clauses, allowing an opaque
   technical subject without reading hidden contents. Neither exception can
@@ -511,8 +625,8 @@ from these checks as a whole.
   and a fresh document snapshot. Existing Vale style rules stay advisory.
   Article advice covered by an *an another* correction is suppressed.
 - Replacements preserve matched capitalization and existing or prevailing
-  apostrophe style. Per-review Unicode offset tables and block-eligibility
-  caches avoid rescanning a dense long line once per finding.
+  apostrophe style. Per-review Unicode offset tables and the last
+  clause examined avoid rescanning a dense long line once per finding.
 - Each rule has its own canonical kind and occurrence identity, so saved Ignore
   decisions do not suppress a different grammar rule. No persistent schema
   change is needed. Context-sensitive grammar has no bulk Apply action.
@@ -568,6 +682,24 @@ their native Harper reference version, archive hash, test/source hashes, and
 implicitly enable more rules. Add independent correct-sentence cases before
 expanding the allowlist or morphology. Re-run native initialization, full review,
 Apply/Undo, typing/save, cancellation/reuse, and shutdown checks for engine changes.
+
+### Learner-corpus evaluation
+
+`node scripts/evaluate-writing-m2.mjs [--output result.json] [--rule ID] file.m2…`
+runs the production grammar checks over M2-annotated learner sentences, the
+format of the BEA-2019 and CoNLL-2014 corpora. It restores ordinary spacing,
+reviews one sentence per paragraph, and reports for each annotated error type
+how many edits a finding overlaps and how many it corrects as the annotator
+did, and for each rule how many findings sit on an annotation. `--output`
+also lists the sentences whose finding sits on no annotation: read those, since
+each is a false alarm or an unmarked error. The scoring is pure
+(`scripts/writing-m2-evaluation.mjs`); the script only adds the native engine.
+
+Such corpora are licensed for research, are not redistributable and are never
+added to this repository; keep the files and their figures outside it. A
+correct-text corpus of technical prose does not replace this review: narrative
+sentences (“visit her cousin”, “must have been”) exposed the policy 13
+false alarms.
 
 ## Native verification — 19 September 2026
 

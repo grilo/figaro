@@ -8,7 +8,46 @@ import "strings"
 // noun has no other reading. Headlines and note-style fragments have no such
 // slot and are left alone.
 
-const professionNouns = "teacher doctor engineer student nurse lawyer developer programmer designer driver writer artist scientist pilot farmer dentist accountant architect journalist musician singer painter plumber electrician mechanic waiter baker soldier researcher analyst consultant translator photographer pharmacist"
+// A role that one person holds (“president”, “captain”, “author of”) takes no
+// article after “be”, so only professions that many people share are listed.
+const professionNouns = "teacher doctor engineer student nurse lawyer developer programmer designer driver writer artist scientist pilot farmer dentist accountant architect journalist musician singer painter plumber electrician mechanic waiter baker soldier researcher analyst consultant translator photographer pharmacist " +
+	"cook chef butcher carpenter cashier dancer surgeon librarian receptionist hairdresser firefighter policeman waitress tailor salesman actor actress athlete economist psychologist biologist chemist physicist politician banker gardener poet novelist vet"
+
+// everydayNouns widens the article checks beyond the hand-picked lists. It was
+// drawn from the dictionary's singular nouns that have a plural and appear in
+// the Dale–Chall list of familiar words, plus common learner vocabulary, then
+// reviewed word by word. Left out: mass and dual nouns (“coffee”, “paper”,
+// “time”), nouns used bare in idioms (“bed”, “school”, “home”, “town”, “class”,
+// meals, “take place”, “open fire”), titles (“president”, “captain”), body parts
+// (they take a possessive), words that are mostly verbs or adjectives, and names
+// that technical prose uses bare (“map”, “file”, “table”, “key”, “button”).
+const everydayNouns = "accident acorn acre airplane airport alley alligator ambulance animal ant anniversary apartment apple apron armchair assignment astronaut attic aunt avenue " +
+	"baby backpack badge bakery balcony balloon banana bandage banjo barn barrel basket bat bathtub beach beard bedroom bee beehive beetle beggar belt bench bicycle bike billboard bird birthday biscuit blackboard blanket blouse boat bonnet book bookcase bookshelf bottle bowl boy boyfriend bracelet bride bridge broom brother bucket buckle building burger butterfly " +
+	"cab cabin cafe cage calculator calendar camel camera candle canoe car caravan carriage carrot castle cat caterpillar cave chair chimney chipmunk cigarette circus city classmate classroom clerk cliff clinic cloak closet clown coat cockroach coconut coin colleague comb comedian comet concert conversation cottage couch cough cousin cow cowboy crab cradle crayon crocodile crow cucumber cup cupboard curtain cushion customer " +
+	"daughter dentist desk diary dictionary dinosaur diploma dish documentary dog doll dollar dolphin donkey doorbell dragon drawer dress dresser drum duck " +
+	"eagle earring elephant elevator envelope eraser essay exam " +
+	"factory fairy farm feather fence ferry festival fig firefighter fireplace fisherman flashlight flight flower flute fork fountain fox fridge friend frog " +
+	"garage garden gate gentleman ghost gift giraffe girl girlfriend glove goat goose gorilla granddaughter grandson grape grasshopper guest guitar " +
+	"hairbrush hamburger hammer hamster handbag handkerchief hat helicopter helmet hen highway hill hippo hobby horse hotel house husband hut " +
+	"idea insect interview island jacket jar jeep jellyfish journey jug kangaroo kettle kid kitten knife koala " +
+	"ladder lady lake lamp laptop lawn lecture leopard lesson letter lighthouse lion lizard lobster locker lorry " +
+	"magazine mailbox mall mansion mattress meal microwave mirror mistake monkey monster mosquito motorbike motorcycle mountain movie mug museum mushroom " +
+	"napkin necklace neighbor neighbour nephew nest newspaper niece nightmare notebook novel octopus ostrich owl " +
+	"palace pancake panda parachute parcel parrot passenger passport peacock pear pen pencil penguin pharmacy photo photograph piano picnic picture pig pigeon pillow pineapple plate playground pocket poem policeman pond pony postcard poster pot prince princess puppy purse puzzle " +
+	"quiz rabbit raccoon raincoat rat receipt refrigerator restaurant rhino river road rooster " +
+	"sailboat sailor sandwich saucepan scarf scooter screwdriver seagull seminar shark shelf shirt shoe shower sister skateboard skirt skyscraper smartphone snake sofa son song souvenir spider spoon squirrel stadium stapler statue stomachache stove stranger strawberry student submarine suitcase supermarket swan sweater swimsuit sword " +
+	"tailor taxi teapot teenager telescope tent textbook thief ticket tiger toaster toothache toothbrush tortoise tourist towel tower toy tractor trip truck trumpet tulip turtle typewriter " +
+	"umbrella uncle van vase village violin visitor volcano waiter waitress wallet wardrobe wasp watermelon wedding whale wheelchair wife windmill wolf woman workshop worm yacht zebra zoo"
+
+// Nouns that go bare in a fixed expression with a preposition (“in person”,
+// “on foot”, “by hand”) or as a place one goes to for its purpose (“at school”).
+const bareAfterPreposition = "person example instance hand foot time fact turn place case mind front charge use practice theory purpose board night town home school work bed prison hospital sea university college class church court office power stage screen table line order stock sale advance detail general total common average question answer return exchange response reply addition behalf top side doubt life love trouble danger debt fire camp breakfast lunch dinner supper bus train plane taxi car bike boat ship foot phone email mail post air television radio duty call business holiday vacation"
+
+// The more likely article comes first. Where the sentence leaves both, the
+// writer chooses: “I bought car” may be “a car” or “the car”.
+func eitherArticle(word string) (string, []string) {
+	return indefinite(word) + " " + word, []string{"the " + word}
+}
 
 const countableNouns = professionNouns + " headache toothache stomachache idea problem question person man woman child boy girl guy day week month year place thing way example option solution mistake opportunity book movie film city country village job team tool feature bug issue result choice decision plan project story friend car house phone computer laptop ticket bike dog cat table chair bag key cup bottle picture photo song message letter meeting trip party lesson course test exam answer error difference chance rule step task goal habit hobby dream gift surprise joke challenge suggestion proposal request comment report article page website app product restaurant hotel shop building street road bridge river mountain lake garden tree flower pen pencil umbrella sandwich apple"
 
@@ -61,11 +100,120 @@ func (s *grammarScan) superlativeAt(j int) int {
 	return 0
 }
 
+const articleMessage = "A singular countable noun needs “a”, “an”, “the” or another determiner."
+
+// countableAt reports a reviewed singular countable noun at token k; everydayAt
+// one that technical prose does not use bare as a name.
+func (s *grammarScan) countableAt(k int) bool {
+	w := s.at(k, 0).word
+	return w != "" && s.lex.words[w]&countable != 0
+}
+
+func (s *grammarScan) everydayAt(k int) bool {
+	w := s.at(k, 0).word
+	return w != "" && s.lex.words[w]&everyday != 0
+}
+
+// nounSubject reports a short noun subject that opens its clause and ends at
+// k: “my sister”, “our new neighbour”, “the teacher”. After “the” only a
+// person counts, because technical prose has “the server sends request”.
+func (s *grammarScan) nounSubject(k int) bool {
+	w := s.at(k, 0).word
+	if w == "" || !s.lower(k) || s.lex.words[w]&(noun|countable) == 0 {
+		return false
+	}
+	d := k - 1
+	if a := s.at(k, -1).word; s.lex.words[a]&adjective != 0 && !in(a, "my your his her our their the") {
+		d--
+	}
+	determiner := s.at(k, d-k).word
+	if !in(determiner, "my your his her our their") && (determiner != "the" || !in(w, personNouns+" "+professionNouns)) {
+		return false
+	}
+	return s.initial(d) || in(s.at(d, -1).word, "and but so because when if")
+}
+
+// headEnds extends phraseEnd to a clause that follows without “that” (“a pen
+// I can borrow”) and to a second noun with its own determiner (“brother and
+// two sisters”); a bare pair such as “pen and paper” is still left alone.
+func (s *grammarScan) headEnds(k int, coordination bool) bool {
+	next := s.at(k, 1).word
+	return s.phraseEnd(k, coordination) || in(next, "i he she we they") ||
+		in(next, "and or") && in(s.at(k, 2).word, "a an the my your his her our their two three four five six some")
+}
+
+const playVerbs = "play plays played playing learn learns learned learnt learning practice practise practices practises practiced practised practicing practising teach teaches taught teaching study studies studied studying"
+
+// bareIdiom is a verb with a bare noun that is a fixed expression: “take
+// place”, “make way”, “the bird took flight”, “she plays piano”, “they played
+// house”, “keep house”, “move house”, “talk shop”, or a place one goes to for
+// its purpose (“in hospital”).
+func bareIdiom(verb, noun string, described bool) bool {
+	return in(verb, "take takes took taking taken") && in(noun, "place issue step flight") ||
+		in(verb, "make makes made making find finds found finding") && noun == "way" ||
+		in(verb, "make makes made making") && in(noun, "conversation contact") ||
+		in(verb, playVerbs) && in(noun, "piano guitar violin flute trumpet drum banjo") ||
+		in(verb, "play plays played playing") && in(noun, "house doctor teacher hero") ||
+		in(verb, "keep keeps kept keeping") && in(noun, "house shop") ||
+		in(verb, "move moves moved moving") && noun == "house" ||
+		in(verb, "open opens opened opening close closes closed closing talk talks talked talking set sets setting") && noun == "shop" ||
+		in(noun, "bank hospital") && !described
+}
+
+// articleFor gives the corrections for a bare noun phrase from first to its
+// head. The context decides “the” after a definite adjective (“current”,
+// “next”) and for a thing there is one of here (“open window”); otherwise
+// both articles can be right and the writer chooses.
+func (s *grammarScan) articleFor(first, head int, described bool) (string, []string) {
+	word := s.tokens[first].actual
+	if in(s.tokens[first].word, definiteAdjectives) || !described && in(s.tokens[head].word, uniqueNouns) {
+		return "the " + word, nil
+	}
+	return eitherArticle(word)
+}
+
+// placeVerb is a verb whose preposition takes a place or a thing to find:
+// “looking for apartment”, “stayed at hotel”, “went to party”.
+// ditransitiveVerbs take a person and a thing: “He gave me a book.”
+const ditransitiveVerbs = "give gives gave giving send sends sent sending tell tells told show shows showed showing ask asks asked buy buys bought get gets got bring brings brought lend lends lent offer offers offered"
+
+func placeVerb(verb, preposition string) bool {
+	switch preposition {
+	case "for":
+		return in(verb, "look looks looked looking search searches searched searching wait waits waited waiting")
+	case "in":
+		return in(verb, "live lives lived living stay stays stayed staying work works worked working sit sits sat sitting")
+	case "at":
+		return in(verb, "stay stays stayed staying work works worked working")
+	case "on":
+		return in(verb, "sit sits sat sitting")
+	case "to":
+		return in(verb, "go goes went going gone")
+	}
+	return false
+}
+
+// fixedArticlePhrase reports a reviewed two-word phrase at token i (“to
+// kitchen”), whose own correction covers the whole phrase.
+func (s *grammarScan) fixedArticlePhrase(i int) bool {
+	for _, pattern := range s.lex.phrases[s.tokens[i].word] {
+		if pattern.rule == "MissingArticle" && len(pattern.words) == 2 && s.at(i, 1).word == pattern.words[1] {
+			return true
+		}
+	}
+	return false
+}
+
+const subjectWords = "i you he she we they i'm you're he's she's we're they're i've you've we've they've i'd you'd he'd she'd we'd they'd i'll you'll he'll she'll we'll they'll"
+
 func (s *grammarScan) missingArticle(i int) {
 	t, prev := s.tokens[i], s.at(i, -1).word
-	singularBe := in(t.word, "am is was it's that's he's she's there's i'm") || in(t.word, "are were") && prev == "you" || t.word == "be" && (modal(prev) || prev == "to")
-	// “She is teacher.” “It is good idea.” “She is very nice person.”
-	if singularBe && (in(t.word, "it's that's he's she's there's i'm be") || in(prev, "it this that he she there which who i you")) {
+	singularBe := in(t.word, "am is was it's that's he's she's i'm") || in(t.word, "are were") && prev == "you" || t.word == "be" && (modal(prev) || prev == "to")
+	subject := in(t.word, "it's that's he's she's i'm be") || in(prev, "it this that he she which who i you") ||
+		in(t.word, "is was") && s.lex.words[prev]&(singularNoun|countable) != 0 && s.nounSubject(i-1)
+	// “She is teacher.” “It is good idea.” “My mother is very good cook.”
+	// “This is first time I came here.”
+	if singularBe && subject {
 		j := i + 1
 		if s.at(i, 1).word == "not" {
 			j++
@@ -75,34 +223,72 @@ func (s *grammarScan) missingArticle(i int) {
 			j++
 		}
 		described := in(s.at(i, j-i).word, describingAdjectives) && s.lower(j)
-		if described {
+		ordinal := j == first && in(s.at(i, j-i).word, "first second third") && s.lower(j)
+		definite := ordinal || j == first && s.at(i, j-i).word == "main" && s.lower(j)
+		if described || definite {
 			j++
 		}
 		noun := s.at(i, j-i).word
 		// “My sister is nurse and she likes it”: a new clause, not a second role.
 		role := j == i+1 && in(noun, professionNouns) && (s.phraseEnd(j, false) || s.at(i, j-i+1).word == "and" && pronoun(s.at(i, j-i+2).word))
-		if s.lower(j) && (role || described && in(noun, countableNouns) && s.phraseEnd(j, true)) {
-			s.emit("MissingArticle", "A singular countable noun needs “a”, “an”, “the” or another determiner.", first, first, indefinite(s.tokens[first].word)+" "+s.tokens[first].actual)
+		switch {
+		case !s.lower(j):
+		case described && noun == "hat" && s.at(i, j-i-1).word == "old": // “That is old hat.”
+		case role || described && s.countableAt(j) && s.headEnds(j, true):
+			s.emit("MissingArticle", articleMessage, first, first, indefinite(s.tokens[first].word)+" "+s.tokens[first].actual)
+		// “First thing tomorrow” is an adverb; “only” may belong to the verb
+		// (“It's only a game”) and “last” to a date (“It was last week”).
+		case definite && (s.countableAt(j) && noun != "thing" || ordinal && noun == "time") && (s.headEnds(j, true) || in(s.at(i, j-i+1).word, "that to")):
+			s.emit("MissingArticle", articleMessage, first, first, "the "+s.tokens[first].actual)
+		}
+	}
+	// “There is cat in the garden.” “Is there pharmacy near here?” What
+	// “there is” introduces is new to the reader, so it takes “a” or “an”.
+	existential := in(t.word, "is was") && prev == "there" && (s.initial(i-1) || in(s.at(i, -2).word, "and but so because when if that")) ||
+		t.word == "there's" && s.subjectPosition(i) || t.word == "there" && in(prev, "is was") && s.initial(i-1)
+	if existential {
+		j := i + 1
+		first := j
+		if in(s.at(i, 1).word, "very really quite pretty rather extremely") {
+			j++
+		}
+		described := in(s.at(i, j-i).word, describingAdjectives) && s.lower(j)
+		if described {
+			j++
+		}
+		if (described || j == first) && s.lower(first) && s.lower(j) && s.countableAt(j) && !in(s.at(i, j-i).word, uniqueNouns) && s.headEnds(j, true) {
+			s.emit("MissingArticle", articleMessage, first, first, indefinite(s.tokens[first].word)+" "+s.tokens[first].actual)
 		}
 	}
 	// “My sister is nurse.” “She works as teacher.”
 	relative := in(t.word, "is was") && s.lex.words[prev]&singularNoun != 0 && in(s.at(i, -2).word, "my your his her our their")
 	job := t.word == "as" && in(prev, "work works worked working")
 	if (relative || job) && in(s.at(i, 1).word, professionNouns) && s.lower(i+1) && (s.phraseEnd(i+1, false) || s.at(i, 2).word == "and" && pronoun(s.at(i, 3).word)) {
-		s.emit("MissingArticle", "A singular countable noun needs “a”, “an”, “the” or another determiner.", i+1, i+1, indefinite(s.tokens[i+1].word)+" "+s.tokens[i+1].actual)
+		s.emit("MissingArticle", articleMessage, i+1, i+1, indefinite(s.tokens[i+1].word)+" "+s.tokens[i+1].actual)
 	}
 	// “We live in small village.” Without an adjective a bare noun after a
 	// preposition is too often an idiom (“in person”, “for example”), and
 	// without a subject it may be a caption (“Trip to small village”).
 	if in(t.word, "in at with for near from to on into") && in(s.at(i, 1).word, describingAdjectives) && s.lower(i+1) &&
-		in(s.at(i, 2).word, countableNouns) && s.lower(i+2) && s.phraseEnd(i+2, true) && s.earlierWord(i, "i you he she we they it") {
-		s.emit("MissingArticle", "A singular countable noun needs “a”, “an”, “the” or another determiner.", i+1, i+1, indefinite(s.tokens[i+1].word)+" "+s.tokens[i+1].actual)
+		s.countableAt(i+2) && s.lower(i+2) && s.phraseEnd(i+2, true) && s.earlierWord(i, "i you he she we they it") {
+		replacement, alternatives := s.articleFor(i+1, i+2, true)
+		s.emit("MissingArticle", articleMessage, i+1, i+1, replacement, alternatives...)
+	}
+	// “I am looking for apartment.” “We stayed at hotel near the beach.” After
+	// a verb whose preposition takes a place or a thing, an everyday noun that
+	// is not part of a fixed expression (“at home”, “in person”, “by car”).
+	if placeVerb(prev, t.word) && s.everydayAt(i+1) && s.lower(i+1) && !in(s.at(i, 1).word, bareAfterPreposition) && !s.fixedArticlePhrase(i) &&
+		!(prev == "going" && t.word == "to" && s.lex.words[s.at(i, 1).word]&base != 0) &&
+		s.headEnds(i+1, false) && (s.earlierWord(i, subjectWords) || s.nounSubject(i-2)) {
+		replacement, alternatives := s.articleFor(i+1, i+1, false)
+		s.emit("MissingArticle", articleMessage, i+1, i+1, replacement, alternatives...)
 	}
 	// “I have question.” “We have big problem.” “I bought car last year.”
-	if in(t.word, transitiveVerbs) && in(prev, "i we you they he she don't doesn't didn't to") {
+	// “My father bought new car.”
+	if in(t.word, transitiveVerbs) && (in(prev, "i we you they he she don't doesn't didn't to") || s.nounSubject(i-1)) {
 		j := i + 1
 		// “He gave me book.”
-		if in(s.at(i, 1).word, "me him her us them you") && in(t.word, "give gives gave send sends sent tell tells told show shows showed ask asks asked buy buys bought get gets got") {
+		if in(s.at(i, 1).word, "me him us them you") && in(t.word, ditransitiveVerbs) {
 			j++
 		}
 		first := j
@@ -113,14 +299,9 @@ func (s *grammarScan) missingArticle(i int) {
 		noun := s.at(i, j-i).word
 		after := s.at(i, j-i+1).word
 		dated := s.pastMarker(j+1) > 0 || in(after, "last every this next")
-		// “take place”, “take issue with” and “make way” are fixed expressions.
-		idiom := in(t.word, "take takes took") && in(noun, "place issue step") || in(t.word, "make makes made find finds found") && in(noun, "way")
-		if in(noun, countableNouns) && !idiom && s.lower(j) && s.lower(first) && (s.phraseEnd(j, described) || dated) {
-			article := indefinite(s.tokens[first].word)
-			if in(s.tokens[first].word, definiteAdjectives) {
-				article = "the"
-			}
-			s.emit("MissingArticle", "A singular countable noun needs “a”, “an”, “the” or another determiner.", first, first, article+" "+s.tokens[first].actual)
+		if s.countableAt(j) && !bareIdiom(t.word, noun, described) && s.lower(j) && s.lower(first) && (s.headEnds(j, described) || dated) {
+			replacement, alternatives := s.articleFor(first, j, described)
+			s.emit("MissingArticle", articleMessage, first, first, replacement, alternatives...)
 		}
 	}
 	// “one of best movies”

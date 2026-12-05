@@ -21,6 +21,7 @@ func (s *grammarScan) everydayErrors(i int) {
 	s.learnerPhrases(i)
 	s.moreComparative(i)
 	s.everyPlural(i)
+	s.quantityPlural(i)
 	s.comparisonThan(i)
 	s.excessTo(i)
 }
@@ -314,7 +315,7 @@ func (s *grammarScan) modalVerbForm(i int) {
 	switch {
 	case next.word == "has":
 		s.emit("ModalVerbForm", "Use the base form “have” after a modal verb.", i+1, i+1, "have")
-	case next.word == "to" && in(t.word, "must should can could") && s.at(i, 2).word != "be" && s.lex.words[s.at(i, 2).word]&base != 0 && s.lower(i+2):
+	case next.word == "to" && in(t.word, "must should can could") && s.at(i, 2).word != "be" && s.lex.words[s.at(i, 2).word]&base != 0 && s.lower(i+2) && !s.ellipticalModal(i):
 		s.emit("ModalVerbForm", "A modal verb takes the base form without “to”.", i+1, i+2, s.at(i, 2).actual)
 	case labels&third != 0 && labels&base == 0 && !in(next.word, "is does"):
 		if lemma := s.lex.lemma(next.word); lemma != "" {
@@ -372,7 +373,9 @@ func (s *grammarScan) learnerPhrases(i int) {
 			s.emit("ThankGod", "The expression is “Thank God”.", i, i, "thank")
 		}
 	case "women":
-		if in(prev, "a another one this that each every") && (s.terminal(i) || in(next, "who with from named called") || s.finite(i+1)) {
+		// “They felt that women should…”, “things that women can do”: before
+		// a verb “that” introduces a clause.
+		if in(prev, "a another one this that each every") && (s.terminal(i) || in(next, "who with from named called") || s.finite(i+1) && prev != "that") {
 			s.emit("AWomen", "Use the singular “woman” after this word.", i, i, "woman")
 		}
 	case "bare":
@@ -407,6 +410,47 @@ func (s *grammarScan) moreComparative(i int) {
 }
 
 var irregularSingulars = map[string]string{"children": "child", "men": "man", "women": "woman", "teeth": "tooth", "feet": "foot", "mice": "mouse"}
+
+// “I have two brother.” “Many student came late.” “These book are new.” A
+// word for more than one takes a plural noun. The noun must be a reviewed
+// everyday countable noun that ends its phrase: “a two car garage”, “ten
+// minute walk” and “many student loans” describe another noun.
+func (s *grammarScan) quantityPlural(i int) {
+	t, prev := s.tokens[i], s.at(i, -1).word
+	quantity := in(t.word, "many several various numerous these those two three four five six seven eight nine ten eleven twelve") ||
+		t.word == "few" && prev == "a" ||
+		t.word == "of" && (prev == "lots" || in(prev, "lot couple number") && s.at(i, -2).word == "a")
+	if !quantity || !s.lower(i) && !s.initial(i) || s.followedByHyphen(i) || in(prev, "a an the this that one") && !in(t.word, "few of") {
+		return
+	}
+	j := i + 1
+	for n := 0; n < 2; n++ {
+		w := s.at(i, j-i).word
+		if w == "" || s.lex.words[w]&adjective == 0 || s.lex.words[w]&countable != 0 || !s.lower(j) {
+			break
+		}
+		j++
+	}
+	head, after := s.at(i, j-i), s.at(i, j-i+1).word
+	labels := s.lex.words[head.word]
+	if head.word == "" || !s.lower(j) || labels&countable == 0 || labels&pluralNoun != 0 || s.followedByHyphen(j) ||
+		in(head.word, "kind sort type pair dozen foot pound stone head fish sheep deer series species") {
+		return
+	}
+	closes := after == "" && s.ends(j) || s.finite(j+1) && (s.lex.words[after]&noun == 0 || s.lex.pastLike(after)) || be(after) || modal(after) ||
+		in(after, "in of on at for with from to by about near who that which but because when while so than last every yesterday today tomorrow now ago here there") ||
+		// “two brother and one sister”, but not “many bus and metro passes”.
+		in(after, "and or") && in(s.at(i, j-i+2).word, "a an the my your his her our their one two three four five six some many several i we you he she they it")
+	// “a lot of building has been done”: the activity, not a countable thing.
+	if !closes || t.word == "of" && labels&gerund != 0 {
+		return
+	}
+	// “several rule of thumbs” has its own correction.
+	if after == "of" && in(s.at(i, j-i+2).word, "thumb thumbs") {
+		return
+	}
+	s.emit("QuantityPlural", "Use a plural noun after a word for more than one.", j, j, s.lex.plural(head.word))
+}
 
 // “Every students must sign”: “every” and “each” take a singular noun.
 func (s *grammarScan) everyPlural(i int) {
@@ -463,4 +507,15 @@ func (s *grammarScan) excessTo(i int) {
 	if s.terminal(i+1) || s.followedByComma(i+1) || in(after, "for to of and") || counted {
 		s.emit("ToTwoToo", "Use “too” when you mean excessively.", i, i, "too")
 	}
+}
+
+// ellipticalModal reports “as fast as he can”, “whatever I can”, “all she
+// could”: the verb is left out, and a following “to” states a purpose.
+func (s *grammarScan) ellipticalModal(i int) bool {
+	for back := 2; back <= 4; back++ {
+		if in(s.at(i, -back).word, "as whatever what everything anything all best most") {
+			return true
+		}
+	}
+	return false
 }

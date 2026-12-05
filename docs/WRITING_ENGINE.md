@@ -46,7 +46,7 @@ with the note’s selected analysis language. There is no automatic language det
 | Dependency / immutable pin | Upstream and notices | Emitted checks / scope | Fix support |
 | --- | --- | --- | --- |
 | Vale 3.20.0 | [Vale release](https://github.com/vale-cli/vale/releases/tag/v3.20.0), MIT in `third_party/vale/LICENSE` | Embedded Go library; in-memory Figaro rules, projected prose, compatible JSON output | Style rules are advisory; reviewed grammar actions require exact source validation |
-| Harper port 0.1.0 + Figaro grammar 12 | Apache-2.0 rules/dictionary in `internal/writing/styles/Harper`; [reviewed scope](WRITING_HARPER.md) | Fifteen selected YAML rules and 213 pure Go checks in the existing native worker | Bounded allowlisted literal replacements; exact, editable source only |
+| Harper port 0.1.0 + Figaro grammar 13 | Apache-2.0 rules/dictionary in `internal/writing/styles/Harper`; [reviewed scope](WRITING_HARPER.md) | Fifteen selected YAML rules and 214 pure Go checks in the existing native worker | Bounded allowlisted literal replacements; exact, editable source only |
 | write-good `c9ceca7f574248a201d5524b001099c5626c7519` | [Pinned style source](https://github.com/vale-cli/write-good/tree/c9ceca7f574248a201d5524b001099c5626c7519), MIT in `internal/writing/styles/LICENSE` | Seven rules: Passive, TooWordy, Cliches, Illusions, So, ThereIs, Weasel; E-Prime and Vale built-ins disabled | Detection only; compatible retext evidence can contribute a phrase fix |
 | retext-passive 5.0.0 | [Source](https://github.com/retextjs/retext-passive), MIT | `retext-passive` plus native rule IDs; participle-based possible passive detection | Advisory only |
 | retext-simplify 8.0.0 | [Source](https://github.com/retextjs/retext-simplify), MIT | `retext-simplify` plus native message subtypes; all native phrases map to contextual wordiness or vocabulary advice | A reviewed phrase table offers its own alternatives, case matched, contiguous source only; other matches name theirs as advice |
@@ -114,9 +114,12 @@ single block longer than that stays whole. The slowest single match takes about
 10 ms on an 8 KiB part and 50–100 ms on a 64 KiB one on a fast desktop
 processor, so the smaller part keeps the 100 ms budget out of reach on slower
 machines; it also lowers the total cost and what an edit rescans. It keeps the previous scan's parts
-by content hash and rescans only those that changed. Rules that compare across
-the text (Microsoft.Acronyms, proselint.Spelling) compare within a part; the
-resolver still accepts an acronym defined anywhere in the note. Rule workers
+by content hash and rescans only those that changed. Microsoft.Acronyms looks
+for a definition within a part; the resolver still accepts an acronym defined
+anywhere in the note. proselint.Spelling compares the whole note in one linear
+pass over its embedded pairs, a few milliseconds for 300 KiB, whose alerts
+replace the per-part ones. It reports the last occurrence Vale matches, even
+where Vale's text search would land on an earlier copy of the word. Rule workers
 are limited to two; saving and index work do not share their queue or locks.
 These limits do not claim process-level hard termination or isolate fatal runtime
 errors. Source-size request deadlines remain 5–30 seconds.
@@ -239,14 +242,14 @@ consonant-sounding vowels (“a unicorn,” “a European”) and silent consona
 (“an hour,” “an honest answer”). Unknown `u`/`eu` families and dialect-dependent
 `herb`/`historic`, SQL, and URL pronunciations are withheld. Reviewed cases can
 span a soft wrap within eligible prose; context cannot cross protected spans.
-Fifteen reviewed Harper-port rules and 213 pure Go checks add conservative agreement, infinitive,
+Fifteen reviewed Harper-port rules and 214 pure Go checks add conservative agreement, infinitive,
 auxiliary, number, possessive, homophone, word-choice, compound-subject, question, phrase,
 word-boundary, ordinal, capitalization, comma, everyday-error and learner-error (tense, article,
-word-order) coverage (228 IDs). Reviewed
+word-order) coverage (229 IDs). Reviewed
 preposition/word-choice contexts and determiner-led noun-subject auxiliaries add usage coverage;
 fewer → less preserves countable noun compounds. Selected adjacent-pronoun conflicts remain
 advisory. These are selected patterns, not complete grammar analysis; see [the grammar
-contract](WRITING_HARPER.md). Contextual grammar retains whole-block masking. CountableAmount
+contract](WRITING_HARPER.md). Contextual grammar is withheld only for a clause that holds hidden quotation or technical text. CountableAmount
 instead verifies its complete visible phrase, and advisory-only CommaSplice verifies bounded clauses
 while treating technical subjects as opaque; neither can alter hidden text.
 
@@ -423,7 +426,7 @@ reviewed correction typed in capitals (TEH) and longer shouted words are still
 checked. `core/spellingModel.js` leaves out a reviewed unit symbol directly
 after a digit (`240 ms`, `16 px`, `50 MiB`) and a handle such as `@marco`. The
 handle stays prose for the other lenses, because masking it would withhold
-context-sensitive grammar for its whole paragraph.
+context-sensitive grammar for its clause.
 
 With one English variety active, `regionalSpelling` in
 `core/spellingVariantsModel.js` gives the other variety’s spelling of a word
@@ -1293,7 +1296,12 @@ Profiling identified repeated Slopless tokenization and sentence-splitter's
 allocation of document-prefix padding for every punctuation paragraph. A
 reproducible vendor adapter memoizes the unchanged Slopless tokenizer with a
 4,096-entry / 2 MiB estimated-weight LRU cleared after analysis. Results are
-copied for each caller. A paragraph-local adapter rebases the unchanged
+copied for each caller. Since December 2026 the same bounded cache also serves
+Slopless's sentence splitter and the phrase matcher's normalized words, and a
+cache hit no longer reorders a map. On `docs/PROMPT.md` (51,000 words) the
+Slopless stage of a cold JavaScript review fell by about a quarter and the whole
+review by about a sixth (9.1 to 7.6 seconds on a loaded Linux machine).
+A paragraph-local adapter rebases the unchanged
 unmatched-pair rule and reports its relative errors against the original node.
 No rules, text or global acronym/repetition context are removed or split into
 approximate independent chunks. Longer jobs receive the bounded budgets above;
@@ -1319,7 +1327,7 @@ existing output-size limits; larger size budgets are not unlimited analysis.
 
 All 51 combined retext/textlint/Vale editorial fixtures pass.
 `node scripts/verify-writing-performance.mjs` compares complete observations and
-source maps against the unmodified tokenizer path on 54 texts, compares the
+source maps against the unmodified tokenizer path on 55 texts, compares the
 paragraph adapter directly with the pinned punctuation package on five texts,
 and exercises actual worker messages, foreground timers, cancellation and fresh
 analysis after recovery. It is behavioral/performance evidence, not a measure

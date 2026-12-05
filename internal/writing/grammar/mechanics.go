@@ -65,7 +65,7 @@ func (s *grammarScan) mechanics(i int) {
 	if comma == 0 && comma+1 < len(gap) {
 		return
 	}
-	s.findings = append(s.findings, Finding{"CommaFixes", "Use no space before this comma and a space after it.", gap, ", ", t.to, next.from})
+	s.findings = append(s.findings, Finding{"CommaFixes", "Use no space before this comma and a space after it.", gap, ", ", t.to, next.from, nil})
 }
 
 func (s *grammarScan) mathematicalPronoun(i int) bool {

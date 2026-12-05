@@ -137,10 +137,15 @@ go”, “I have seen him yesterday”, “I live here since 2010”, “When I 
 arrive”), articles (“She is teacher”, “It is good idea”, “a good news”, “one of
 best movies”) and word order (“I don't know what is it”, “What you are doing?”,
 “I like very much pizza”, “She very happy”). Note-style lines without a subject,
-such as “Call doctor”, are left alone. These include 15 reviewed Harper-port
-rules and 213 Figaro checks. Apply checks the exact current text and can
+such as “Call doctor”, are left alone. Where either article could be right
+(“I bought car”), the finding offers both, “a car” and “the car”; pick the one
+you mean. A singular noun after a word for more than one is corrected too
+(“two brother”, “many car”, “these book”). These include 15 reviewed Harper-port
+rules and 214 Figaro checks. Apply checks the exact current text and can
 be undone; Ignore remembers only that rule at that occurrence. Uncertain cases
-and paragraphs with masked quoted/code context are left alone. See the
+are left alone, and so is a clause that contains quoted text or a technical
+name; the rest of the paragraph, including a sentence beside inline code, is
+still checked. See the
 [curated grammar scope](WRITING_HARPER.md) for examples and limits. When local
 and native checks suggest the same comma-spacing edit, Proofreading shows one
 finding and one Apply action; different corrections remain separate.

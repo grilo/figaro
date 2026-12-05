@@ -3,6 +3,7 @@ package grammar
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -45,25 +46,31 @@ func TestReviewedPureGrammarCorpus(t *testing.T) {
 						continue
 					}
 					count++
-					replacement := ""
-					if len(e.Replacements) > 0 {
-						replacement = e.Replacements[0]
+					// The first replacement is the default; the rest are the
+					// alternatives, in the order the writer sees them.
+					offered := f.Alternatives
+					if f.Replacement != "" {
+						offered = append([]string{f.Replacement}, f.Alternatives...)
 					}
-					if f.Actual != e.Actual || f.Replacement != replacement || string([]rune(e.Source)[f.From:f.To]) != f.Actual {
+					if f.Actual != e.Actual || !slices.Equal(offered, e.Replacements) || string([]rune(e.Source)[f.From:f.To]) != f.Actual {
 						t.Errorf("%q: %+v", e.Source, f)
 					}
 				}
 				if count != 1 || len(got) != 1 {
 					t.Errorf("%q: expected one %s, got %+v", e.Source, rule, got)
 				}
+				// Every correction offered, not only the default, must leave
+				// the sentence free of findings.
 				for _, f := range got {
 					if f.Replacement == "" {
 						continue
 					}
-					runes := []rune(e.Source)
-					corrected := string(runes[:f.From]) + f.Replacement + string(runes[f.To:])
-					if after, err := lex.Analyze(corrected); err != nil || len(after) > 0 {
-						t.Errorf("correction %q: %+v %v", corrected, after, err)
+					for _, replacement := range append([]string{f.Replacement}, f.Alternatives...) {
+						runes := []rune(e.Source)
+						corrected := string(runes[:f.From]) + replacement + string(runes[f.To:])
+						if after, err := lex.Analyze(corrected); err != nil || len(after) > 0 {
+							t.Errorf("correction %q: %+v %v", corrected, after, err)
+						}
 					}
 				}
 			}

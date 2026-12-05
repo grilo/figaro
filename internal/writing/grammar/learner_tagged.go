@@ -85,7 +85,7 @@ func (s *grammarScan) subjectBefore(v int) bool {
 		if w.word == "" {
 			return false
 		}
-		if in(w.word, "i you he she we they") {
+		if in(w.word, subjectWords) || in(w.pos, "NN NNS") && s.nounSubject(v-k) {
 			return true
 		}
 		if !(verbTag(w.pos) || in(w.pos, "MD RB TO") || be(w.word) || modal(w.word) || in(w.word, "do does did have has had not to going")) {
@@ -102,37 +102,48 @@ func (s *grammarScan) subjectBefore(v int) bool {
 func (s *grammarScan) taggedMissingArticle(i int) {
 	t := s.tokens[i]
 	// “Where is bathroom?”
-	if in(t.word, "is was") && s.at(i, -1).word == "where" && s.initial(i-1) && in(s.at(i, 1).word, taggedCountableNouns) && s.lower(i+1) && s.ends(i+1) {
-		s.emit("MissingArticle", "A singular countable noun needs “a”, “an”, “the” or another determiner.", i+1, i+1, "the "+s.tokens[i+1].actual)
+	if in(t.word, "is was") && s.at(i, -1).word == "where" && s.initial(i-1) && s.everydayAt(i+1) && s.lower(i+1) && s.ends(i+1) {
+		s.emit("MissingArticle", articleMessage, i+1, i+1, "the "+s.tokens[i+1].actual)
 		return
 	}
 	if !verbTag(t.pos) || be(t.word) || modal(t.word) || s.lex.words[t.word]&(base|third|past|gerund|participle) == 0 || !s.subjectBefore(i) {
 		return
 	}
+	// “I watched interesting documentary”: a participle after another verb
+	// describes the noun; it is not a second verb.
+	if before := s.at(i, -1); in(t.pos, "VBG VBN") && verbTag(before.pos) && !be(before.word) && !in(before.word, "have has had having") {
+		return
+	}
 	j := i + 1
-	if in(s.at(i, 1).word, "me him her us them you") {
+	// “He showed me photo.” Before a noun “her” is a possessive (“meet her
+	// friend”), so it never counts as the person something is given to.
+	if in(s.at(i, 1).word, "me him us them you") && in(t.word, ditransitiveVerbs) {
 		j++
+	}
+	// “He went to coffee shop”: the tagger read the first noun as a verb.
+	if s.at(i, -1).word == "to" && s.lex.words[t.word]&singularNoun != 0 && placeVerb(s.at(i, -2).word, "to") {
+		return
 	}
 	first := j
 	described := false
-	for n := 0; n < 2 && s.pos(j) == "JJ" && s.at(i, j-i).word != "" && s.lex.words[s.at(i, j-i).word]&adjective != 0 && !in(s.at(i, j-i).word, taggedCountableNouns+" little much many more less enough other another some any no every each all both such own last next past previous following"); n++ {
+	// “We need bigger table.” A comparative describes as an adjective does.
+	for n := 0; n < 2 && in(s.pos(j), "JJ JJR") && s.at(i, j-i).word != "" && s.lex.words[s.at(i, j-i).word]&adjective != 0 && !s.everydayAt(j) &&
+		!in(s.at(i, j-i).word, "little much many more less fewer enough other another some any no every each all both such own last next past previous following"); n++ {
 		j, described = j+1, true
 	}
 	head := s.at(i, j-i)
-	if !in(head.word, taggedCountableNouns) || head.pos != "NN" || !s.lower(j) || !s.lower(first) {
+	// The tagger reads some nouns after a verb as adjectives (“adopted puppy”);
+	// the dictionary decides when it has no adjective reading.
+	nominal := head.pos == "NN" || head.pos == "JJ" && s.lex.words[head.word]&adjective == 0
+	if !s.everydayAt(j) || !nominal || !s.lower(j) || !s.lower(first) {
 		return
 	}
-	idiom := in(t.word, "take takes took taking taken") && in(head.word, "place issue step") || in(t.word, "make makes made making find finds found finding") && in(head.word, "way") ||
-		in(head.word, "bank hospital") && !described
 	dated := s.pastMarker(j+1) > 0 || in(s.at(i, j-i+1).word, "last every this next")
-	if idiom || !(s.phraseEnd(j, described) || dated) {
+	if bareIdiom(t.word, head.word, described) || !(s.headEnds(j, described) || dated) {
 		return
 	}
-	article := indefinite(s.tokens[first].word)
-	if in(head.word, uniqueNouns) && !described || in(s.tokens[first].word, definiteAdjectives) {
-		article = "the"
-	}
-	s.emit("MissingArticle", "A singular countable noun needs “a”, “an”, “the” or another determiner.", first, first, article+" "+s.tokens[first].actual)
+	replacement, alternatives := s.articleFor(first, j, described)
+	s.emit("MissingArticle", articleMessage, first, first, replacement, alternatives...)
 }
 
 // “My brother go to school.” “The students goes home early.” “Yesterday my

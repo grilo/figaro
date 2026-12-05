@@ -35,6 +35,9 @@ type grammarAnalyzer struct {
 	review func(context.Context, string) ([]embedded.Alert, error)
 	// The previous scan's parts. Only the worker goroutine reads or replaces it.
 	parts map[[sha256.Size]byte][]embedded.Alert
+	// consistency compares spellings across the whole text, which a part
+	// cannot; its per-part alerts are replaced by the note-wide ones.
+	consistency consistencyRule
 }
 
 func newGrammarAnalyzer(rules fs.FS) (*grammarAnalyzer, error) {
@@ -50,15 +53,25 @@ func newGrammarAnalyzer(rules fs.FS) (*grammarAnalyzer, error) {
 	if err != nil {
 		return nil, err
 	}
-	analyzer := &grammarAnalyzer{vale: vale, lexicon: grammar.NewLexicon(string(dictionary)).WithTagger(tagger)}
+	source, err := fs.ReadFile(rules, spellingConsistencyRule)
+	if err != nil {
+		return nil, err
+	}
+	consistency, err := parseConsistencyRule(spellingConsistencyRule, source)
+	if err != nil {
+		return nil, err
+	}
+	analyzer := &grammarAnalyzer{vale: vale, lexicon: grammar.NewLexicon(string(dictionary)).WithTagger(tagger), consistency: consistency}
 	analyzer.review = analyzer.analyzePart
 	return analyzer, nil
 }
 
 // Analyze reviews the text in bounded parts and reuses the parts the previous
 // scan already reviewed, so editing a long note rescans only the part that
-// changed. A part's result depends on nothing outside it; rules that compare
-// across a note (acronym definitions, spelling consistency) compare within a part.
+// changed. A part's result depends on nothing outside it. Spelling consistency
+// (proselint.Spelling) compares the whole text in one linear pass instead, so
+// both spellings are compared wherever the parts are cut; acronym definitions
+// are compared note-wide by the frontend's resolver.
 func (a *grammarAnalyzer) Analyze(ctx context.Context, text string) ([]embedded.Alert, error) {
 	alerts := []embedded.Alert{}
 	reviewed := map[[sha256.Size]byte][]embedded.Alert{}
@@ -76,6 +89,9 @@ func (a *grammarAnalyzer) Analyze(ctx context.Context, text string) ([]embedded.
 		}
 		reviewed[key] = found
 		for _, alert := range found {
+			if a.consistency.owns(alert) {
+				continue
+			}
 			alert.Line += part.line
 			alerts = append(alerts, alert)
 		}
@@ -84,6 +100,10 @@ func (a *grammarAnalyzer) Analyze(ctx context.Context, text string) ([]embedded.
 			return nil, grammar.ErrWorkLimit
 		}
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	alerts = withConsistencyAlerts(alerts, a.consistency.alerts(text))
 	a.parts = reviewed
 	return mergeGrammarAlerts(alerts), nil
 }
@@ -122,9 +142,10 @@ func (a *grammarAnalyzer) analyzePart(ctx context.Context, text string) ([]embed
 			pos++
 		}
 		alert := embedded.Alert{Check: "FigaroGrammar." + finding.Rule, Message: finding.Message, Severity: "warning", Match: finding.Actual, Line: line, Span: []int{column, column + finding.To - finding.From - 1}}
+		// The default correction comes first; the frontend offers each in order.
 		if finding.Replacement != "" {
 			alert.Action.Name = "replace"
-			alert.Action.Params = []string{finding.Replacement}
+			alert.Action.Params = append([]string{finding.Replacement}, finding.Alternatives...)
 		}
 		alerts = append(alerts, alert)
 	}

@@ -8,7 +8,36 @@ remain as originally published.
 
 ## [Unreleased]
 
-_No changes yet._
+### Added
+
+- Proofreading now corrects a singular noun after a word for more than one:
+  “two brother”, “many car in the street”, “these book are”, “a lot of
+  friend”. Descriptions such as “a two bedroom house” and “ten minute walk”
+  are left alone.
+
+### Changed
+
+- Grammar & punctuation now checks a paragraph that contains inline code, a
+  quotation, a link or a technical name. Only the clause that touches quoted
+  text or a technical name is left alone, so a sentence next to `npm test` is
+  checked like any other. Before, one code span switched these checks off
+  for the whole paragraph.
+- Proofreading's missing-article check recognises many more everyday nouns
+  and sentence shapes, and where either “a” or “the” could be right it offers
+  both, so you choose the one you mean.
+- The first writing review of a very long note finishes sooner, about a sixth
+  faster on a 51,000-word document, with the same suggestions.
+
+### Fixed
+
+- Proofreading no longer reports these correct sentences: “You can stop
+  wherever you want and rest”, “She went to visit her cousin”, “That decision
+  must have been difficult”, “She intended to finish early”, “He fed the
+  cat”, “They said that women should apply”, “You're storing strings”, “It's
+  widely used so nobody minds”, “There's data in the buffer”, “for you and
+  your family”, “as fast as he can to catch the bus” and “going too far”.
+- Proofreading again flags a word spelled two ways (such as colour and color)
+  anywhere in a long note, not only when both spellings are close together.
 
 ## [1.49.0] - 2026-12-04
 

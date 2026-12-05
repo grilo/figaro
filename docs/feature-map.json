@@ -559,13 +559,17 @@
       "frontend/js/core/writingProjectionModel.js",
       "frontend/js/usecases/writingSourceProjection.js",
       "frontend/js/usecases/writingParagraphChecks.js",
-      "frontend/js/core/appendAll.js"
+      "frontend/js/core/appendAll.js",
+      "frontend/js/core/writingTokenCache.js",
+      "frontend/js/writingSloplessCache.js",
+      "scripts/vendor-writing.mjs"
     ],
     "docs": [
       "docs/WRITING_ENGINE.md#asynchronous-execution-contract",
       "docs/testing/writing.md#writing-review-regression-coverage",
       "docs/WRITING_ENGINE.md#incremental-editing-work--10-september-2026",
-      "ARCHITECTURE.md#writing-lenses-and-prose-analysis"
+      "ARCHITECTURE.md#writing-lenses-and-prose-analysis",
+      "docs/WRITING_SLOPLESS.md#long-note-runtime-adapter"
     ],
     "history": [
       "docs/benchmarks/editor-typing-inventory-2026-09-20.md#measurement-and-worthwhile-fixes",
@@ -578,7 +582,8 @@
       "tests/frontend/unit/editorTypingInventory.test.js",
       "tests/frontend/unit/writingIncremental.test.js",
       "tests/frontend/unit/writingSourceProjection.test.js",
-      "tests/frontend/unit/appendAll.test.js"
+      "tests/frontend/unit/appendAll.test.js",
+      "tests/frontend/unit/writingTokenCache.test.js"
     ],
     "extraChecks": [
       "Use writing-grammar, writing-spelling, writing-retention, writing-inline, or writing-decisions for those changes. Worker/startup changes also need the existing productionBundle boundary."
@@ -586,6 +591,9 @@
     "symbols": {
       "frontend/js/usecases/writingAnalysis.js": [
         "createWritingAnalysis"
+      ],
+      "frontend/js/core/writingTokenCache.js": [
+        "createWritingTokenCache"
       ],
       "frontend/js/writingRuntime.js": [
         "analyzeWriting",
@@ -691,6 +699,9 @@
       "internal/writing/grammar/grammar.go",
       "internal/writing/grammar_adapter.go",
       "internal/writing/parts.go",
+      "internal/writing/consistency.go",
+      "scripts/evaluate-writing-m2.mjs",
+      "scripts/writing-m2-evaluation.mjs",
       "internal/writing/vale.go",
       "third_party/vale/embedded/engine.go",
       "third_party/vale/internal/check/figaro_memory.go",
@@ -739,7 +750,10 @@
       "docs/WRITING_HARPER.md#common-errors-from-the-proofreading-review",
       "docs/WRITING_HARPER.md#everyday-errors-from-the-lens-review",
       "docs/WRITING_HARPER.md#tense-articles-and-word-order",
-      "docs/WRITING_HARPER.md#tagger-checks-and-policy-12-corrections"
+      "docs/WRITING_HARPER.md#tagger-checks-and-policy-12-corrections",
+      "docs/WRITING_HARPER.md#article-choice-and-policy-13-nouns",
+      "docs/WRITING_HARPER.md#masked-text-and-policy-13-corrections",
+      "docs/WRITING_HARPER.md#learner-corpus-evaluation"
     ],
     "history": [
       "docs/benchmarks/writing-grammar-expansion-2026-09-19.md#behavioral-comparison-with-native-harper",
@@ -762,6 +776,7 @@
     ],
     "tests": [
       "tests/frontend/unit/writingGrammar.test.js",
+      "tests/frontend/unit/writingM2Evaluation.test.js",
       "tests/frontend/unit/writingGrammarIntegration.test.js",
       "tests/frontend/unit/writingAnalysis.test.js",
       "tests/frontend/unit/writingLensHelp.test.js",
@@ -769,7 +784,7 @@
       "tests/frontend/unit/writingQuality.test.js"
     ],
     "extraChecks": [
-      "Run go test ./internal/writing/... and (cd third_party/vale && go test -race ./...). Native grammar_test.go verifies the bridge fixture and pinned assets; parts_test.go owns the bounded-part scan plan, reuse and the very long note; grammar/grammar_test.go and grammar/corpus_test.go own pure rules and the shared reviewed minimal pairs.",
+      "Run go test ./internal/writing/... and (cd third_party/vale && go test -race ./...). Native grammar_test.go verifies the bridge fixture and pinned assets; parts_test.go owns the bounded-part scan plan, reuse, the very long note and spelling consistency across parts; consistency_test.go owns agreement of note-wide spelling consistency with the embedded Vale rule; grammar/grammar_test.go and grammar/corpus_test.go own pure rules and the shared reviewed minimal pairs; grammar/masking_test.go owns masked spans.",
       "Regenerate fixtures only with node scripts/update-writing-grammar-fixtures.mjs and review the diff. Engine changes require actual native startup, full review, Apply/Undo, typing/save, cancellation/reuse, and shutdown; run the existing productionBundle browser boundary."
     ],
     "symbols": {
