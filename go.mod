@@ -9,7 +9,7 @@ require (
 	github.com/jdkato/prose/v3 v3.2.1
 	github.com/pdfcpu/pdfcpu v0.16.4
 	github.com/wailsapp/wails/v3 v3.1.0
-	golang.org/x/sys v0.49.0
+	golang.org/x/sys v0.50.0
 	golang.org/x/text v0.44.0
 	gopkg.in/yaml.v3 v3.0.1
 )
