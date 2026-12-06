@@ -6,7 +6,7 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-git/go-git/v5 v5.19.3
 	github.com/gorilla/websocket v1.5.3
-	github.com/jdkato/prose/v3 v3.2.1
+	github.com/jdkato/prose/v3 v3.3.7
 	github.com/pdfcpu/pdfcpu v0.16.4
 	github.com/wailsapp/wails/v3 v3.1.0
 	golang.org/x/sys v0.50.0
@@ -18,10 +18,9 @@ require (
 	github.com/adrg/xdg v0.5.3 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.7.1 // indirect
 	github.com/coder/websocket v1.8.14 // indirect
-	github.com/dlclark/regexp2/v2 v2.5.2 // indirect
 	github.com/ebitengine/purego v0.11.1 // indirect
 	github.com/gobwas/glob v0.2.3 // indirect
-	github.com/jdkato/regexp2/v2 v2.5.5 // indirect
+	github.com/jdkato/regexp2/v2 v2.5.6 // indirect
 	github.com/mitchellh/mapstructure v1.5.0 // indirect
 	github.com/xdg-go/stringprep v1.0.4 // indirect
 	golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f // indirect
